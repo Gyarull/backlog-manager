@@ -20,6 +20,10 @@ Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta
 
 Tus estados, roles, notas y configuración (**nunca** la API key ni la biblioteca) se respaldan con el almacenamiento sincronizado del propio navegador (`storage.sync`). Si tenés activada la sincronización (Firefox Sync, cuenta de Google en Chrome o cuenta Microsoft en Edge), **tu navegador** los guarda en tu cuenta para que no se pierdan al reinstalar y estén en tus otros dispositivos. Ese servicio lo provee el fabricante del navegador bajo su propia política de privacidad; Backlog Manager no tiene acceso a esos servidores. Podés desactivarlo en ⚙ Configuración → Cuenta y datos.
 
+### Aviso de versiones nuevas
+
+Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. En Firefox, el propio navegador consulta además `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para instalar actualizaciones.
+
 ### Conexiones
 
 Aparte de lo anterior, la extensión se conecta **únicamente con servidores de Steam / Valve** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` y sus imágenes), usando tu propia sesión del navegador o tu API key. No existe un servidor de Backlog Manager.

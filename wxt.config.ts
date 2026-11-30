@@ -25,6 +25,9 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'backlog-manager@gyarull',
+          // Actualización automática fuera de la tienda: Firefox consulta este archivo (lo publica el workflow).
+          // Si algún día se publica como "listed" en Firefox Add-ons, quitar esta línea en esa versión.
+          update_url: 'https://raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json',
           // Requisito de Firefox Add-ons: la extensión no recolecta ni envía datos.
           data_collection_permissions: { required: ['none'] },
         },

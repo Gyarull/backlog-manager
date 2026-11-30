@@ -12,6 +12,8 @@ import { applyBulk, describeBulk, type BulkOp } from '@/lib/bulk';
 import { AccountPanel } from './AccountPanel';
 import { BulkBar } from './BulkBar';
 import { ConfigDrawer } from './ConfigDrawer';
+import { UpdateBanner } from './UpdateBanner';
+import { usePersistentState } from './usePersistentState';
 import { DataNotices } from './DataNotices';
 import { ApiKeyPanel } from './ApiKeyPanel';
 import { Pager, PAGE_SIZE } from './Pager';
@@ -24,6 +26,8 @@ import { TaxonomyPanel } from './TaxonomyPanel';
 const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;
 
 type Tab = 'biblioteca' | 'mood';
+/** Filtros por defecto (el orden no cuenta como filtro: se recuerda aunque se reinicien). */
+const DEFAULT_FILTERS = { origin: 'mios' as const, estado: '*', rol: '*' };
 type Sort = 'horas' | 'nombre' | 'reciente';
 type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config';
@@ -49,12 +53,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
   const [q, setQ] = useState('');
-  const [fOrigin, setFOrigin] = useState<OriginFilter>('mios');
-  const [fEstado, setFEstado] = useState<string>('*');
-  const [fRol, setFRol] = useState<string>('*');
-  const [sort, setSort] = useState<Sort>('horas');
+  const [fOrigin, setFOrigin] = usePersistentState<OriginFilter>('fOrigin', DEFAULT_FILTERS.origin);
+  const [fEstado, setFEstado] = usePersistentState<string>('fEstado', DEFAULT_FILTERS.estado);
+  const [fRol, setFRol] = usePersistentState<string>('fRol', DEFAULT_FILTERS.rol);
+  const [sort, setSort] = usePersistentState<Sort>('sort', 'horas');
   const [page, setPage] = useState(1);
-  const [showUnknown, setShowUnknown] = useState(false);
+  const [showUnknown, setShowUnknown] = usePersistentState('showUnknown', false);
   /** SteamID de otra cuenta detectada al sincronizar (pide confirmación). */
   const [switchTo, setSwitchTo] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -151,6 +155,10 @@ export function App() {
 
   useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstado, fRol, sort, fOrigin, showUnknown]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstado !== DEFAULT_FILTERS.estado || fRol !== DEFAULT_FILTERS.rol;
+  const resetFilters = () => {
+    setQ(''); setFOrigin(DEFAULT_FILTERS.origin); setFEstado(DEFAULT_FILTERS.estado); setFRol(DEFAULT_FILTERS.rol);
+  };
 
   // ---- Selección y cambios en lote ----
   const pageAllSelected = pageRows.length > 0 && pageRows.every((r) => selected.has(r.appid));
@@ -266,6 +274,7 @@ export function App() {
           <button className="ghost small" onClick={() => setStatus('')} aria-label="Cerrar">✕</button>
         </p>
       )}
+      <UpdateBanner />
       <DataNotices onRestored={(m) => { setStatus(m); load(); }} onOpenConfig={() => setPanel('config')} />
       {switchTo && (
         <div className="status confirm">
@@ -307,6 +316,11 @@ export function App() {
               <option value="nombre">Nombre</option>
             </select>
             <span className="muted">{rows.length} juegos</span>
+            {filtersActive && (
+              <button className="ghost small reset" onClick={resetFilters} title="Volver a los filtros predeterminados (se mantiene el orden)">
+                ✕ Reiniciar filtros
+              </button>
+            )}
           </div>
           {unknownCount > 0 && (
             <p className="muted hint">

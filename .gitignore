@@ -5,3 +5,6 @@ target/
 dist/
 .output/
 .wxt/
+
+# Borradores personales (posts, notas): no se publican
+borradores/

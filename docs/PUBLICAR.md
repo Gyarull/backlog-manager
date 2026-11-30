@@ -40,9 +40,12 @@ El workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) 
 **Cada versión nueva:**
 
 ```bash
+git pull --rebase      # trae el updates.json que el workflow publicó en la versión anterior
 npm version patch      # sube la versión en package.json y crea el commit + tag (p.ej. v0.1.1)
 git push --follow-tags # dispara la Release
 ```
+
+**Actualizaciones automáticas:** con cada versión firmada, el workflow publica `updates.json` en `main`. Firefox lo consulta (`update_url` del manifest) y se actualiza solo. En los demás navegadores, la biblioteca muestra un aviso de versión nueva (consulta la API de GitHub una vez por día). Si algún día se publica como *listed* en Firefox Add-ons, esa versión no debe incluir `update_url`.
 
 La firma de Firefox es "unlisted": Mozilla la revisa automáticamente pero no la publica en su tienda. Cada versión firmada debe tener un número de versión nuevo.
 
