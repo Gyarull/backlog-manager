@@ -13,6 +13,7 @@ import { AccountPanel } from './AccountPanel';
 import { BulkBar } from './BulkBar';
 import { ConfigDrawer } from './ConfigDrawer';
 import { UpdateBanner } from './UpdateBanner';
+import { UpdatesPanel } from './UpdatesPanel';
 import { usePersistentState } from './usePersistentState';
 import { DataNotices } from './DataNotices';
 import { ApiKeyPanel } from './ApiKeyPanel';
@@ -351,6 +352,7 @@ export function App() {
         <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
         <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0} />
         <ApiKeyPanel onSaved={setStatus} />
+        <UpdatesPanel />
         <AboutPanel />
       </ConfigDrawer>
 
