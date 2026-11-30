@@ -2,7 +2,7 @@
 
 > Extensión gratuita y de código abierto para gestionar tu backlog de Steam, ver qué juegos **parecidos ya tenés** antes de comprar y elegir **qué jugar hoy** según tu mood.
 
-Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](LICENSE) · *No afiliada con Valve ni Steam.*
+Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](LICENSE) · [☕ Cafecito](https://cafecito.app/livier) · *No afiliada con Valve ni Steam.*
 
 *English: free, open-source browser extension (Chrome & Firefox) that syncs your Steam library, shows similar games you already own on every store page, and suggests what to play from your own backlog based on your mood. Everything stays in your browser.*
 
@@ -52,7 +52,7 @@ Con la sesión de Steam iniciada en ese navegador, tocá el ícono de la extensi
 
 ## Apoyar el proyecto
 
-Backlog Manager es y va a seguir siendo gratis. Si te sirve y querés apoyarlo, podés invitarme un cafecito ☕ _(link próximamente)_. Dejar una reseña en la tienda o compartirlo también ayuda muchísimo.
+Backlog Manager es y va a seguir siendo gratis. Si te sirve y querés apoyarlo, podés **[invitarme un cafecito ☕](https://cafecito.app/livier)**. Dejar una reseña en la tienda o compartirlo también ayuda muchísimo.
 
 ## Cómo funciona (técnico)
 

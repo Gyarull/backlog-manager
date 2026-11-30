@@ -4,8 +4,8 @@ export const META = {
   author: 'Guillermo Yarull',
   github: 'Gyarull',
   repo: 'https://github.com/Gyarull/backlog-manager',
-  /** Completar con tu link de Cafecito (p.ej. https://cafecito.app/tu-usuario). Vacío = no se muestra. */
-  cafecito: '',
+  /** Link de Cafecito. Vacío = no se muestra el botón. */
+  cafecito: 'https://cafecito.app/livier',
 } as const;
 
 export const LINKS = {

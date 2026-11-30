@@ -15,7 +15,7 @@ Checklist para publicar Backlog Manager. Lo marcado con 👤 lo tenés que hacer
 
 Los formularios de "Sugerir una función" y "Reportar un error" ya están en `.github/ISSUE_TEMPLATE/` y se activan solos al subir el código. La extensión enlaza a ellos desde ⚙ Configuración → Acerca de y desde el pie de la biblioteca.
 
-## 2. Cafecito ☕
+## 2. Cafecito ☕ — ✅ hecho: https://cafecito.app/livier
 
 1. 👤 Crear tu cuenta en [cafecito.app](https://cafecito.app) y elegir tu usuario. Tu link queda como `https://cafecito.app/tu-usuario`.
 2. 👤 Completar el perfil (foto, descripción: "Hago Backlog Manager, una extensión gratis para tu backlog de Steam") y vincular el medio de cobro que te pida la plataforma. Revisá sus condiciones y comisiones en el sitio.
