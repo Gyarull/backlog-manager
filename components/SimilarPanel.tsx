@@ -5,6 +5,13 @@ import type { SimilarResult } from '@/lib/types';
 const horas = (min: number) => (min < 60 ? `${min} min` : `${Math.round(min / 6) / 10} h`);
 const openLibrary = () => void send({ type: 'openLibrary' });
 
+const SCORE_HELP =
+  'Qué tanto se parece a este juego, según las etiquetas que la comunidad de Steam les puso a ambos ' +
+  '(géneros, mecánicas, estilo). Las etiquetas muy comunes, como "Indie", pesan menos. ' +
+  '100% sería un juego con las mismas etiquetas y en la misma proporción.';
+/** Más de 60% ya es muy parecido: la mayoría de los pares comparten solo algunas etiquetas. */
+const level = (score: number) => (score >= 60 ? 'high' : score >= 40 ? 'mid' : 'low');
+
 export function SimilarPanel({ appid }: { appid: number }) {
   const [state, setState] = useState<{ loading: boolean; data?: SimilarResult | null; error?: string }>({ loading: true });
 
@@ -31,9 +38,12 @@ export function SimilarPanel({ appid }: { appid: number }) {
             {similar.map((g) => (
               <li key={g.appid}>
                 <a href={`https://store.steampowered.com/app/${g.appid}`}>{g.name}</a>
-                <span className="score">{g.score}%</span>
+                {g.origin === 'familia' && (
+                  <span className="tag-family" title="Lo podés jugar porque está en la biblioteca de tu grupo familiar">Familia</span>
+                )}
+                <span className={`score ${level(g.score)}`} title={SCORE_HELP}>{g.score}% parecido</span>
                 <div className="meta">
-                  {horas(g.minutes)} jugadas · {g.estado || 'Sin clasificar'}{g.roles.length ? ` · ${g.roles.join(', ')}` : ''}{g.origin === 'familia' ? ' · Familia' : ''}
+                  {horas(g.minutes)} jugadas · {g.estado || 'Sin clasificar'}{g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
                   {g.sharedTags.length > 0 && <> · en común: {g.sharedTags.join(', ')}</>}
                 </div>
               </li>
@@ -52,6 +62,7 @@ export function SimilarPanel({ appid }: { appid: number }) {
     <section className="bm-panel">
       <header>
         <strong>¿Lo necesitás?</strong> <span className="muted">Parecidos que ya tenés</span>
+        <span className="help" title={SCORE_HELP}>?</span>
         <button className="link" onClick={openLibrary} title="Abrir tu backlog en una pestaña nueva">Backlog Manager</button>
       </header>
       {body}
