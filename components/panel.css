@@ -17,3 +17,5 @@
 .bm-panel button:hover { background: #66c0f4; color: #fff; }
 .bm-panel .tag-family { margin-left: 6px; font-size: 11px; padding: 0 6px; border-radius: 2px; background: #4c3b6b; color: #e0d4f5; vertical-align: 1px; cursor: help; }
 .bm-panel .help { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #8f98a0; color: #8f98a0; font-size: 11px; cursor: help; }
+.bm-panel .owned.family { color: #c9b8ec; }
+.bm-panel .owned-meta { color: #8f98a0; font-weight: normal; font-size: 12px; }

@@ -155,6 +155,13 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
     if (!estado) sinClasificar++;
     else if (pending.has(estado)) pendientes++;
   }
-  const owned = library[appid] && library[appid].origin !== 'otro';
-  return { target: { appid, name: target.name, owned: !!owned }, similar, pendientes, sinClasificar };
+  const entry = library[appid];
+  const owned = !!entry && entry.origin !== 'otro';
+  return {
+    target: {
+      appid, name: target.name, owned,
+      ...(owned ? { origin: entry!.origin, minutes: entry!.minutes, estado: tracking[appid]?.estado ?? '' } : {}),
+    },
+    similar, pendientes, sinClasificar,
+  };
 }

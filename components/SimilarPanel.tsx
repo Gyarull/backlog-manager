@@ -32,7 +32,16 @@ export function SimilarPanel({ appid }: { appid: number }) {
     const { target, similar, pendientes, sinClasificar } = state.data;
     body = (
       <>
-        {target.owned && <p className="owned">Ya tenés este juego.</p>}
+        {target.owned && (
+          <p className={`owned ${target.origin === 'familia' ? 'family' : ''}`}>
+            {target.origin === 'familia'
+              ? <>👪 Está en la biblioteca de tu grupo familiar: ya lo podés jugar sin comprarlo.</>
+              : <>✓ Ya tenés este juego.</>}
+            <span className="owned-meta">
+              {' '}{target.minutes ? `${horas(target.minutes)} jugadas` : 'Sin empezar'}{target.estado ? ` · ${target.estado}` : ''}
+            </span>
+          </p>
+        )}
         {!similar.length ? <p className="muted">No encontré nada parecido en tu biblioteca.</p> : (
           <ul>
             {similar.map((g) => (

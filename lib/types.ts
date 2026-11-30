@@ -108,7 +108,8 @@ export interface SimilarGame {
 }
 
 export interface SimilarResult {
-  target: { appid: number; name: string; owned: boolean };
+  /** owned: lo podés jugar (propio o de la familia). origin distingue cuál de los dos. */
+  target: { appid: number; name: string; owned: boolean; origin?: Origin; minutes?: number; estado?: Estado };
   similar: SimilarGame[];
   /** Juegos con un estado marcado "por jugar". */
   pendientes: number;
