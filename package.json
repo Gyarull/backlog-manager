@@ -2,7 +2,7 @@
   "name": "backlog-manager",
   "description": "Gestioná tu backlog de Steam, descubrí qué parecidos ya tenés antes de comprar y elegí qué jugar según tu mood.",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "scripts": {
     "dev": "wxt",
