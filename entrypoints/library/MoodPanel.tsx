@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   candidates, DEFAULT_MOODS, pickVaried, steamLibraryUrl, storeUrl, type Mood, type Pick, type TimeSlot,
 } from '@/lib/mood';
@@ -28,6 +28,9 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [rest, setRest] = useState<Pick[]>([]);
   const [played, setPlayed] = useState<number | null>(null);
+
+  // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
+  useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily]);
 
   const suggest = async (m = mood, t = time) => {
     const [snoozed, fb] = await Promise.all([snoozedItem.getValue(), moodFeedbackItem.getValue()]);
@@ -71,7 +74,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
     <section className="mood">
       <div className="mood-row">
         {DEFAULT_MOODS.map((m) => (
-          <button key={m.id} className={`mood-btn ${m.id === mood.id ? 'on' : ''}`} onClick={() => { setMood(m); suggest(m); }}>
+          <button key={m.id} className={`mood-btn ${m.id === mood.id ? 'on' : ''}`} onClick={() => setMood(m)}>
             <span className="emoji">{m.emoji}</span>{m.name}
           </button>
         ))}
@@ -79,15 +82,19 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
       <div className="filters">
         <span className="muted">Tiempo:</span>
         {TIMES.map(([v, l]) => (
-          <button key={v} className={`chip ${time === v ? 'on' : ''}`} onClick={() => { setTime(v); if (picks) suggest(mood, v); }}>{l}</button>
+          <button key={v} className={`chip ${time === v ? 'on' : ''}`} onClick={() => setTime(v)}>{l}</button>
         ))}
+        <span className="sep" />
         <select value={rol} onChange={(e) => setRol(e.target.value)}>
           <option value="">Cualquier rol</option>
           {taxonomy.roles.map((r) => <option key={r.name} title={r.desc}>{r.name}</option>)}
         </select>
-        <label className="check"><input type="checkbox" checked={deckOnly} onChange={(e) => setDeckOnly(e.target.checked)} />Solo Steam Deck</label>
-        <label className="check"><input type="checkbox" checked={includeFamily} onChange={(e) => setIncludeFamily(e.target.checked)} />Incluir familia</label>
-        <button onClick={() => suggest()}>{picks ? 'Sugerir de nuevo' : 'Sugerir'}</button>
+        <button className={`chip ${deckOnly ? 'on' : ''}`} aria-pressed={deckOnly} onClick={() => setDeckOnly((v) => !v)}
+          title="Solo juegos verificados o jugables en Steam Deck">Steam Deck</button>
+        <button className={`chip ${includeFamily ? 'on' : ''}`} aria-pressed={includeFamily} onClick={() => setIncludeFamily((v) => !v)}
+          title="Incluir juegos compartidos por tu grupo familiar">Familia</button>
+        <span className="spacer" />
+        <button className="ghost" onClick={() => suggest()} title="Mismos filtros, otras sugerencias">🎲 Otras</button>
       </div>
 
       {picks && !picks.length && (

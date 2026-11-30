@@ -24,15 +24,34 @@ Los formularios de "Sugerir una función" y "Reportar un error" ya están en `.g
    - `.github/FUNDING.yml` → descomentar la línea `custom` (activa el botón *Sponsor* en GitHub).
    - `README.md` → sección *Apoyar el proyecto*.
 
-## 3. Generar los paquetes
+## 3. Descarga directa desde GitHub (Releases)
+
+El workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) publica una Release automáticamente al subir un tag `v*`: compila, corre los tests y adjunta `backlog-manager-chrome.zip` y `backlog-manager-firefox.xpi` (firmado). Los links del README e [INSTALAR.md](../INSTALAR.md) apuntan siempre a la última Release.
+
+**Una sola vez — claves para firmar la versión de Firefox:**
+
+1. 👤 Entrá a [addons.mozilla.org/developers/addon/api/key](https://addons.mozilla.org/developers/addon/api/key/) con tu cuenta de Mozilla y generá las credenciales.
+2. 👤 En GitHub: *Settings → Secrets and variables → Actions → New repository secret*. Cargá:
+   - `AMO_JWT_ISSUER` = el "JWT issuer"
+   - `AMO_JWT_SECRET` = el "JWT secret"
+
+   Nunca las pegues en el código ni en un issue. Sin estas claves, la Release se publica igual pero sin el `.xpi` (queda el `.zip` de Firefox, que solo sirve para cargarlo temporalmente).
+
+**Cada versión nueva:**
 
 ```bash
-npm test && npm run typecheck
-npm run zip            # Chrome → .output/backlog-manager-<versión>-chrome.zip
-npm run zip:firefox    # Firefox → zip de la extensión + zip del código fuente
+npm version patch      # sube la versión en package.json y crea el commit + tag (p.ej. v0.1.1)
+git push --follow-tags # dispara la Release
 ```
 
-Antes de cada versión nueva, subir `version` en `package.json`.
+La firma de Firefox es "unlisted": Mozilla la revisa automáticamente pero no la publica en su tienda. Cada versión firmada debe tener un número de versión nuevo.
+
+**Paquetes locales** (para probar sin publicar):
+
+```bash
+npm run zip            # .output/backlog-manager-chrome.zip
+npm run zip:firefox    # .output/backlog-manager-firefox.zip + backlog-manager-sources.zip
+```
 
 ## 4. Firefox Add-ons (gratis)
 

@@ -1,0 +1,50 @@
+# Cómo instalar Backlog Manager
+
+Descargá el archivo de tu navegador desde la **[última versión](https://github.com/Gyarull/backlog-manager/releases/latest)** y seguí los pasos. Tarda menos de un minuto.
+
+| Navegador | Archivo |
+|---|---|
+| Firefox | [`backlog-manager-firefox.xpi`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) |
+| Chrome, Edge, Brave, Opera | [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) |
+
+---
+
+## Firefox
+
+1. Descargá [`backlog-manager-firefox.xpi`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi). Si Firefox pregunta, elegí **Permitir**.
+2. Tocá **Agregar** en el cartel que aparece.
+3. Listo: queda instalada de forma permanente.
+
+> ¿Firefox no lo abrió solo? Andá a `about:addons`, tocá el engranaje ⚙ → **Instalar complemento desde archivo…** y elegí el `.xpi` que descargaste.
+
+## Chrome, Edge, Brave u Opera
+
+Estos navegadores solo instalan con un click lo que viene de su tienda. Mientras la extensión no esté publicada ahí, se instala así:
+
+1. Descargá [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) y **descomprimilo** (clic derecho → *Extraer todo…*). Guardá la carpeta en un lugar fijo, por ejemplo `Documentos\Backlog Manager`: **si la borrás o la movés, la extensión deja de funcionar**.
+2. Abrí la página de extensiones:
+   - Chrome / Brave: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Opera: `opera://extensions`
+3. Activá el **Modo desarrollador** (arriba a la derecha; en Edge, a la izquierda).
+4. Tocá **Cargar descomprimida** y elegí la carpeta que descomprimiste (la que tiene adentro el archivo `manifest.json`).
+5. Listo. Fijá el ícono en la barra para tenerlo a mano (ícono de pieza de rompecabezas → 📌).
+
+> Chrome puede mostrar de vez en cuando un aviso sobre "extensiones en modo desarrollador". Es normal para extensiones instaladas así; podés cerrarlo.
+
+## Primer uso
+
+1. Iniciá sesión en [la tienda de Steam](https://store.steampowered.com) en ese navegador.
+2. Tocá el ícono de Backlog Manager → **Sincronizar con Steam**.
+3. Entrá a la página de cualquier juego en la tienda: vas a ver el panel **¿Lo necesitás?** con los parecidos que ya tenés.
+
+## Actualizar a una versión nueva
+
+- **Firefox**: descargá el `.xpi` nuevo y abrilo igual que la primera vez.
+- **Chrome y demás**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones.
+
+Tus estados, roles y notas se conservan al actualizar. Igual, antes de **desinstalar**, hacé un **Exportar** en ⚙ → Cuenta y datos.
+
+## ¿Problemas?
+
+[Reportalo acá](https://github.com/Gyarull/backlog-manager/issues/new?template=bug_report.yml) y lo vemos.

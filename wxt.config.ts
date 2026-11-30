@@ -2,6 +2,11 @@ import { defineConfig } from 'wxt';
 
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
+  // Nombres sin versión: los links de descarga del README apuntan siempre a la última Release.
+  zip: {
+    artifactTemplate: '{{name}}-{{browser}}.zip',
+    sourcesTemplate: '{{name}}-sources.zip',
+  },
   manifest: ({ browser }) => ({
     name: 'Backlog Manager',
     description: 'Gestioná tu backlog de Steam, descubrí qué parecidos ya tenés antes de comprar y elegí qué jugar según tu mood. No afiliado con Valve.',

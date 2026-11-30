@@ -1,0 +1,25 @@
+import { useEffect, type ReactNode } from 'react';
+
+/** Panel lateral de configuración. Se cierra con "← Volver", con Escape o tocando fuera. */
+export function ConfigDrawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', esc);
+    document.body.style.overflow = 'hidden'; // la tabla de fondo no se desplaza
+    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = ''; };
+  }, [open, onClose]);
+
+  return (
+    <>
+      <div className={`drawer-backdrop ${open ? 'open' : ''}`} onClick={onClose} aria-hidden="true" />
+      <aside className={`drawer ${open ? 'open' : ''}`} aria-hidden={!open} aria-label="Configuración">
+        <header className="drawer-head">
+          <button className="ghost small" onClick={onClose} aria-label="Volver">← Volver</button>
+          <h2>Configuración</h2>
+        </header>
+        <div className="drawer-body">{open && children}</div>
+      </aside>
+    </>
+  );
+}

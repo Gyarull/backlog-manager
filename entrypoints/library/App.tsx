@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/messages';
 import {
   exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, tagNamesItem, taxonomyItem, trackingItem,
@@ -8,7 +8,10 @@ import {
   DEFAULT_TAXONOMY, OTHER_ACCOUNT, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
 import { AboutPanel, Footer } from './AboutPanel';
+import { applyBulk, describeBulk, type BulkOp } from '@/lib/bulk';
 import { AccountPanel } from './AccountPanel';
+import { BulkBar } from './BulkBar';
+import { ConfigDrawer } from './ConfigDrawer';
 import { DataNotices } from './DataNotices';
 import { ApiKeyPanel } from './ApiKeyPanel';
 import { Pager, PAGE_SIZE } from './Pager';
@@ -54,6 +57,18 @@ export function App() {
   const [showUnknown, setShowUnknown] = useState(false);
   /** SteamID de otra cuenta detectada al sincronizar (pide confirmación). */
   const [switchTo, setSwitchTo] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  // Alto del bloque fijo superior, para que el encabezado de la tabla quede pegado justo debajo.
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const [stickyH, setStickyH] = useState(0);
+  useEffect(() => {
+    const el = stickyRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStickyH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const [undo, setUndo] = useState<{ prev: Record<number, Tracking>; label: string } | null>(null);
 
   const load = async () => {
     setLibrary(await libraryItem.getValue());
@@ -134,8 +149,66 @@ export function App() {
   const unknownCount = useMemo(
     () => base.filter((l) => displayName(l, games[l.appid]) === null).length, [base, games]);
 
-  useEffect(() => setPage(1), [q, fEstado, fRol, sort, fOrigin, showUnknown]);
+  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstado, fRol, sort, fOrigin, showUnknown]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  // ---- Selección y cambios en lote ----
+  const pageAllSelected = pageRows.length > 0 && pageRows.every((r) => selected.has(r.appid));
+  const pageSomeSelected = pageRows.some((r) => selected.has(r.appid));
+  const toggleOne = (appid: number) => setSelected((s) => {
+    const n = new Set(s);
+    if (n.has(appid)) n.delete(appid); else n.add(appid);
+    return n;
+  });
+  const setMany = (appids: number[], value: boolean) => setSelected((s) => {
+    const n = new Set(s);
+    for (const id of appids) { if (value) n.add(id); else n.delete(id); }
+    return n;
+  });
+
+  // Gestos: Shift+click selecciona el rango desde el último marcado; arrastrar marca (o desmarca) todo lo que recorre.
+  const anchorRef = useRef<number | null>(null);
+  const dragRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    const stop = () => { dragRef.current = null; };
+    document.addEventListener('mouseup', stop);
+    return () => document.removeEventListener('mouseup', stop);
+  }, []);
+  const onSelDown = (e: React.MouseEvent, appid: number) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // evita seleccionar texto al arrastrar
+    const anchor = anchorRef.current;
+    if (e.shiftKey && anchor !== null) {
+      const ids = rows.map((r) => r.appid);
+      const [a, b] = [ids.indexOf(anchor), ids.indexOf(appid)].sort((x, y) => x - y);
+      if (a! >= 0) { setMany(ids.slice(a, b! + 1), selected.has(anchor)); return; }
+    }
+    const value = !selected.has(appid);
+    setMany([appid], value);
+    dragRef.current = value;
+    anchorRef.current = appid;
+  };
+  const onSelEnter = (appid: number) => {
+    if (dragRef.current !== null) setMany([appid], dragRef.current);
+  };
+  const togglePage = () => setSelected((s) => {
+    const n = new Set(s);
+    for (const r of pageRows) { if (pageAllSelected) n.delete(r.appid); else n.add(r.appid); }
+    return n;
+  });
+  const applyBulkOp = async (op: BulkOp) => {
+    const prev = await trackingItem.getValue();
+    const next = applyBulk(prev, selected, op);
+    await trackingItem.setValue(next);
+    setTracking(next);
+    setUndo({ prev, label: describeBulk(op, selected.size) });
+  };
+  const undoBulk = async () => {
+    if (!undo) return;
+    await trackingItem.setValue(undo.prev);
+    setTracking(undo.prev);
+    setUndo(null);
+  };
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
@@ -172,7 +245,9 @@ export function App() {
   const options = (list: string[], current: string) => (current && !list.includes(current) ? [...list, current] : list);
 
   return (
-    <main>
+    <main style={{ '--sticky-h': `${stickyH}px` } as React.CSSProperties}>
+      {/* Bloque fijo: encabezado, pestañas y filtros quedan visibles al recorrer la tabla. */}
+      <div className="sticky-top" ref={stickyRef}>
       <header className="top">
         <h1>Backlog Manager</h1>
         {lastSync && total ? (
@@ -185,7 +260,12 @@ export function App() {
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
           title="Configuración: estados, roles, API key, backup y cuenta" aria-label="Configuración">⚙</button>
       </header>
-      {status && <p className="status">{status}</p>}
+      {status && (
+        <p className="status confirm">
+          <span className="grow">{status}</span>
+          <button className="ghost small" onClick={() => setStatus('')} aria-label="Cerrar">✕</button>
+        </p>
+      )}
       <DataNotices onRestored={(m) => { setStatus(m); load(); }} onOpenConfig={() => setPanel('config')} />
       {switchTo && (
         <div className="status confirm">
@@ -195,32 +275,14 @@ export function App() {
           <button className="ghost small" onClick={() => setSwitchTo(null)}>Cancelar</button>
         </div>
       )}
-      {panel === 'config' && (
-        <div className="config">
-          <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
-          <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0} />
-          <ApiKeyPanel onSaved={setStatus} />
-          <AboutPanel />
-        </div>
+      {total > 0 && (
+        <nav className="tabs">
+          <button className={tab === 'biblioteca' ? 'on' : ''} onClick={() => setTab('biblioteca')}>Biblioteca</button>
+          <button className={tab === 'mood' ? 'on' : ''} onClick={() => setTab('mood')}>¿Qué juego hoy?</button>
+        </nav>
       )}
-
-      {!total ? (
-        <section className="empty">
-          <p>
-            Iniciá sesión en <a href="https://store.steampowered.com" target="_blank">la tienda de Steam</a> en este
-            navegador y tocá <b>Sincronizar con Steam</b>. ¿Preferís no usar tu sesión? Configurá una <b>API key</b> en <b>⚙ Configuración</b>.
-          </p>
-        </section>
-      ) : (
+      {total > 0 && tab === 'biblioteca' && (
         <>
-          <nav className="tabs">
-            <button className={tab === 'biblioteca' ? 'on' : ''} onClick={() => setTab('biblioteca')}>Biblioteca</button>
-            <button className={tab === 'mood' ? 'on' : ''} onClick={() => setTab('mood')}>¿Qué juego hoy?</button>
-          </nav>
-          {tab === 'mood' ? (
-            <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
-          ) : (
-          <>
           <nav className="chips">
             <button className={fEstado === '*' ? 'on' : ''} onClick={() => setFEstado('*')}>Todos {base.length}</button>
             {[...estadoNames, ''].map((e) => (
@@ -254,14 +316,59 @@ export function App() {
               <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? 'Ocultarlos' : 'Mostrarlos'}</button>
             </p>
           )}
+          {undo && (
+            <div className="status confirm">
+              ✓ {undo.label}.
+              <button className="ghost small" onClick={undoBulk}>Deshacer</button>
+              <button className="ghost small" onClick={() => setUndo(null)} aria-label="Cerrar">✕</button>
+            </div>
+          )}
+          {selected.size > 0 && (
+            <BulkBar count={selected.size} totalFiltered={rows.length} taxonomy={taxonomy}
+              onSelectAllFiltered={() => setSelected(new Set(rows.map((r) => r.appid)))}
+              onClear={() => setSelected(new Set())} onApply={applyBulkOp} />
+          )}
           <Pager page={page} total={rows.length} onPage={setPage} />
+        </>
+      )}
+      </div>
+
+      <ConfigDrawer open={panel === 'config'} onClose={() => setPanel('none')}>
+        <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
+        <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0} />
+        <ApiKeyPanel onSaved={setStatus} />
+        <AboutPanel />
+      </ConfigDrawer>
+
+      {!total ? (
+        <section className="empty">
+          <p>
+            Iniciá sesión en <a href="https://store.steampowered.com" target="_blank">la tienda de Steam</a> en este
+            navegador y tocá <b>Sincronizar con Steam</b>. ¿Preferís no usar tu sesión? Configurá una <b>API key</b> en <b>⚙ Configuración</b>.
+          </p>
+        </section>
+      ) : tab === 'mood' ? (
+        <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
+      ) : (
+        <>
           <table>
             <thead>
-              <tr><th>Juego</th><th>Horas</th><th>Último</th><th>Reseñas</th><th>Estado</th><th>Roles</th><th>Notas</th></tr>
+              <tr>
+                <th className="sel">
+                  <input type="checkbox" checked={pageAllSelected} aria-label="Seleccionar la página"
+                    ref={(el) => { if (el) el.indeterminate = !pageAllSelected && pageSomeSelected; }}
+                    onChange={togglePage} title="Seleccionar todos los de esta página" />
+                </th>
+                <th>Juego</th><th>Horas</th><th>Último</th><th>Reseñas</th><th>Estado</th><th>Roles</th><th>Notas</th></tr>
             </thead>
             <tbody>
               {pageRows.map((r) => (
-                <tr key={r.appid}>
+                <tr key={r.appid} className={selected.has(r.appid) ? 'selected' : ''}>
+                  <td className="sel" onMouseDown={(e) => onSelDown(e, r.appid)} onMouseEnter={() => onSelEnter(r.appid)}
+                    title="Click para marcar · Shift+click para un rango · arrastrá para marcar varios">
+                    {/* El mouse lo maneja la celda; la casilla queda para el teclado (Espacio). */}
+                    <input type="checkbox" checked={selected.has(r.appid)} onChange={() => toggleOne(r.appid)} aria-label={`Seleccionar ${r.name}`} />
+                  </td>
                   <td>
                     <a href={`https://store.steampowered.com/app/${r.appid}`} target="_blank">{r.name}</a>
                     {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{ORIGIN_LABEL[r.origin]}</span>}
@@ -270,7 +377,7 @@ export function App() {
                   <td>{fecha(r.lastPlayed)}</td>
                   <td className="num" title={r.meta?.reviewLabel}>{r.meta?.reviewCount ? `${r.meta.percentPositive}%` : '—'}</td>
                   <td>
-                    <select value={r.estado} onChange={(e) => update(r.appid, { estado: e.target.value })}>
+                    <select className="estado-select" value={r.estado} title={r.estado || undefined} onChange={(e) => update(r.appid, { estado: e.target.value })}>
                       <option value="">—</option>
                       {options(estadoNames, r.estado).map((x) => <option key={x}>{x}</option>)}
                     </select>
@@ -286,8 +393,6 @@ export function App() {
             </tbody>
           </table>
           <Pager page={page} total={rows.length} onPage={(p) => { setPage(p); window.scrollTo({ top: 0 }); }} />
-          </>
-          )}
         </>
       )}
       <Footer />
