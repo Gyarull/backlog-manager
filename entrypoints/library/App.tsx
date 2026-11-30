@@ -20,6 +20,7 @@ import { ApiKeyPanel } from './ApiKeyPanel';
 import { Pager, PAGE_SIZE } from './Pager';
 import { MoodPanel } from './MoodPanel';
 import { NoteCell } from './NoteCell';
+import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
 import { TaxonomyPanel } from './TaxonomyPanel';
 
@@ -29,7 +30,7 @@ const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;
 type Tab = 'biblioteca' | 'mood';
 /** Filtros por defecto (el orden no cuenta como filtro: se recuerda aunque se reinicien). */
 const DEFAULT_FILTERS = { origin: 'mios' as const, estado: '*', rol: '*' };
-type Sort = 'horas' | 'nombre' | 'reciente';
+type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje';
 type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config';
 
@@ -135,6 +136,7 @@ export function App() {
         estado: tracking[l.appid]?.estado ?? '',
         roles: tracking[l.appid]?.roles ?? [],
         notas: tracking[l.appid]?.notas ?? '',
+        score: tracking[l.appid]?.personalScore,
       }))
       .filter((r) =>
         (showUnknown || r.known) &&
@@ -146,6 +148,8 @@ export function App() {
       horas: (a, b) => b.minutes - a.minutes,
       nombre: (a, b) => a.name.localeCompare(b.name),
       reciente: (a, b) => b.lastPlayed - a.lastPlayed,
+      // Sin puntuar al final; a igual puntaje, por nombre.
+      puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
     };
     return list.sort(cmp[sort]);
   }, [base, games, tracking, q, fEstado, fRol, sort, showUnknown]);
@@ -315,6 +319,7 @@ export function App() {
               <option value="horas">Más horas</option>
               <option value="reciente">Jugado recientemente</option>
               <option value="nombre">Nombre</option>
+              <option value="puntaje">Mi puntaje</option>
             </select>
             <span className="muted">{rows.length} juegos</span>
             {filtersActive && (
@@ -375,7 +380,7 @@ export function App() {
                     ref={(el) => { if (el) el.indeterminate = !pageAllSelected && pageSomeSelected; }}
                     onChange={togglePage} title="Seleccionar todos los de esta página" />
                 </th>
-                <th>Juego</th><th>Horas</th><th>Último</th><th>Reseñas</th><th>Estado</th><th>Roles</th><th>Notas</th></tr>
+                <th>Juego</th><th>Horas</th><th>Último</th><th>Reseñas</th><th>Estado</th><th>Roles</th><th title="Tu puntaje personal, de 1 a 5 estrellas">Mi puntaje</th><th>Notas</th></tr>
             </thead>
             <tbody>
               {pageRows.map((r) => (
@@ -400,6 +405,9 @@ export function App() {
                   </td>
                   <td>
                     <RolePicker value={r.roles} roles={taxonomy.roles} onChange={(roles) => update(r.appid, { roles })} />
+                  </td>
+                  <td>
+                    <StarRating value={r.score} onChange={(personalScore) => update(r.appid, { personalScore })} />
                   </td>
                   <td>
                     <NoteCell value={r.notas} onSave={(notas) => update(r.appid, { notas })} />
