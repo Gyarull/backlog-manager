@@ -1,0 +1,125 @@
+/** Estado o Rol: nombre libre definido por el usuario ('' = sin clasificar). */
+export type Estado = string;
+export type Rol = string;
+
+export interface EstadoDef {
+  name: string;
+  /** Cuenta como pendiente (panel de compra, sugerencias por mood). */
+  pendiente: boolean;
+}
+
+export interface RolDef {
+  name: string;
+  /** Texto corto que se muestra como tooltip. */
+  desc: string;
+}
+
+export interface Taxonomy {
+  estados: EstadoDef[];
+  roles: RolDef[];
+}
+
+export const DEFAULT_TAXONOMY: Taxonomy = {
+  estados: [
+    { name: 'Backlog', pendiente: true },
+    { name: 'En curso', pendiente: true },
+    { name: 'Pausado', pendiente: true },
+    { name: 'Jugado', pendiente: false },
+    { name: 'Abandonado', pendiente: false },
+    { name: 'Colección', pendiente: false },
+  ],
+  roles: [
+    { name: 'Principal', desc: 'El juego denso: historia fuerte o sistemas complejos. Para cuando hay tiempo y energía.' },
+    { name: 'Filler', desc: 'Bajo compromiso: sin trama que seguir ni sistemas que estudiar. Ideal para sesiones cortas; puede tener adrenalina.' },
+    { name: 'Con Amigos', desc: 'Para jugar en grupo. No compite con Principal ni Filler.' },
+  ],
+};
+
+/** Prefijo del error de sync cuando la sesión de Steam es de otra cuenta que la vinculada. */
+export const OTHER_ACCOUNT = 'OTRA_CUENTA:';
+
+/** Tipo de item de la tienda (EStoreAppType). */
+export const APP_TYPE = { unknown: -1, game: 0, demo: 1, dlc: 4, software: 6, music: 11, tool: 13 } as const;
+
+/** Metadatos de un juego (compartidos, vienen de la tienda). */
+export interface GameMeta {
+  appid: number;
+  name: string;
+  /** EStoreAppType: 0 juego, 4 DLC, 11 música, etc. */
+  type: number;
+  /** tagid -> peso (votos de la comunidad). */
+  tags: Record<number, number>;
+  reviewCount: number;
+  percentPositive: number;
+  reviewLabel: string;
+  /** 0 desconocido, 1 no soportado, 2 jugable, 3 verificado. */
+  deck: number;
+  fetchedAt: number;
+}
+
+/**
+ * propio: lo tenés vos · familia: lo comparte alguien del grupo familiar
+ * otro: aparece con horas pero no está en tu biblioteca (demo, fin de semana gratis, reembolsado).
+ */
+export type Origin = 'propio' | 'familia' | 'otro';
+
+export interface Playtime {
+  appid: number;
+  minutes: number;
+  /** epoch en segundos, 0 si nunca. */
+  lastPlayed: number;
+  /** Nombre de respaldo cuando la tienda no devuelve metadatos (juego retirado, etc.). */
+  name?: string;
+}
+
+/** Copia en la biblioteca del usuario (viene de Steam). */
+export interface LibraryEntry extends Playtime {
+  origin: Origin;
+}
+
+/** Seguimiento: lo decide el usuario, nunca el sistema. */
+export interface Tracking {
+  estado: Estado;
+  /** Un juego puede tener varios roles (p.ej. Filler y Con Amigos). */
+  roles: Rol[];
+  personalScore?: number;
+  notas?: string;
+  updatedAt: number;
+}
+
+export interface Settings {
+  /** API key opcional: permite sincronizar sin sesión iniciada (sin biblioteca familiar). */
+  apiKey?: string;
+  /** Perfil a sincronizar en modo API key: SteamID64, URL del perfil o nombre personalizado. */
+  profile?: string;
+  /** Respaldo en la cuenta del navegador (storage.sync). Activado salvo que sea false. */
+  cloudBackup?: boolean;
+}
+
+export interface SimilarGame {
+  appid: number;
+  name: string;
+  score: number;
+  sharedTags: string[];
+  minutes: number;
+  estado: Estado;
+  roles: Rol[];
+  origin: Origin;
+}
+
+export interface SimilarResult {
+  target: { appid: number; name: string; owned: boolean };
+  similar: SimilarGame[];
+  /** Juegos con un estado marcado "por jugar". */
+  pendientes: number;
+  sinClasificar: number;
+}
+
+export interface SyncResult {
+  total: number;
+  byOrigin: Record<Origin, number>;
+  newGames: number;
+  playtimeSource: 'token' | 'apiKey' | 'none';
+  family: 'ok' | 'sin-grupo' | 'no-disponible';
+  metadataFetched: number;
+}

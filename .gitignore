@@ -1,0 +1,7 @@
+.env
+fixtures/steam/private/
+node_modules/
+target/
+dist/
+.output/
+.wxt/

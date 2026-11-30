@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Preguntas e ideas sueltas
+    url: https://github.com/Gyarull/backlog-manager/discussions
+    about: Para charlar, preguntar o compartir cómo usás la extensión.

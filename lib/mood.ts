@@ -1,0 +1,194 @@
+// "¿Qué juego hoy?": puntaje por mood + tiempo sobre la biblioteca propia. Lógica pura.
+import { buildIdf, cosine, toVector, type Vector } from './similarity';
+import type { GameMeta, LibraryEntry, Tracking } from './types';
+
+export type TimeSlot = 'corto' | 'sesion' | 'largo';
+
+export interface Mood {
+  id: string;
+  name: string;
+  emoji: string;
+  /** tagid -> peso. Vacío = "Sorprendeme". */
+  plus: Record<number, number>;
+  minus: Record<number, number>;
+}
+
+// Tag IDs verificados contra IStoreService/GetTagList (fixture).
+export const DEFAULT_MOODS: Mood[] = [
+  { id: 'relajado', name: 'Relajado', emoji: '🌿',
+    plus: { 1654: 3, 97376: 3, 597: 2, 87918: 2, 10235: 2, 1664: 1, 3834: 1, 3810: 1 },
+    minus: { 4026: 2, 29482: 2, 1667: 2, 3978: 2, 1734: 1, 1775: 1, 3878: 1 } },
+  { id: 'historia', name: 'Historia', emoji: '📖',
+    plus: { 1742: 3, 6426: 2, 6971: 2, 3799: 1, 4166: 1, 122: 1, 1698: 1 },
+    minus: { 3878: 2, 128: 1, 1775: 1, 1773: 1 } },
+  { id: 'adrenalina', name: 'Adrenalina', emoji: '⚡',
+    plus: { 1734: 3, 19: 2, 1774: 2, 1646: 2, 42804: 2, 1743: 1, 699: 1, 4036: 1 },
+    minus: { 1654: 2, 97376: 2, 1741: 1, 3799: 1 } },
+  { id: 'desafio', name: 'Desafío', emoji: '💀',
+    plus: { 4026: 3, 29482: 3, 3877: 2, 1716: 2, 3959: 1, 1628: 1 },
+    minus: { 597: 2, 1654: 1 } },
+  { id: 'pensar', name: 'Pensar', emoji: '🧠',
+    plus: { 9: 3, 1741: 2, 1708: 2, 1664: 2, 6129: 2, 12472: 2, 4328: 1, 220585: 1, 8945: 1, 1666: 1 },
+    minus: { 1734: 2, 1774: 1 } },
+  { id: 'amigos', name: 'Con amigos', emoji: '🎮',
+    plus: { 1685: 3, 3843: 3, 3859: 2, 1775: 1 },
+    minus: { 4182: 2 } },
+  { id: 'sorpresa', name: 'Sorprendeme', emoji: '🎲', plus: {}, minus: {} },
+];
+
+const SHORT_TAGS = [1716, 3959, 42804, 1773, 597, 4234, 1666, 791774];
+const LONG_TAGS = [1742, 1695, 122, 4166, 6426, 3810, 12472, 220585];
+
+export const WEIGHTS = { mood: 0.4, afinidad: 0.25, calidad: 0.15, tiempo: 0.1, empujon: 0.1 };
+
+export interface MoodContext {
+  library: Record<number, LibraryEntry>;
+  games: Record<number, GameMeta>;
+  tracking: Record<number, Tracking>;
+  tagNames: Record<number, string>;
+  /** Estados "por jugar" (incluye ''). */
+  pending: Set<string>;
+  /** appid -> epoch ms hasta cuando está oculto. */
+  snoozed: Record<number, number>;
+  /** appids descartados para este mood. */
+  blocked: Set<number>;
+  /** appids elegidos antes con este mood (suben un poco). */
+  liked: Set<number>;
+  now: number;
+}
+
+export interface MoodQuery {
+  mood: Mood;
+  time: TimeSlot;
+  rol?: string;
+  deckOnly?: boolean;
+  includeFamily?: boolean;
+  exclude?: Set<number>;
+}
+
+export interface Pick {
+  appid: number;
+  name: string;
+  score: number;
+  reasons: string[];
+  estado: string;
+  minutes: number;
+}
+
+/** Peso relativo (0..1) de un tag dentro del juego. */
+function rel(game: GameMeta, tagid: number): number {
+  const w = game.tags[tagid];
+  if (!w) return 0;
+  return w / Math.max(1, ...Object.values(game.tags));
+}
+
+export function moodMatch(game: GameMeta, mood: Mood): { score: number; hits: number[] } {
+  const plus = Object.entries(mood.plus);
+  if (!plus.length) return { score: 0.5, hits: [] };
+  let pos = 0;
+  const hits: [number, number][] = [];
+  for (const [t, w] of plus) {
+    const r = rel(game, +t);
+    if (r) { pos += w * r; hits.push([+t, w * r]); }
+  }
+  let neg = 0;
+  for (const [t, w] of Object.entries(mood.minus)) neg += w * rel(game, +t);
+  const score = (1 - Math.exp(-pos / 2.5)) * (1 - 0.8 * Math.min(1, neg / 2));
+  return { score, hits: hits.sort((a, b) => b[1] - a[1]).map(([t]) => t) };
+}
+
+/** Límite inferior de Wilson (95%): calidad ponderada por cantidad de reseñas. */
+export function wilson(percentPositive: number, n: number): number {
+  if (!n) return 0.5;
+  const p = percentPositive / 100, z = 1.96;
+  return (p + (z * z) / (2 * n) - z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / (1 + (z * z) / n);
+}
+
+export function timeFit(game: GameMeta, time: TimeSlot): number {
+  const short = Math.min(1, SHORT_TAGS.reduce((s, t) => s + rel(game, t), 0));
+  const long = Math.min(1, LONG_TAGS.reduce((s, t) => s + rel(game, t), 0));
+  if (time === 'corto') return clamp(0.5 + 0.5 * short - 0.4 * long);
+  if (time === 'largo') return clamp(0.5 + 0.5 * long - 0.2 * short);
+  return 0.7;
+}
+
+/** Perfil de gustos: tags de lo jugado, ponderado por log(horas); Abandonado resta. */
+export function tasteProfile(ctx: MoodContext, idf: Map<number, number>): Vector {
+  const acc: Vector = new Map();
+  for (const e of Object.values(ctx.library)) {
+    const g = ctx.games[e.appid];
+    if (!g || e.origin === 'otro' || e.minutes < 30) continue;
+    const sign = ctx.tracking[e.appid]?.estado === 'Abandonado' ? -0.5 : 1;
+    const w = Math.log1p(e.minutes / 60) * sign;
+    for (const [t, x] of toVector(g, idf)) acc.set(t, (acc.get(t) ?? 0) + x * w);
+  }
+  for (const [t, x] of acc) if (x <= 0) acc.delete(t);
+  const norm = Math.hypot(...acc.values()) || 1;
+  for (const [t, x] of acc) acc.set(t, x / norm);
+  return acc;
+}
+
+function nudge(estado: string, entry: LibraryEntry, now: number): number {
+  if (estado === 'En curso') return 1;
+  if (estado === 'Pausado') return 0.7;
+  const idleDays = entry.lastPlayed ? (now / 1000 - entry.lastPlayed) / 86400 : Infinity;
+  return entry.minutes === 0 || idleDays > 365 ? 0.45 : 0.3;
+}
+
+export function candidates(ctx: MoodContext, q: MoodQuery): Pick[] {
+  const corpus = Object.values(ctx.library).map((e) => ctx.games[e.appid]).filter((g): g is GameMeta => !!g);
+  const idf = buildIdf(corpus);
+  const profile = tasteProfile(ctx, idf);
+  const out: Pick[] = [];
+
+  for (const e of Object.values(ctx.library)) {
+    const g = ctx.games[e.appid];
+    const t = ctx.tracking[e.appid];
+    const estado = t?.estado ?? '';
+    if (!g || g.type !== 0 || !Object.keys(g.tags).length) continue;
+    if (e.origin === 'otro' || (e.origin === 'familia' && q.includeFamily === false)) continue;
+    if (!ctx.pending.has(estado)) continue;
+    if ((ctx.snoozed[e.appid] ?? 0) > ctx.now || ctx.blocked.has(e.appid) || q.exclude?.has(e.appid)) continue;
+    if (q.rol && !(t?.roles ?? []).includes(q.rol)) continue;
+    if (q.deckOnly && g.deck < 2) continue;
+
+    const m = moodMatch(g, q.mood);
+    if (Object.keys(q.mood.plus).length && m.score < 0.15) continue; // no encaja con el mood
+    const aff = Math.max(0, cosine(profile, toVector(g, idf)));
+    const qual = wilson(g.percentPositive, g.reviewCount);
+    const fit = timeFit(g, q.time);
+    const push = nudge(estado, e, ctx.now);
+    let score = WEIGHTS.mood * m.score + WEIGHTS.afinidad * aff + WEIGHTS.calidad * qual + WEIGHTS.tiempo * fit + WEIGHTS.empujon * push;
+    if (ctx.liked.has(e.appid)) score += 0.05;
+
+    const reasons: string[] = [];
+    if (m.hits.length) reasons.push(`${q.mood.name}: ${m.hits.slice(0, 3).map((x) => ctx.tagNames[x] ?? `#${x}`).join(', ')}`);
+    if (g.reviewCount) reasons.push(`${g.percentPositive}% positivas (${g.reviewCount.toLocaleString('es-AR')})`);
+    if (aff > 0.45) reasons.push('se parece a lo que más jugaste');
+    if (fit > 0.75) reasons.push(q.time === 'corto' ? 'ideal para un rato' : q.time === 'largo' ? 'para sesiones largas' : '');
+    if (estado === 'En curso' || estado === 'Pausado') reasons.push(`lo tenés ${estado}`);
+    else if (!e.minutes) reasons.push('nunca lo empezaste');
+    out.push({ appid: e.appid, name: g.name, score: Math.round(score * 100), reasons: reasons.filter(Boolean), estado, minutes: e.minutes });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+/** Sortea `n` del top `k`, con probabilidad ∝ puntaje², sin repetir. */
+export function pickVaried(list: Pick[], n = 3, k = 10, rand = Math.random): Pick[] {
+  const pool = list.slice(0, Math.max(k, n));
+  const out: Pick[] = [];
+  while (out.length < n && pool.length) {
+    const total = pool.reduce((s, p) => s + p.score ** 2, 0);
+    let r = rand() * total;
+    let i = pool.findIndex((p) => (r -= p.score ** 2) <= 0);
+    if (i < 0) i = pool.length - 1;
+    out.push(pool.splice(i, 1)[0]!);
+  }
+  return out;
+}
+
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+
+/** Links: biblioteca del cliente de Steam y tienda. */
+export const steamLibraryUrl = (appid: number) => `steam://nav/games/details/${appid}`;
+export const storeUrl = (appid: number) => `https://store.steampowered.com/app/${appid}`;

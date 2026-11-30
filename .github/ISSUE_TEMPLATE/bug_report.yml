@@ -1,0 +1,35 @@
+name: 🐞 Reportar un error
+description: Algo no funciona como debería.
+title: "[Error] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Si hay un mensaje de error, copialo tal cual. Una captura ayuda mucho.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: ¿Cómo lo reproduzco?
+      placeholder: |
+        1. Abrí la biblioteca
+        2. Toqué ↻
+        3. ...
+  - type: dropdown
+    id: navegador
+    attributes:
+      label: Navegador
+      options: [Chrome, Firefox, Edge, Brave, Opera, Otro]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la extensión
+      description: La ves en ⚙ Configuración → Acerca de.
+  - type: markdown
+    attributes:
+      value: "⚠️ No pegues tu API key ni datos personales en el reporte."

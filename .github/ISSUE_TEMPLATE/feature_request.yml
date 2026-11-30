@@ -1,0 +1,40 @@
+name: 💡 Sugerir una función
+description: Proponé una idea para mejorar Backlog Manager.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por la idea! Antes de enviarla, buscá si alguien ya la propuso y sumale un 👍.
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué te gustaría poder hacer?
+      description: Contá la situación o el problema, no hace falta proponer la solución técnica.
+      placeholder: "Ej.: cuando miro un juego en oferta quiero saber cuántas horas dura antes de comprarlo."
+    validations:
+      required: true
+  - type: textarea
+    id: solucion
+    attributes:
+      label: ¿Cómo te imaginás que funcione?
+      placeholder: "Ej.: que el panel de la tienda muestre la duración estimada."
+  - type: dropdown
+    id: area
+    attributes:
+      label: ¿En qué parte de la extensión?
+      options:
+        - Panel en la tienda de Steam
+        - Biblioteca
+        - ¿Qué juego hoy? (mood)
+        - Estados y roles
+        - Otra
+  - type: dropdown
+    id: importancia
+    attributes:
+      label: ¿Qué tan importante es para vos?
+      options:
+        - Estaría bueno
+        - La usaría seguido
+        - Me cambia la vida

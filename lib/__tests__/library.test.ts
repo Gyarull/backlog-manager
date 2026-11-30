@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { buildLibrary, countByOrigin, displayName, onlyGames } from '../library';
+import { parseFamilyApps, parseFamilyGroupId, parseProfileInput } from '../steam';
+import type { GameMeta } from '../types';
+
+const ME = '76561198000000001';
+const OTHER = '76561198000000002';
+const meta = (appid: number, type: number) => ({ appid, type }) as GameMeta;
+
+describe('buildLibrary', () => {
+  const lib = buildLibrary({
+    steamid: ME,
+    ownedIds: [10, 11],
+    familyApps: [{ appid: 10, owners: [ME] }, { appid: 20, owners: [OTHER] }, { appid: 21, owners: [ME, OTHER] }],
+    playtimes: [{ appid: 10, minutes: 120, lastPlayed: 5 }, { appid: 20, minutes: 30, lastPlayed: 6 }, { appid: 99, minutes: 15, lastPlayed: 7 }],
+    prev: { 11: { appid: 11, minutes: 50, lastPlayed: 1, origin: 'propio' } },
+  });
+
+  it('clasifica propio / familia / otro', () => {
+    expect(lib[10]!.origin).toBe('propio');
+    expect(lib[11]!.origin).toBe('propio');
+    expect(lib[20]!.origin).toBe('familia');
+    expect(lib[21]!.origin).toBe('propio'); // el usuario figura entre los dueños
+    expect(lib[99]!.origin).toBe('otro'); // horas sin licencia: demo, reembolso…
+    expect(countByOrigin(lib)).toEqual({ propio: 3, familia: 1, otro: 1 });
+  });
+
+  it('toma las horas de Steam y conserva las anteriores si no vienen', () => {
+    expect(lib[10]!.minutes).toBe(120);
+    expect(lib[11]!.minutes).toBe(50);
+    expect(lib[21]!.minutes).toBe(0);
+  });
+
+  it('sin grupo familiar todo lo licenciado es propio', () => {
+    const l = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: null, playtimes: [], prev: {} });
+    expect(l[1]!.origin).toBe('propio');
+  });
+});
+
+describe('nombres de respaldo', () => {
+  it('usa el nombre de la familia o de GetOwnedGames si la tienda no devuelve datos', () => {
+    const lib = buildLibrary({
+      steamid: ME, ownedIds: [1], familyApps: [{ appid: 2, owners: [OTHER], name: 'Juego Retirado' }],
+      playtimes: [{ appid: 1, minutes: 5, lastPlayed: 0, name: 'Desde API' }], prev: {},
+    });
+    expect(displayName(lib[1]!)).toBe('Desde API');
+    expect(displayName(lib[2]!)).toBe('Juego Retirado');
+    expect(displayName(lib[2]!, { name: 'De la tienda' } as GameMeta)).toBe('De la tienda');
+    expect(displayName({ appid: 3, minutes: 0, lastPlayed: 0, origin: 'propio' })).toBeNull();
+  });
+});
+
+describe('onlyGames', () => {
+  it('descarta DLC y música, conserva juegos y apps sin metadatos', () => {
+    const lib = buildLibrary({ steamid: ME, ownedIds: [1, 2, 3, 4], familyApps: null, playtimes: [], prev: {} });
+    const res = onlyGames(lib, { 1: meta(1, 0), 2: meta(2, 4), 3: meta(3, 11) });
+    expect(Object.keys(res).map(Number)).toEqual([1, 4]);
+  });
+});
+
+describe('parsers de familia y perfil', () => {
+  it('grupo familiar', () => {
+    expect(parseFamilyGroupId({ response: { family_groupid: '123' } })).toBe('123');
+    expect(parseFamilyGroupId({ response: { is_not_member_of_any_group: true } })).toBeNull();
+    expect(parseFamilyApps({ response: { apps: [{ appid: 5, owner_steamids: [ME] }] } })).toEqual([{ appid: 5, owners: [ME] }]);
+  });
+
+  it('perfil: SteamID64, URLs y vanity', () => {
+    expect(parseProfileInput(ME)).toEqual({ steamid: ME });
+    expect(parseProfileInput(`https://steamcommunity.com/profiles/${ME}/`)).toEqual({ steamid: ME });
+    expect(parseProfileInput('https://steamcommunity.com/id/gaben/')).toEqual({ vanity: 'gaben' });
+    expect(parseProfileInput('gaben')).toEqual({ vanity: 'gaben' });
+    expect(parseProfileInput('  ')).toBeNull();
+  });
+});

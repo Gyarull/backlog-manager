@@ -1,0 +1,14 @@
+.bm-panel { font-family: "Motiva Sans", Arial, sans-serif; background: rgba(0,0,0,.25); border-left: 3px solid #66c0f4;
+  color: #c6d4df; padding: 12px 16px; margin: 0 0 16px; border-radius: 3px; font-size: 13px; }
+.bm-panel header { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.bm-panel header strong { color: #fff; font-size: 15px; }
+.bm-panel ul { list-style: none; margin: 0; padding: 0; }
+.bm-panel li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.bm-panel a { color: #66c0f4; text-decoration: none; font-weight: bold; }
+.bm-panel a:hover { color: #fff; }
+.bm-panel .score { float: right; color: #a4d007; }
+.bm-panel .meta, .bm-panel .muted { color: #8f98a0; font-size: 12px; }
+.bm-panel .owned { color: #a4d007; font-weight: bold; }
+.bm-panel button { background: #2a475e; color: #c6d4df; border: 0; border-radius: 2px; padding: 3px 8px; cursor: pointer; }
+.bm-panel button.link { margin-left: auto; }
+.bm-panel button:hover { background: #66c0f4; color: #fff; }

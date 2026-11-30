@@ -1,0 +1,29 @@
+import { defineConfig } from 'wxt';
+
+export default defineConfig({
+  modules: ['@wxt-dev/module-react'],
+  manifest: ({ browser }) => ({
+    name: 'Backlog Manager',
+    description: 'Gestioná tu backlog de Steam, descubrí qué parecidos ya tenés antes de comprar y elegí qué jugar según tu mood. No afiliado con Valve.',
+    author: 'Guillermo Yarull',
+    homepage_url: 'https://github.com/Gyarull/backlog-manager',
+    permissions: ['storage'],
+    // Solo para "Cerrar sesión de Steam" en Configuración; se pide al usarlo.
+    optional_permissions: ['cookies'],
+    host_permissions: [
+      'https://*.steampowered.com/*',
+      'https://*.steamcommunity.com/*',
+      'https://steamcommunity.com/*',
+    ],
+    action: { default_title: 'Backlog Manager' },
+    ...(browser === 'firefox' && {
+      browser_specific_settings: {
+        gecko: {
+          id: 'backlog-manager@gyarull',
+          // Requisito de Firefox Add-ons: la extensión no recolecta ni envía datos.
+          data_collection_permissions: { required: ['none'] },
+        },
+      },
+    }),
+  }),
+});

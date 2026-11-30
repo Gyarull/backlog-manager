@@ -1,0 +1,67 @@
+// Respaldo en la cuenta del navegador (storage.sync): Firefox Sync, Google o Microsoft.
+// Si el usuario no tiene la sincronización activada, storage.sync queda solo en este navegador.
+import { chunkString, countClassified, decodeSnapshot, encodeSnapshot, type Snapshot } from './backup';
+import {
+  accountItem, backupStatusItem, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
+} from './storage';
+
+const META = 'bm_meta';
+const chunkKey = (i: number) => `bm_${i}`;
+/** storage.sync permite ~100 KB en total; dejamos margen. */
+export const SYNC_LIMIT_BYTES = 95 * 1024;
+
+interface Meta { at: number; chunks: number; count: number; bytes: number }
+
+export async function readRemoteMeta(): Promise<Meta | null> {
+  const r = await browser.storage.sync.get(META);
+  return (r[META] as Meta | undefined) ?? null;
+}
+
+export async function readRemote(): Promise<Snapshot | null> {
+  const meta = await readRemoteMeta();
+  if (!meta) return null;
+  const keys = Array.from({ length: meta.chunks }, (_, i) => chunkKey(i));
+  const r = await browser.storage.sync.get(keys);
+  return JSON.parse(keys.map((k) => r[k] as string).join('')) as Snapshot;
+}
+
+/** Guarda el respaldo. No pisa un respaldo con datos usando uno vacío (p.ej. recién reinstalada). */
+export async function writeBackup(): Promise<BackupStatus> {
+  const [tracking, taxonomy, settings, account] = await Promise.all([
+    trackingItem.getValue(), taxonomyItem.getValue(), settingsItem.getValue(), accountItem.getValue(),
+  ]);
+  const count = countClassified(tracking);
+  const finish = async (s: BackupStatus) => { await backupStatusItem.setValue(s); return s; };
+  try {
+    if (settings.cloudBackup === false) return finish({ at: Date.now(), ok: false, count, bytes: 0, error: 'desactivado' });
+    const remote = await readRemoteMeta();
+    if (count === 0 && remote && remote.count > 0) {
+      return finish({ at: Date.now(), ok: false, count, bytes: 0, error: 'pendiente-restaurar' });
+    }
+    const text = JSON.stringify(encodeSnapshot(tracking, taxonomy, settings, account?.steamid, Date.now()));
+    const bytes = new TextEncoder().encode(text).length;
+    if (bytes > SYNC_LIMIT_BYTES) return finish({ at: Date.now(), ok: false, count, bytes, error: 'excede-limite' });
+
+    const parts = chunkString(text, chunkKey);
+    const items: Record<string, unknown> = {};
+    parts.forEach((p, i) => { items[chunkKey(i)] = p; });
+    await browser.storage.sync.set(items);
+    await browser.storage.sync.set({ [META]: { at: Date.now(), chunks: parts.length, count, bytes } satisfies Meta });
+    const stale = Array.from({ length: Math.max(0, (remote?.chunks ?? 0) - parts.length) }, (_, i) => chunkKey(parts.length + i));
+    if (stale.length) await browser.storage.sync.remove(stale);
+    return finish({ at: Date.now(), ok: true, count, bytes });
+  } catch (e) {
+    return finish({ at: Date.now(), ok: false, count, bytes: 0, error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+/** Restaura desde la cuenta del navegador (combina con lo local; lo remoto gana por juego). */
+export async function restoreBackup(): Promise<number> {
+  const snap = await readRemote();
+  if (!snap) throw new Error('No hay respaldo en la cuenta del navegador');
+  const { tracking, taxonomy, settings } = decodeSnapshot(snap);
+  await trackingItem.setValue({ ...(await trackingItem.getValue()), ...tracking });
+  await taxonomyItem.setValue(taxonomy);
+  await settingsItem.setValue({ ...(await settingsItem.getValue()), ...settings });
+  return Object.keys(tracking).length;
+}

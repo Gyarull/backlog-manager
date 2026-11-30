@@ -1,0 +1,56 @@
+import { storage } from '#imports';
+import { migrateTaxonomy, migrateTracking } from './migrations';
+import { DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Settings, type Taxonomy, type Tracking } from './types';
+
+export const gamesItem = storage.defineItem<Record<number, GameMeta>>('local:games', { fallback: {} });
+export const libraryItem = storage.defineItem<Record<number, LibraryEntry>>('local:library', { fallback: {} });
+export const trackingItem = storage.defineItem<Record<number, Tracking>>('local:tracking', {
+  fallback: {}, version: 2, migrations: { 2: migrateTracking },
+});
+export const tagNamesItem = storage.defineItem<Record<number, string>>('local:tagNames', { fallback: {} });
+export const settingsItem = storage.defineItem<Settings>('local:settings', { fallback: {} });
+export const taxonomyItem = storage.defineItem<Taxonomy>('local:taxonomy', {
+  fallback: DEFAULT_TAXONOMY, version: 2, migrations: { 2: migrateTaxonomy },
+});
+export const lastSyncItem = storage.defineItem<number>('local:lastSync', { fallback: 0 });
+export interface BackupStatus { at: number; ok: boolean; count: number; bytes: number; error?: string }
+/** Resultado del último respaldo en la cuenta del navegador. */
+export const backupStatusItem = storage.defineItem<BackupStatus | null>('local:backupStatus', { fallback: null });
+/** Ya vio el aviso de cómo se guardan los datos. */
+export const noticeSeenItem = storage.defineItem<boolean>('local:noticeSeen', { fallback: false });
+/** Fecha del respaldo remoto que el usuario decidió no restaurar. */
+export const restoreDismissedItem = storage.defineItem<number>('local:restoreDismissed', { fallback: 0 });
+/** Cuenta de Steam vinculada a esta biblioteca. */
+export const accountItem = storage.defineItem<{ steamid: string; linkedAt: number } | null>('local:account', { fallback: null });
+/** appid -> epoch ms hasta cuando no se sugiere ("Hoy no"). */
+export const snoozedItem = storage.defineItem<Record<number, number>>('local:snoozed', { fallback: {} });
+/** Por mood: juegos descartados ("No para este mood") y elegidos ("Jugar"). */
+export const moodFeedbackItem = storage.defineItem<Record<string, { blocked: number[]; liked: number[] }>>('local:moodFeedback', { fallback: {} });
+
+export interface Backup {
+  version: 1;
+  exportedAt: number;
+  tracking: Record<number, Tracking>;
+  taxonomy?: Taxonomy;
+  settings: Settings;
+}
+
+export async function exportBackup(): Promise<Backup> {
+  const settings = { ...(await settingsItem.getValue()) };
+  delete settings.apiKey; // nunca exportar la clave
+  return {
+    version: 1,
+    exportedAt: Date.now(),
+    tracking: await trackingItem.getValue(),
+    taxonomy: await taxonomyItem.getValue(),
+    settings,
+  };
+}
+
+export async function importBackup(b: Backup): Promise<number> {
+  if (b?.version !== 1 || typeof b.tracking !== 'object') throw new Error('Backup inválido');
+  const current = await trackingItem.getValue();
+  await trackingItem.setValue({ ...current, ...migrateTracking(b.tracking) }); // acepta backups v1
+  if (b.taxonomy?.estados && b.taxonomy.roles) await taxonomyItem.setValue(migrateTaxonomy(b.taxonomy));
+  return Object.keys(b.tracking).length;
+}
