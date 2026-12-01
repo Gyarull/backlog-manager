@@ -1,37 +1,44 @@
-# Cómo contribuir
+# Contributing
 
-¡Gracias por querer sumar! Hay varias formas de ayudar, no hace falta programar.
+🌐 **English** · [Español](CONTRIBUTING.es.md)
 
-## Pedir una función o reportar un error
+Thanks for wanting to help! There are many ways to contribute — no coding required.
 
-- 💡 [Sugerir una función](https://github.com/Gyarull/backlog-manager/issues/new?template=feature_request.yml)
-- 🐞 [Reportar un error](https://github.com/Gyarull/backlog-manager/issues/new?template=bug_report.yml)
+## Request a feature or report a bug
 
-Antes de abrir uno nuevo, buscá si ya existe y sumale un 👍: así se priorizan los pedidos.
+- 💡 [Suggest a feature](https://github.com/Gyarull/backlog-manager/issues/new?template=feature_request.yml)
+- 🐞 [Report a bug](https://github.com/Gyarull/backlog-manager/issues/new?template=bug_report.yml)
 
-## Principios del proyecto
+Before opening a new one, search for an existing issue and add a 👍 — that's how requests get prioritized. English or Spanish are both fine.
 
-Toda contribución tiene que respetar esto:
+## Translations
 
-1. **El usuario decide.** El sistema sugiere; nunca cambia estados ni roles por su cuenta.
-2. **Recomendaciones desde la biblioteca propia**, siempre con explicación.
-3. **Privacidad**: sin servidores propios, sin analíticas, sin enviar datos a terceros.
-4. **Vista limpia**: preferir pocas opciones claras antes que muchas.
+The interface is currently in Spanish. Help translating it (starting with English) is very welcome: open an issue to coordinate.
 
-## Desarrollo
+## Project principles
+
+Every contribution must respect these:
+
+1. **The user decides.** The extension suggests; it never changes statuses or roles on its own.
+2. **Suggestions come from the user's own library**, always with an explanation.
+3. **Privacy**: no project servers, no analytics, no data sent to third parties.
+4. **A clean view**: prefer a few clear options over many.
+
+## Development
 
 ```bash
 npm install
-npm run dev              # abre Chrome con la extensión (recarga en caliente)
+npm run dev              # opens Chrome with the extension (hot reload)
 npm run dev:firefox
-npm test                 # tests contra fixtures, sin red
+npm test                 # tests against fixtures, no network
 npm run typecheck
 ```
 
-- La lógica pura va en `lib/` y lleva tests en `lib/__tests__/`.
-- Los tests nunca usan la red: si necesitás una respuesta de Steam, grabala en `fixtures/steam/` (sin datos personales).
-- Commits y PRs chicos, con una descripción de qué cambia y por qué.
+- Pure logic lives in `lib/` with tests in `lib/__tests__/`.
+- Tests never hit the network: if you need a Steam response, record it in `fixtures/steam/` (without personal data).
+- Small commits and PRs, describing what changes and why.
+- If your change is user-visible, add a line to the next version in [CHANGELOG.md](CHANGELOG.md), in English and Spanish.
 
-## Licencia
+## License
 
-Al contribuir aceptás que tu aporte se publique bajo la [licencia MIT](LICENSE) del proyecto.
+By contributing you agree that your work is published under the project's [MIT license](LICENSE).

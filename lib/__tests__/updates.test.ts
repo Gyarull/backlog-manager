@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { changelogSection, compareVersions, firefoxUpdatesJson, parseLatestRelease, parseNotes } from '../versions';
+import {
+  changelogSection, compareVersions, firefoxUpdatesJson, notesForLanguage, parseLatestRelease, parseNotes,
+} from '../versions';
 
 const CHANGELOG = `# Novedades
 
@@ -27,6 +29,15 @@ describe('notas de cambios', () => {
       { type: 'li', text: 'Ver link' },
       { type: 'p', text: '<b>texto</b>' }, // se mostrará como texto literal
     ]);
+  });
+
+  it('elige el idioma en notas bilingües y cae a inglés', () => {
+    const bi = '### English\n- Stars.\n\n### Español\n- Estrellas.';
+    expect(notesForLanguage(bi, 'es')).toBe('- Estrellas.');
+    expect(notesForLanguage(bi, 'es-AR')).toBe('- Estrellas.');
+    expect(notesForLanguage(bi, 'en-US')).toBe('- Stars.');
+    expect(notesForLanguage(bi, 'pt-BR')).toBe('- Stars.');
+    expect(notesForLanguage('- Nota vieja sin idiomas.', 'es')).toBe('- Nota vieja sin idiomas.');
   });
 
   it('la Release trae las notas y deja afuera las instrucciones de instalación', () => {

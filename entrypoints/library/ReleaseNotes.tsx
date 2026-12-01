@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react';
-import { parseNotes } from '@/lib/versions';
+import { UI_LANG } from '@/lib/meta';
+import { notesForLanguage, parseNotes } from '@/lib/versions';
 
-/** Notas de una versión, como texto (nunca HTML). */
+/** Notas de una versión en el idioma de la interfaz, como texto (nunca HTML). */
 export function ReleaseNotes({ notes }: { notes?: string }) {
   if (!notes) return <p className="muted">Esta versión no tiene notas.</p>;
-  const blocks = parseNotes(notes);
+  const blocks = parseNotes(notesForLanguage(notes, UI_LANG));
   const out: ReactElement[] = [];
   let items: string[] = [];
   const flush = () => {

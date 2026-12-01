@@ -1,40 +1,41 @@
-name: 💡 Sugerir una función
-description: Proponé una idea para mejorar Backlog Manager.
+name: 💡 Suggest a feature / Sugerir una función
+description: Propose an idea to improve Backlog Manager. · Proponé una idea para mejorar Backlog Manager.
 title: "[Idea] "
 labels: ["idea"]
 body:
   - type: markdown
     attributes:
       value: |
-        ¡Gracias por la idea! Antes de enviarla, buscá si alguien ya la propuso y sumale un 👍.
+        Thanks for the idea! Please search first in case someone already proposed it, and add a 👍. English or Spanish are both fine.
+        ¡Gracias por la idea! Buscá antes si alguien ya la propuso y sumale un 👍. Podés escribir en inglés o en español.
   - type: textarea
     id: problema
     attributes:
-      label: ¿Qué te gustaría poder hacer?
-      description: Contá la situación o el problema, no hace falta proponer la solución técnica.
-      placeholder: "Ej.: cuando miro un juego en oferta quiero saber cuántas horas dura antes de comprarlo."
+      label: What would you like to be able to do? · ¿Qué te gustaría poder hacer?
+      description: Describe the situation or problem; no need to propose a technical solution. · Contá la situación o el problema, no hace falta proponer la solución técnica.
+      placeholder: "E.g.: when I look at a game on sale I'd like to know how long it is. · Ej.: cuando miro un juego en oferta quiero saber cuántas horas dura."
     validations:
       required: true
   - type: textarea
     id: solucion
     attributes:
-      label: ¿Cómo te imaginás que funcione?
-      placeholder: "Ej.: que el panel de la tienda muestre la duración estimada."
+      label: How do you imagine it working? · ¿Cómo te imaginás que funcione?
+      placeholder: "E.g.: the store panel shows the estimated length. · Ej.: que el panel de la tienda muestre la duración estimada."
   - type: dropdown
     id: area
     attributes:
-      label: ¿En qué parte de la extensión?
+      label: Which part of the extension? · ¿En qué parte de la extensión?
       options:
-        - Panel en la tienda de Steam
-        - Biblioteca
-        - ¿Qué juego hoy? (mood)
-        - Estados y roles
-        - Otra
+        - Steam store panel · Panel en la tienda de Steam
+        - Library · Biblioteca
+        - What should I play today? · ¿Qué juego hoy?
+        - Statuses and roles · Estados y roles
+        - Other · Otra
   - type: dropdown
     id: importancia
     attributes:
-      label: ¿Qué tan importante es para vos?
+      label: How important is it to you? · ¿Qué tan importante es para vos?
       options:
-        - Estaría bueno
-        - La usaría seguido
-        - Me cambia la vida
+        - Nice to have · Estaría bueno
+        - I'd use it often · La usaría seguido
+        - Game changer · Me cambia la vida

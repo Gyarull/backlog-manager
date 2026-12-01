@@ -1,49 +1,51 @@
-# Política de privacidad — Backlog Manager
+# Privacy policy — Backlog Manager
 
-_Última actualización: 30 de noviembre de 2026_
+🌐 **English** · [Español](PRIVACIDAD.md)
 
-Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta política explica qué datos usa y por qué. Resumen: **tus datos no salen de tu navegador, salvo los pedidos que se le hacen directamente a Steam.**
+_Last updated: November 30, 2026_
 
-## Qué datos usa
+Backlog Manager is a browser extension created by Guillermo Yarull. This policy explains what data it uses and why. In short: **your data never leaves your browser, except for requests made directly to Steam.**
 
-| Dato | Para qué | Dónde queda |
+## Data it uses
+
+| Data | Purpose | Where it's stored |
 |---|---|---|
-| Lista de juegos, horas jugadas y última vez jugado | Mostrar tu biblioteca y calcular recomendaciones | Solo en el almacenamiento local de la extensión en tu navegador |
-| Estados, roles, notas y configuración que vos cargás | Gestionar tu backlog | Solo en tu navegador |
-| Datos públicos de la tienda (nombre, tags, reseñas, compatibilidad con Steam Deck) | Comparar juegos y explicar recomendaciones | Caché local en tu navegador |
-| Identificador de tu cuenta de Steam (SteamID) | Saber qué cuenta está vinculada y evitar mezclar bibliotecas | Solo en tu navegador |
-| API key de Steam (opcional) | Sincronizar sin sesión iniciada | Solo en tu navegador. Nunca se exporta ni se envía a otro lugar que no sea Steam |
+| Game list, playtime and last played date | Show your library and compute suggestions | Only in the extension's local storage in your browser |
+| Statuses, roles, ratings, notes and settings you enter | Manage your backlog | Only in your browser |
+| Public store data (name, tags, reviews, Steam Deck compatibility) | Compare games and explain suggestions | Local cache in your browser |
+| Your Steam account ID (SteamID) | Know which account is linked and avoid mixing libraries | Only in your browser |
+| Steam Web API key (optional) | Sync without being signed in | Only in your browser. Never exported or sent anywhere other than Steam |
 
-## Con quién se comunica
+## Who it talks to
 
-### Respaldo en tu cuenta del navegador
+### Backup in your browser account
 
-Tus estados, roles, notas y configuración (**nunca** la API key ni la biblioteca) se respaldan con el almacenamiento sincronizado del propio navegador (`storage.sync`). Si tenés activada la sincronización (Firefox Sync, cuenta de Google en Chrome o cuenta Microsoft en Edge), **tu navegador** los guarda en tu cuenta para que no se pierdan al reinstalar y estén en tus otros dispositivos. Ese servicio lo provee el fabricante del navegador bajo su propia política de privacidad; Backlog Manager no tiene acceso a esos servidores. Podés desactivarlo en ⚙ Configuración → Cuenta y datos.
+Your statuses, roles, ratings, notes and settings (**never** the API key or the library) are backed up through the browser's own synced storage (`storage.sync`). If browser sync is enabled (Firefox Sync, a Google account in Chrome or a Microsoft account in Edge), **your browser** stores them in your account so they survive a reinstall and appear on your other devices. That service is provided by the browser vendor under its own privacy policy; Backlog Manager has no access to those servers. You can turn it off under ⚙ → *Cuenta y datos* (Account & data).
 
-### Aviso de versiones nuevas
+### New version check
 
-Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. En Firefox, el propio navegador consulta además `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para instalar actualizaciones.
+At most once a day, when you open the library, the extension checks the latest published version through GitHub's public API (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). It's an anonymous request: **no data about you is sent**. In Firefox, the browser itself also checks `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` to install updates.
 
-### Conexiones
+### Other connections
 
-Aparte de lo anterior, la extensión se conecta **únicamente con servidores de Steam / Valve** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` y sus imágenes), usando tu propia sesión del navegador o tu API key. No existe un servidor de Backlog Manager.
+Apart from the above, the extension connects **only to Steam / Valve servers** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` and their images), using your own browser session or your API key. There is no Backlog Manager server.
 
-**No** recolectamos, vendemos ni compartimos datos con terceros. **No** hay analíticas, publicidad ni rastreo.
+We do **not** collect, sell or share data with third parties. There are **no** analytics, ads or tracking.
 
-## Permisos
+## Permissions
 
-- **storage**: guardar tu biblioteca y configuración localmente.
-- **Acceso a sitios de Steam**: leer tu biblioteca con tu sesión, consultar datos públicos de la tienda y mostrar el panel en las páginas de juegos.
-- **cookies** (opcional, se pide solo si lo usás): cerrar tu sesión de Steam desde ⚙ Configuración → *Cerrar sesión de Steam*.
+- **storage**: keep your library and settings locally.
+- **Access to Steam sites**: read your library with your session, query public store data and show the panel on game pages.
+- **cookies** (optional, requested only if you use it): sign you out of Steam from ⚙ → *Cerrar sesión de Steam* (Sign out of Steam).
 
-## Control de tus datos
+## Controlling your data
 
-- **Exportar**: ⚙ Configuración → Backup → Exportar.
-- **Borrar la biblioteca sincronizada**: ⚙ Configuración → Desvincular cuenta.
-- **Borrar todo**: desinstalar la extensión elimina sus datos del navegador. Si tenías el respaldo activado, desactivalo antes en ⚙ Configuración para que tampoco quede en tu cuenta del navegador.
+- **Export**: ⚙ → *Cuenta y datos* → *Exportar*.
+- **Delete the synced library**: ⚙ → *Desvincular cuenta* (Unlink account).
+- **Delete everything**: uninstalling the extension removes its data from the browser. If the backup was enabled, turn it off first under ⚙ so it doesn't stay in your browser account either.
 
-## Contacto
+## Contact
 
-Preguntas o pedidos sobre privacidad: abrí un issue en [github.com/Gyarull/backlog-manager](https://github.com/Gyarull/backlog-manager/issues).
+Privacy questions or requests: open an issue at [github.com/Gyarull/backlog-manager](https://github.com/Gyarull/backlog-manager/issues).
 
-_Backlog Manager no está afiliado con Valve Corporation. Steam es una marca registrada de Valve Corporation._
+_Backlog Manager is not affiliated with Valve Corporation. Steam is a trademark of Valve Corporation._

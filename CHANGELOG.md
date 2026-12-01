@@ -1,32 +1,74 @@
-# Novedades
+# Changelog · Novedades
 
-Cada versión publicada toma sus notas de esta página. Formato: una sección `## [versión] - fecha` por versión, con viñetas cortas pensadas para usuarios.
+Each published release takes its notes from this page, in English and Spanish. Format: one `## [version] - date` section per release, with an `### English` and an `### Español` subsection of short, user-facing bullets.
+
+Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
+
+## [0.1.9] - 2026-11-30
+
+### English
+- Everything on GitHub is now available in English: README, install guide, privacy policy, contributing guide and issue forms.
+- Release notes are now bilingual, and the extension shows them in your language.
+
+### Español
+- Todo lo publicado en GitHub ahora también está en inglés: README, guía de instalación, política de privacidad, guía para contribuir y formularios de issues.
+- Las notas de versión ahora son bilingües y la extensión las muestra en tu idioma.
 
 ## [0.1.8] - 2026-11-30
 
+### English
+- Release notes are now shown inside the extension, in the new-version notice and under ⚙ → Updates.
+- Firefox: replaced the "Install now" button (Firefox blocks installs started from an extension) with clear instructions and a link to the download page.
+
+### Español
 - Las novedades de cada versión ahora se ven dentro de la extensión, en el aviso de versión nueva y en ⚙ → Actualizaciones.
 - Firefox: se reemplazó el botón "Instalar ahora", que Firefox bloquea desde una extensión, por instrucciones claras y un link a la página de descarga.
 
 ## [0.1.7] - 2026-11-30
 
+### English
+- Personal 1–5 star rating in the library, next to your notes. Click the same star again to clear it.
+- New "My rating" sort order.
+
+### Español
 - Puntaje personal con estrellas de 1 a 5 en la biblioteca, junto a las notas. Click en la misma estrella para borrarlo.
 - Nuevo orden "Mi puntaje".
 
 ## [0.1.6] - 2026-11-30
 
+### English
+- The store panel now tells whether a game is yours or from your Steam Family ("you can already play it without buying"), with your hours and status.
+
+### Español
 - El panel de la tienda distingue si el juego es tuyo o de tu grupo familiar ("ya lo podés jugar sin comprarlo"), con tus horas y estado.
 
 ## [0.1.5] - 2026-11-30
 
+### English
+- New ⚙ → Updates section: installed version, last check and a "Check for updates" button.
+
+### Español
 - Nueva sección ⚙ → Actualizaciones: versión instalada, última búsqueda y botón "Buscar actualizaciones".
 
 ## [0.1.4] - 2026-11-30
 
+### English
+- Store panel: the percentage now reads "% similar", with an explanation and colors by level.
+- "Family" tag on similar games that come from your Steam Family library.
+
+### Español
 - Panel de la tienda: el porcentaje ahora dice "% parecido", con explicación y colores por nivel.
 - Etiqueta "Familia" en los juegos parecidos de tu biblioteca familiar.
 
 ## [0.1.3] - 2026-11-30
 
+### English
+- Library filters and sort order are remembered between sessions.
+- "Reset filters" button when any filter is active.
+- New-version notice in the library.
+- Firefox updates automatically starting with this version.
+
+### Español
 - Los filtros y el orden de la biblioteca se recuerdan entre aperturas.
 - Botón "Reiniciar filtros" cuando hay alguno activo.
 - Aviso de versión nueva en la biblioteca.
@@ -34,12 +76,24 @@ Cada versión publicada toma sus notas de esta página. Formato: una sección `#
 
 ## [0.1.2] - 2026-11-30
 
+### English
+- Cafecito button in the extension to support the project.
+
+### Español
 - Botón de Cafecito en la extensión para apoyar el proyecto.
 
 ## [0.1.1] - 2026-11-30
 
+### English
+- First release with a signed Firefox installer (.xpi).
+
+### Español
 - Primera versión con instalador firmado para Firefox (.xpi).
 
 ## [0.1.0] - 2026-11-30
 
+### English
+- First release: Steam sync, "Do you really need it?" panel on the store, library with statuses, roles and notes, mood-based "What should I play today?", automatic backup and bulk editing.
+
+### Español
 - Primera versión: sincronización con Steam, panel "¿Lo necesitás?" en la tienda, biblioteca con estados, roles y notas, "¿Qué juego hoy?" por mood, respaldo automático y edición en lote.

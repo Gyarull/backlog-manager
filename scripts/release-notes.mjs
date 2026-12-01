@@ -1,11 +1,12 @@
-// Cuerpo de la Release: notas de la versión (desde CHANGELOG.md) + instrucciones de instalación.
-// Uso: node scripts/release-notes.mjs 0.1.8 > notes.md
-// La extensión muestra solo lo que está antes del separador "---".
+// Cuerpo de la Release: notas bilingües de la versión (desde CHANGELOG.md) + instrucciones de instalación.
+// Uso: node scripts/release-notes.mjs 0.1.9 > notes.md
+// La extensión muestra solo lo que está antes del separador "---", en el idioma del usuario
+// (subsecciones "### English" / "### Español").
 import { readFileSync } from 'node:fs';
 
 const version = process.argv[2];
 if (!version) {
-  console.error('Uso: node scripts/release-notes.mjs <versión>');
+  console.error('Usage: node scripts/release-notes.mjs <version>');
   process.exit(1);
 }
 
@@ -18,8 +19,8 @@ if (start >= 0) {
 }
 if (!notes) {
   // Anotación visible en GitHub Actions; la Release se publica igual.
-  console.error(`::warning::CHANGELOG.md no tiene sección para ${version}`);
-  notes = '- Mejoras y correcciones.';
+  console.error(`::warning::CHANGELOG.md has no section for ${version}`);
+  notes = '### English\n- Improvements and fixes.\n\n### Español\n- Mejoras y correcciones.';
 }
 
 const repo = 'https://github.com/Gyarull/backlog-manager';
@@ -27,7 +28,7 @@ process.stdout.write(`${notes}
 
 ---
 
-## Cómo instalar
-- **Firefox**: descargá \`backlog-manager-firefox.xpi\` y abrilo con Firefox ([guía](${repo}/blob/main/INSTALAR.md#firefox)). Si ya la tenés instalada, se actualiza sola.
-- **Chrome, Edge, Brave u Opera**: descargá \`backlog-manager-chrome.zip\` y seguí [la guía](${repo}/blob/main/INSTALAR.md#chrome-edge-brave-u-opera).
+## Install · Cómo instalar
+- **Firefox**: download \`backlog-manager-firefox.xpi\` and open it with Firefox ([guide](${repo}/blob/main/INSTALL.md#firefox)). Already installed? It updates itself. · Descargá \`backlog-manager-firefox.xpi\` y abrilo con Firefox ([guía](${repo}/blob/main/INSTALAR.md#firefox)). Si ya la tenés, se actualiza sola.
+- **Chrome, Edge, Brave, Opera**: download \`backlog-manager-chrome.zip\` and follow [the guide](${repo}/blob/main/INSTALL.md#chrome-edge-brave-or-opera). · Descargá \`backlog-manager-chrome.zip\` y seguí [la guía](${repo}/blob/main/INSTALAR.md#chrome-edge-brave-u-opera).
 `);

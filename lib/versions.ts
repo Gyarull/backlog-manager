@@ -14,7 +14,27 @@ export function changelogSection(changelog: string, version: string): string | n
   return lines.slice(start + 1, end < 0 ? undefined : end).join('\n').trim() || null;
 }
 
-export type NoteBlock = { type: 'h' | 'li' | 'p'; text: string };
+const LANG_HEADINGS: Record<string, string> = { en: 'english', es: 'español' };
+
+/**
+ * De unas notas bilingües ("### English" / "### Español") devuelve la parte del idioma pedido.
+ * Si no hay subsecciones de idioma (notas viejas), devuelve todo. Si falta el idioma, cae a inglés.
+ */
+export function notesForLanguage(notes: string, lang: string): string {
+  const sections = new Map<string, string[]>();
+  let current: string[] | null = null;
+  for (const line of notes.split(/\r?\n/)) {
+    const m = line.match(/^###\s+(.+?)\s*$/);
+    const key = m ? Object.entries(LANG_HEADINGS).find(([, h]) => m[1]!.toLowerCase().includes(h))?.[0] : undefined;
+    if (key) { current = []; sections.set(key, current); continue; }
+    current?.push(line);
+  }
+  if (!sections.size) return notes;
+  const pick = sections.get(lang.slice(0, 2).toLowerCase()) ?? sections.get('en') ?? [...sections.values()][0]!;
+  return pick.join('\n').trim();
+}
+
+export type NoteBlock ={ type: 'h' | 'li' | 'p'; text: string };
 
 /**
  * Markdown simple → bloques de texto plano (títulos, viñetas, párrafos).

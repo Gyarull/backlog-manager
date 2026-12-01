@@ -1,36 +1,39 @@
 # Backlog Manager
 
-> Extensión gratuita y de código abierto para gestionar tu backlog de Steam, ver qué juegos **parecidos ya tenés** antes de comprar y elegir **qué jugar hoy** según tu mood.
+> A free, open-source browser extension to manage your Steam backlog: see which **similar games you already own** before buying, and pick **what to play today** based on your mood.
 
-Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](LICENSE) · [☕ Cafecito](https://cafecito.app/livier) · *No afiliada con Valve ni Steam.*
+Created by **[Guillermo Yarull](https://github.com/Gyarull)** · [MIT](LICENSE) license · [☕ Cafecito](https://cafecito.app/livier) · *Not affiliated with Valve or Steam.*
 
-*English: free, open-source browser extension (Chrome & Firefox) that syncs your Steam library, shows similar games you already own on every store page, and suggests what to play from your own backlog based on your mood. Everything stays in your browser.*
+🌐 **English** · [Español](README.es.md)
+
+> **Language note:** the extension's interface is currently in Spanish. An English interface is planned; the first step was making everything on GitHub bilingual.
 
 ---
 
-## Qué hace
+## Features
 
-- **¿Lo necesitás?** — En cada página de juego de la tienda de Steam aparece un panel con los juegos **parecidos que ya tenés**: horas jugadas, estado, roles y tags en común. Antes de comprar, sabés si ya tenés algo igual sin empezar.
-- **Tu biblioteca, sin planillas** — Sincroniza juegos, horas, última vez jugado y reseñas usando tu propia sesión de Steam. Distingue juegos **propios**, de tu **grupo familiar** y otros (demos, reembolsados).
-- **Estados y roles a tu medida** — Backlog, En curso, Pausado… y roles como Principal, Filler o Con Amigos (un juego puede tener varios). Todo editable, con descripciones.
-- **¿Qué juego hoy?** — Elegís mood (Relajado, Historia, Adrenalina, Desafío, Pensar, Con amigos, Sorprendeme) y tiempo disponible; te sugiere 3 juegos **de tu biblioteca** y explica por qué.
-- **Privado por diseño** — Sin servidores, sin cuentas, sin analíticas. Tus datos quedan en tu navegador. Ver [PRIVACY.md](PRIVACY.md).
-- **Respaldo automático** — Estados, roles y notas se respaldan en tu cuenta del navegador (Firefox Sync, Google o Microsoft) si tenés la sincronización activada, y se ofrecen para restaurar al reinstalar. Sin sincronización, desinstalar la extensión los borra: usá **Exportar** de vez en cuando.
+- **Do you really need it?** (*¿Lo necesitás?*) — On every Steam store page, a panel lists the **similar games you already own**, with hours played, status, roles and shared tags. Before buying, you know whether you already have something just like it sitting unplayed.
+- **Your library, no spreadsheets** — Syncs games, hours, last played date and reviews using your own Steam session. Tells apart games you **own**, games from your **Steam Family**, and others (demos, refunds).
+- **Your own statuses and roles** — Backlog, Playing, Paused… and roles such as Main, Filler or With Friends (a game can have several). All editable, with descriptions.
+- **Personal rating** — Rate any game from 1 to 5 stars and keep your own notes.
+- **What should I play today?** (*¿Qué juego hoy?*) — Pick a mood (Relaxed, Story, Adrenaline, Challenge, Think, With friends, Surprise me) and how much time you have; it suggests 3 games **from your own library** and explains why.
+- **Private by design** — No servers, no accounts, no analytics. Your data stays in your browser. See [PRIVACY.md](PRIVACY.md).
+- **Automatic backup** — Statuses, roles, ratings and notes are backed up to your browser account (Firefox Sync, Google or Microsoft) when sync is enabled, and offered for restore if you reinstall. Without browser sync, uninstalling the extension deletes them: use **Export** from time to time.
 
-El sistema sugiere; **vos decidís**. Nunca cambia estados ni roles por su cuenta.
+The extension suggests; **you decide**. It never changes a status or role on its own.
 
-## Instalación
+## Install
 
-| Navegador | Descarga | Cómo |
+| Browser | Download | How |
 |---|---|---|
-| **Firefox** | [⬇ backlog-manager-firefox.xpi](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) | Abrilo con Firefox y tocá **Agregar**. |
-| **Chrome, Edge, Brave, Opera** | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Descomprimí y cargalo en modo desarrollador. |
+| **Firefox** | [⬇ backlog-manager-firefox.xpi](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) | Open it with Firefox and click **Add**. Updates install automatically. |
+| **Chrome, Edge, Brave, Opera** | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Unzip it and load it in developer mode. |
 
-Paso a paso con todos los detalles: **[INSTALAR.md](INSTALAR.md)**. Próximamente también en las tiendas oficiales de cada navegador.
+Step by step: **[INSTALL.md](INSTALL.md)** · [en español](INSTALAR.md). Official store listings are coming.
 
-### Desde el código
+### From source
 
-Requisitos: Node.js 20 o superior.
+Requires Node.js 20 or later.
 
 ```bash
 npm install
@@ -38,36 +41,39 @@ npm run build            # Chrome → .output/chrome-mv3
 npm run build:firefox    # Firefox → .output/firefox-mv2
 ```
 
-- **Chrome**: `chrome://extensions` → Modo desarrollador → *Cargar descomprimida* → elegí la carpeta `.output/chrome-mv3`.
-- **Firefox**: `about:debugging#/runtime/this-firefox` → *Cargar complemento temporal* → elegí `.output/firefox-mv2/manifest.json`.
+- **Chrome**: `chrome://extensions` → Developer mode → *Load unpacked* → pick `.output/chrome-mv3`.
+- **Firefox**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `.output/firefox-mv2/manifest.json`.
 
-Con la sesión de Steam iniciada en ese navegador, tocá el ícono de la extensión y luego **Sincronizar con Steam**. Si preferís no usar tu sesión, podés cargar una API key de Steam en ⚙ Configuración (hay un tutorial ahí mismo).
+With your Steam session signed in on that browser, click the extension icon and then **Sincronizar con Steam** (*Sync with Steam*). If you'd rather not use your session, you can add a Steam Web API key under ⚙ (there's a short guide right there).
 
-## Ideas, errores y aportes
+## Ideas, bugs and contributions
 
-- 💡 **¿Querés una función nueva?** [Sugerila acá](https://github.com/Gyarull/backlog-manager/issues/new?template=feature_request.yml).
-- 🐞 **¿Encontraste un error?** [Reportalo acá](https://github.com/Gyarull/backlog-manager/issues/new?template=bug_report.yml).
-- 💬 **¿Preguntas o ideas sueltas?** [Discusiones](https://github.com/Gyarull/backlog-manager/discussions).
-- 🛠️ **¿Querés programar algo?** Leé [CONTRIBUTING.md](CONTRIBUTING.md).
+- 💡 **Want a new feature?** [Suggest it here](https://github.com/Gyarull/backlog-manager/issues/new?template=feature_request.yml).
+- 🐞 **Found a bug?** [Report it here](https://github.com/Gyarull/backlog-manager/issues/new?template=bug_report.yml).
+- 💬 **Questions or loose ideas?** [Discussions](https://github.com/Gyarull/backlog-manager/discussions).
+- 🛠️ **Want to code something?** Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Apoyar el proyecto
+Issues and discussions are welcome in English or Spanish.
 
-Backlog Manager es y va a seguir siendo gratis. Si te sirve y querés apoyarlo, podés **[invitarme un cafecito ☕](https://cafecito.app/livier)**. Dejar una reseña en la tienda o compartirlo también ayuda muchísimo.
+## Support the project
 
-## Cómo funciona (técnico)
+Backlog Manager is and will stay free. If you find it useful, you can **[buy me a coffee ☕](https://cafecito.app/livier)** (Cafecito). Sharing it or leaving a review helps a lot too.
 
-- **Stack**: [WXT](https://wxt.dev) + React + TypeScript. Un solo código para Chrome (MV3) y Firefox (MV2).
-- **Datos de Steam**: la biblioteca y las horas se leen con la sesión del navegador; tags, reseñas y compatibilidad con Steam Deck salen de `IStoreBrowseService/GetItems` (50 juegos por llamada). Algunos endpoints no son oficiales y pueden cambiar; la API key queda como alternativa.
-- **Similitud**: coseno entre vectores de tags ponderados por IDF.
-- **Mood**: puntaje explicable (mood, afinidad con lo que más jugaste, calidad por Wilson, encaje de tiempo y empujón), con algo de azar para variar.
-- **Tests**: `npm test` corre contra respuestas reales de Steam grabadas en `fixtures/`, sin red.
+## How it works (technical)
 
-Documentación de diseño en [`docs/`](docs/). El proyecto se desarrolló con [Claude Code](https://claude.com/claude-code); las decisiones de producto y la revisión son del autor.
+- **Stack**: [WXT](https://wxt.dev) + React + TypeScript. One codebase for Chrome (MV3) and Firefox (MV2).
+- **Steam data**: library and playtime are read through the browser's Steam session; tags, reviews and Steam Deck compatibility come from `IStoreBrowseService/GetItems` (50 games per request). Some endpoints are unofficial and may change; an API key is available as a fallback.
+- **Similarity**: cosine similarity over IDF-weighted community tag vectors.
+- **Mood picker**: an explainable score (mood match, affinity with what you played most, Wilson-score quality, time fit and a small nudge), plus some randomness for variety.
+- **Releases**: GitHub Actions runs the tests, builds both browsers, signs the Firefox package with Mozilla and publishes bilingual release notes from [CHANGELOG.md](CHANGELOG.md).
+- **Tests**: `npm test` runs against real, recorded Steam responses in `fixtures/` — no network.
 
-## Aviso legal
+Design notes (in Spanish) live in [`docs/`](docs/). The project was built with [Claude Code](https://claude.com/claude-code); product decisions and review are the author's.
 
-Backlog Manager es un proyecto independiente. **No está afiliado, asociado ni respaldado por Valve Corporation.** Steam y el logo de Steam son marcas registradas de Valve Corporation. Los datos de juegos provienen de Steam y pertenecen a sus respectivos dueños.
+## Legal
 
-## Licencia
+Backlog Manager is an independent project. **It is not affiliated with, associated with, or endorsed by Valve Corporation.** Steam and the Steam logo are trademarks of Valve Corporation. Game data comes from Steam and belongs to its respective owners.
 
-[MIT](LICENSE) © 2026 Guillermo Yarull. Podés usar, modificar y redistribuir el código conservando el aviso de copyright y la autoría.
+## License
+
+[MIT](LICENSE) © 2026 Guillermo Yarull. You may use, modify and redistribute the code as long as the copyright notice and attribution are kept.

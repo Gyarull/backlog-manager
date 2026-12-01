@@ -1,35 +1,35 @@
-name: 🐞 Reportar un error
-description: Algo no funciona como debería.
-title: "[Error] "
+name: 🐞 Report a bug / Reportar un error
+description: Something isn't working as it should. · Algo no funciona como debería.
+title: "[Bug] "
 labels: ["bug"]
 body:
   - type: textarea
     id: que-paso
     attributes:
-      label: ¿Qué pasó?
-      description: Si hay un mensaje de error, copialo tal cual. Una captura ayuda mucho.
+      label: What happened? · ¿Qué pasó?
+      description: If there's an error message, copy it as is. A screenshot helps a lot. · Si hay un mensaje de error, copialo tal cual. Una captura ayuda mucho.
     validations:
       required: true
   - type: textarea
     id: pasos
     attributes:
-      label: ¿Cómo lo reproduzco?
+      label: How can I reproduce it? · ¿Cómo lo reproduzco?
       placeholder: |
-        1. Abrí la biblioteca
-        2. Toqué ↻
+        1. Opened the library · Abrí la biblioteca
+        2. Clicked ↻ · Toqué ↻
         3. ...
   - type: dropdown
     id: navegador
     attributes:
-      label: Navegador
-      options: [Chrome, Firefox, Edge, Brave, Opera, Otro]
+      label: Browser · Navegador
+      options: [Chrome, Firefox, Edge, Brave, Opera, Other · Otro]
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Versión de la extensión
-      description: La ves en ⚙ Configuración → Acerca de.
+      label: Extension version · Versión de la extensión
+      description: Shown under ⚙ → Actualizaciones / Acerca de. · La ves en ⚙ → Actualizaciones o Acerca de.
   - type: markdown
     attributes:
-      value: "⚠️ No pegues tu API key ni datos personales en el reporte."
+      value: "⚠️ Don't paste your API key or personal data. · No pegues tu API key ni datos personales."
