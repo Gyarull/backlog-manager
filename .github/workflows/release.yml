@@ -53,16 +53,18 @@ jobs:
             --api-secret "$AMO_JWT_SECRET"
           mv .output/signed/*.xpi .output/backlog-manager-firefox.xpi
 
+      - name: Notas de la versión (desde CHANGELOG.md)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+          cat notes.md
+
       - name: Publicar la Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          body_path: notes.md
           fail_on_unmatched_files: false
-          body: |
-            ## Cómo instalar
-            - **Chrome, Edge, Brave u Opera**: descargá `backlog-manager-chrome.zip` y seguí [la guía](https://github.com/Gyarull/backlog-manager/blob/main/INSTALAR.md#chrome-edge-brave-u-opera).
-            - **Firefox**: descargá `backlog-manager-firefox.xpi` y abrilo con Firefox ([guía](https://github.com/Gyarull/backlog-manager/blob/main/INSTALAR.md#firefox)).
           files: |
             .output/backlog-manager-chrome.zip
             .output/backlog-manager-firefox.xpi

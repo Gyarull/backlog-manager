@@ -22,3 +22,4 @@ Extensión de navegador (WXT + React + TypeScript) que sincroniza la biblioteca 
 - Tests contra fixtures, nunca red. Correr tests dirigidos.
 - Buscar con Grep/fragmentos; no leer fixtures, lockfiles ni `.output/` enteros.
 - Una etapa = una rama/sesión. Plan mode antes de implementar.
+- Cada versión nueva lleva su sección en `CHANGELOG.md` (la Release y la extensión muestran esas notas).

@@ -39,6 +39,8 @@ El workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) 
 
 **Cada versión nueva:**
 
+Antes, agregá la sección de la versión nueva arriba de todo en [CHANGELOG.md](../CHANGELOG.md) (`## [0.1.9] - fecha` + viñetas cortas para usuarios). Esas notas se publican en la Release y se muestran dentro de la extensión ("Ver novedades").
+
 ```bash
 git pull --rebase      # trae el updates.json que el workflow publicó en la versión anterior
 npm version patch      # sube la versión en package.json y crea el commit + tag (p.ej. v0.1.1)

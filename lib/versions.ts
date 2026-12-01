@@ -1,6 +1,40 @@
 // Utilidades puras de versiones (testeables sin navegador).
 
-export interface UpdateInfo { version: string; url: string }
+export interface UpdateInfo { version: string; url: string; notes?: string }
+
+/** Separador entre las notas y las instrucciones de instalación en el cuerpo de la Release. */
+export const NOTES_END = '\n---\n';
+
+/** Notas de cambios de una sección del CHANGELOG (sin el título). null si no existe. */
+export function changelogSection(changelog: string, version: string): string | null {
+  const lines = changelog.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.startsWith(`## [${version}]`));
+  if (start < 0) return null;
+  const end = lines.findIndex((l, i) => i > start && l.startsWith('## ['));
+  return lines.slice(start + 1, end < 0 ? undefined : end).join('\n').trim() || null;
+}
+
+export type NoteBlock = { type: 'h' | 'li' | 'p'; text: string };
+
+/**
+ * Markdown simple → bloques de texto plano (títulos, viñetas, párrafos).
+ * Se muestra como texto, nunca como HTML: no hay riesgo de inyectar código.
+ */
+export function parseNotes(md: string): NoteBlock[] {
+  const clean = (s: string) => s
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // links → texto
+    .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1')
+    .trim();
+  const out: NoteBlock[] = [];
+  for (const raw of md.split(/\r?\n/)) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (/^#{1,6}\s/.test(l)) out.push({ type: 'h', text: clean(l.replace(/^#+\s*/, '')) });
+    else if (/^[-*]\s/.test(l)) out.push({ type: 'li', text: clean(l.slice(2)) });
+    else out.push({ type: 'p', text: clean(l) });
+  }
+  return out;
+}
 
 /** Compara versiones "1.2.3" (ignora una "v" inicial). >0 si a es más nueva. */
 export function compareVersions(a: string, b: string): number {
@@ -16,7 +50,13 @@ export function compareVersions(a: string, b: string): number {
 /** Respuesta de GitHub `releases/latest` → versión publicada (ignora borradores y prereleases). */
 export function parseLatestRelease(j: any, fallbackUrl: string): UpdateInfo | null {
   if (!j?.tag_name || j.draft || j.prerelease) return null;
-  return { version: String(j.tag_name).replace(/^v/, ''), url: String(j.html_url ?? fallbackUrl) };
+  const body = typeof j.body === 'string' ? j.body : '';
+  const notes = body.split(NOTES_END)[0]!.trim();
+  return {
+    version: String(j.tag_name).replace(/^v/, ''),
+    url: String(j.html_url ?? fallbackUrl),
+    ...(notes ? { notes } : {}),
+  };
 }
 
 /** Manifiesto de actualizaciones de Firefox (update_url) para una versión publicada. */

@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { compareVersions, firefoxUpdatesJson, parseLatestRelease } from '../versions';
+import { changelogSection, compareVersions, firefoxUpdatesJson, parseLatestRelease, parseNotes } from '../versions';
+
+const CHANGELOG = `# Novedades
+
+## [0.1.8] - 2026-11-30
+
+- Novedades **dentro** de la extensión.
+- Ver [la guía](https://x).
+
+## [0.1.7] - 2026-11-30
+
+- Estrellas.
+`;
+
+describe('notas de cambios', () => {
+  it('extrae la sección de una versión del CHANGELOG', () => {
+    expect(changelogSection(CHANGELOG, '0.1.8')).toBe('- Novedades **dentro** de la extensión.\n- Ver [la guía](https://x).');
+    expect(changelogSection(CHANGELOG, '0.1.7')).toBe('- Estrellas.');
+    expect(changelogSection(CHANGELOG, '9.9.9')).toBeNull();
+  });
+
+  it('convierte markdown simple en texto plano, sin HTML', () => {
+    expect(parseNotes('### Nuevo\n- **Uno** con `código`\n- Ver [link](https://x)\n\n<b>texto</b>')).toEqual([
+      { type: 'h', text: 'Nuevo' },
+      { type: 'li', text: 'Uno con código' },
+      { type: 'li', text: 'Ver link' },
+      { type: 'p', text: '<b>texto</b>' }, // se mostrará como texto literal
+    ]);
+  });
+
+  it('la Release trae las notas y deja afuera las instrucciones de instalación', () => {
+    const r = parseLatestRelease({ tag_name: 'v0.1.8', html_url: 'u', body: '- Uno\n- Dos\n\n---\n\n## Cómo instalar\n- ...' }, 'fb');
+    expect(r?.notes).toBe('- Uno\n- Dos');
+  });
+});
 
 describe('versiones', () => {
   it('compara numéricamente, no como texto', () => {
