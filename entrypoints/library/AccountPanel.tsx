@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
 import { accountItem } from '@/lib/storage';
+import { useI18n } from '@/components/i18n';
+import { errorMessage } from '@/components/errorMessage';
 import { BackupSection } from './BackupSection';
 
 interface Props {
@@ -14,6 +16,8 @@ interface Props {
 type Confirm = null | 'logout' | 'unlink';
 
 export function AccountPanel({ canExport, onExport, onImport, onStatus, onChanged }: Props) {
+  const i = useI18n();
+  const { t, rich } = i;
   const [account, setAccount] = useState<{ steamid: string } | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
 
@@ -23,52 +27,52 @@ export function AccountPanel({ canExport, onExport, onImport, onStatus, onChange
     // Permiso opcional: se pide solo al usarlo (tiene que ser dentro del click).
     if (!(await browser.permissions.request({ permissions: ['cookies'] }))) {
       setConfirm(null);
-      onStatus('Sin el permiso de cookies no puedo cerrar la sesión. Podés cerrarla desde el menú de tu cuenta en Steam.');
+      onStatus(t('account.noCookiePermission'));
       return;
     }
     const r = await send({ type: 'logout' });
     setConfirm(null);
-    onStatus(r.ok ? 'Cerraste la sesión de Steam en este navegador. Iniciá sesión con otra cuenta y sincronizá.' : `Error: ${r.error}`);
+    onStatus(r.ok ? t('account.loggedOut') : t('common.error', { error: errorMessage(i, r.error) }));
   };
 
   const unlink = async () => {
     const r = await send({ type: 'unlink' });
     setConfirm(null);
     setAccount(null);
-    onStatus(r.ok ? 'Cuenta desvinculada. Tus estados, roles y notas se conservan.' : `Error: ${r.error}`);
+    onStatus(r.ok ? t('account.unlinked') : t('common.error', { error: errorMessage(i, r.error) }));
     onChanged();
   };
 
   return (
     <section className="panel">
-      <h2>Cuenta y datos</h2>
+      <h2>{t('account.title')}</h2>
       <div className="cols">
         <div>
-          <h3>Cuenta de Steam</h3>
+          <h3>{t('account.steamAccount')}</h3>
           <p className="muted">
             {account
-              ? <>Vinculada: <a href={`https://steamcommunity.com/profiles/${account.steamid}`} target="_blank">{account.steamid}</a></>
-              : 'Ninguna cuenta vinculada todavía.'}
+              ? <>{t('account.linked')} <a href={`https://steamcommunity.com/profiles/${account.steamid}`} target="_blank">{account.steamid}</a></>
+              : t('account.noneLinked')}
           </p>
           {confirm === 'logout' ? (
             <div className="confirm">
-              Se cierra tu sesión de Steam en <b>todo este navegador</b> (tienda y comunidad). Tus datos de la extensión no se borran.
-              <button className="danger small" onClick={logout}>Cerrar sesión</button>
-              <button className="ghost small" onClick={() => setConfirm(null)}>Cancelar</button>
+              {rich('account.logoutConfirm')}
+              <button className="danger small" onClick={logout}>{t('account.logoutShort')}</button>
+              <button className="ghost small" onClick={() => setConfirm(null)}>{t('common.cancel')}</button>
             </div>
           ) : confirm === 'unlink' ? (
             <div className="confirm">
-              Se borra la biblioteca sincronizada de esta extensión. Estados, roles y notas se conservan.
-              <button className="danger small" onClick={unlink}>Desvincular</button>
-              <button className="ghost small" onClick={() => setConfirm(null)}>Cancelar</button>
+              {t('account.unlinkConfirm')}
+              <button className="danger small" onClick={unlink}>{t('account.unlinkShort')}</button>
+              <button className="ghost small" onClick={() => setConfirm(null)}>{t('common.cancel')}</button>
             </div>
           ) : (
             <div className="actions">
-              <button className="ghost small" onClick={() => setConfirm('logout')}>Cerrar sesión de Steam</button>
-              <button className="ghost small" onClick={() => setConfirm('unlink')} disabled={!account}>Desvincular cuenta</button>
+              <button className="ghost small" onClick={() => setConfirm('logout')}>{t('account.logout')}</button>
+              <button className="ghost small" onClick={() => setConfirm('unlink')} disabled={!account}>{t('account.unlink')}</button>
             </div>
           )}
-          <p className="muted small-text">Para usar otra cuenta: cerrá sesión, iniciá sesión con la otra en la tienda y sincronizá.</p>
+          <p className="muted small-text">{t('account.switchHint')}</p>
         </div>
         <BackupSection canExport={canExport} onExport={onExport} onImport={onImport} onStatus={onStatus} onChanged={onChanged} />
       </div>

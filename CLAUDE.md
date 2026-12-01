@@ -23,4 +23,5 @@ Extensión de navegador (WXT + React + TypeScript) que sincroniza la biblioteca 
 - Buscar con Grep/fragmentos; no leer fixtures, lockfiles ni `.output/` enteros.
 - Una etapa = una rama/sesión. Plan mode antes de implementar.
 - Cada versión nueva lleva su sección en `CHANGELOG.md` con `### English` y `### Español` (la Release y la extensión muestran esas notas).
+- La interfaz es bilingüe: todo texto visible va en `lib/i18n/es.ts` y `lib/i18n/en.ts` (mismas claves; los tests lo verifican). La lógica de `lib/` no arma textos: devuelve datos o `AppError(código)`.
 - Lo publicado en GitHub es bilingüe: README/INSTALL/PRIVACY/CONTRIBUTING en inglés y su par `.es.md`/INSTALAR/PRIVACIDAD en español. Actualizar ambos.

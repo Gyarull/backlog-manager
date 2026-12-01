@@ -1,12 +1,15 @@
 // Casos de uso que corren en el background: sincronizar y buscar parecidos.
 import * as steam from './steam';
+import { AppError } from './errors';
+import { browserLanguage, resolveLang, steamLang } from './i18n';
 import { buildLibrary, countByOrigin, onlyGames } from './library';
 import { findSimilar } from './similarity';
 import { pendingSet } from './taxonomy';
 import {
-  accountItem, gamesItem, lastSyncItem, libraryItem, settingsItem, tagNamesItem, taxonomyItem, trackingItem,
+  accountItem, gamesItem, lastSyncItem, libraryItem, metaLangItem, settingsItem, tagNamesItem, tagNamesLangItem, taxonomyItem,
+  trackingItem,
 } from './storage';
-import { APP_TYPE, OTHER_ACCOUNT, type GameMeta, type Playtime, type SimilarResult, type SyncResult } from './types';
+import { APP_TYPE, type GameMeta, type Playtime, type SimilarResult, type SyncResult } from './types';
 
 const STEAM_COOKIE_DOMAINS = ['steampowered.com', 'steamcommunity.com'];
 
@@ -34,8 +37,24 @@ const unknownMeta = (appid: number): GameMeta => ({
   appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, fetchedAt: Date.now(),
 });
 
+/** Idioma de Steam ('spanish' / 'english') según el idioma elegido para la interfaz. */
+export async function currentSteamLang(): Promise<string> {
+  const { language } = await settingsItem.getValue();
+  return steamLang(resolveLang(language, browserLanguage()));
+}
+
+/** Nombres de etiquetas en el idioma de la interfaz (una sola llamada a Steam). */
+export async function ensureTagNames(lang?: string): Promise<void> {
+  const want = lang ?? (await currentSteamLang());
+  const have = Object.keys(await tagNamesItem.getValue()).length > 0;
+  if (have && (await tagNamesLangItem.getValue()) === want) return;
+  await tagNamesItem.setValue(await steam.fetchTagNames(want));
+  await tagNamesLangItem.setValue(want);
+}
+
 export async function sync(opts: { switchAccount?: boolean } = {}): Promise<SyncResult> {
   const { apiKey, profile } = await settingsItem.getValue();
+  const lang = await currentSteamLang();
   const token = await steam.fetchWebApiToken().catch(() => null);
   let ownedIds = await steam.fetchOwnedAppIds().catch(() => [] as number[]);
   let steamid = token ? steam.steamIdFromToken(token) : null;
@@ -43,7 +62,7 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
   if (!ownedIds.length && !token) {
     // Sin sesión: modo API key (juegos + horas del perfil, sin biblioteca familiar).
     if (!apiKey || !profile) {
-      throw new Error('No hay sesión de Steam. Iniciá sesión en store.steampowered.com o configurá una API key y tu perfil.');
+      throw new AppError('noSession');
     }
     steamid = await steam.resolveSteamId(apiKey, profile);
   }
@@ -51,7 +70,7 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
   // Cuenta vinculada: si la sesión es de otra cuenta, no mezclar bibliotecas sin confirmación.
   const account = await accountItem.getValue();
   const switching = !!(steamid && account && account.steamid !== steamid);
-  if (switching && !opts.switchAccount) throw new Error(`${OTHER_ACCOUNT}${steamid}`);
+  if (switching && !opts.switchAccount) throw new AppError('otherAccount', { steamid: steamid! });
   if (steamid) await accountItem.setValue({ steamid, linkedAt: switching || !account ? Date.now() : account.linkedAt });
 
   // Horas: token de sesión → API key → sin horas.
@@ -66,7 +85,7 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
     if (playtimes.length) playtimeSource = 'apiKey';
   }
   if (!ownedIds.length && !token) {
-    if (!playtimes.length) throw new Error('Steam no devolvió juegos: revisá la API key y que los detalles de juego de tu perfil sean públicos.');
+    if (!playtimes.length) throw new AppError('noGames');
     ownedIds = playtimes.map((p) => p.appid); // GetOwnedGames solo devuelve lo propio
   }
 
@@ -85,11 +104,11 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
 
   const prev = switching ? {} : await libraryItem.getValue();
   const all = buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev });
-  const metadataFetched = await refreshMetadata(Object.keys(all).map(Number));
+  const metadataFetched = await refreshMetadata(Object.keys(all).map(Number), lang);
   const library = onlyGames(all, await gamesItem.getValue());
   await libraryItem.setValue(library);
 
-  if (!Object.keys(await tagNamesItem.getValue()).length) await tagNamesItem.setValue(await steam.fetchTagNames());
+  await ensureTagNames(lang);
   await lastSyncItem.setValue(Date.now());
   return {
     total: Object.keys(library).length,
@@ -101,26 +120,29 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
   };
 }
 
-async function refreshMetadata(appids: number[]): Promise<number> {
+async function refreshMetadata(appids: number[], lang: string): Promise<number> {
   const games = await gamesItem.getValue();
+  // Si cambió el idioma, se piden todos de nuevo (nombres y etiquetas en el idioma nuevo).
+  const langChanged = (await metaLangItem.getValue()) !== lang;
   const stale = appids.filter((id) => {
     const g = games[id];
-    return !g || g.type === undefined || Date.now() - g.fetchedAt > META_TTL;
+    return langChanged || !g || g.type === undefined || Date.now() - g.fetchedAt > META_TTL;
   });
   if (!stale.length) return 0;
   const found = new Set<number>();
-  for (const g of await steam.fetchItems(stale)) { games[g.appid] = g; found.add(g.appid); }
+  for (const g of await steam.fetchItems(stale, lang)) { games[g.appid] = g; found.add(g.appid); }
   // Las que la tienda no devuelve (retiradas, bloqueadas por región) se guardan como "sin datos"
   // para no volver a pedirlas en cada sync.
   for (const id of stale) if (!found.has(id) && !games[id]?.name) games[id] = unknownMeta(id);
   await gamesItem.setValue(games);
+  if (langChanged) await metaLangItem.setValue(lang); // recién ahora: si falló la red, se reintenta
   return stale.length;
 }
 
 async function getMeta(appid: number): Promise<GameMeta | null> {
   const games = await gamesItem.getValue();
   if (games[appid] && Date.now() - games[appid].fetchedAt < META_TTL) return games[appid];
-  const [g] = await steam.fetchItems([appid]);
+  const [g] = await steam.fetchItems([appid], await currentSteamLang());
   return g ?? games[appid] ?? null;
 }
 

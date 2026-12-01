@@ -1,5 +1,6 @@
 // Cliente de Steam. Las funciones parse* son puras (testeables con fixtures);
 // las fetch* hacen red y usan la sesión del navegador (credentials: 'include').
+import { AppError } from './errors';
 import type { GameMeta, Playtime } from './types';
 
 const STORE = 'https://store.steampowered.com';
@@ -51,10 +52,10 @@ export function parseProfileInput(raw: string): { steamid: string } | { vanity: 
 
 export async function resolveSteamId(apiKey: string, profile: string): Promise<string> {
   const p = parseProfileInput(profile);
-  if (!p) throw new Error('Perfil de Steam inválido');
+  if (!p) throw new AppError('invalidProfile');
   if ('steamid' in p) return p.steamid;
   const j = await getJson(`${API}/ISteamUser/ResolveVanityURL/v1/?key=${encodeURIComponent(apiKey)}&vanityurl=${encodeURIComponent(p.vanity)}`);
-  if (j?.response?.success !== 1) throw new Error(`No encontré el perfil "${p.vanity}"`);
+  if (j?.response?.success !== 1) throw new AppError('profileNotFound', { name: p.vanity });
   return String(j.response.steamid);
 }
 

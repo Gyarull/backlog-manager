@@ -1,3 +1,4 @@
+import type { ErrorInfo } from './errors';
 import type { SimilarResult, SyncResult } from './types';
 
 export type Request =
@@ -6,7 +7,7 @@ export type Request =
   | { type: 'openLibrary' }
   | { type: 'logout' }
   | { type: 'unlink' };
-export type Response<T> = { ok: true; data: T } | { ok: false; error: string };
+export type Response<T> = { ok: true; data: T } | { ok: false; error: ErrorInfo };
 
 export function send(msg: { type: 'sync'; switchAccount?: boolean }): Promise<Response<SyncResult>>;
 export function send(msg: { type: 'similar'; appid: number }): Promise<Response<SimilarResult | null>>;

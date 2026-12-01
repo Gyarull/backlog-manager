@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { checkForUpdate, compareVersions, lastUpdateCheck, type UpdateInfo } from '@/lib/updates';
 import { DISTRIBUTION, META } from '@/lib/meta';
+import { useI18n } from '@/components/i18n';
 import { ago } from './BackupSection';
 import { HowToUpdate, ReleaseNotes } from './ReleaseNotes';
 
-const AUTO_UPDATE_TEXT = {
-  firefox: ' Firefox instala las versiones nuevas solo.',
-  'chrome-web-store': ' El navegador instala las versiones nuevas solo, desde la Chrome Web Store.',
-  manual: ' En este navegador las versiones nuevas se instalan a mano.',
-}[DISTRIBUTION];
+const AUTO_UPDATE_KEY = {
+  firefox: 'updates.auto.firefox',
+  'chrome-web-store': 'updates.auto.store',
+  manual: 'updates.auto.manual',
+} as const;
 
 type Result =
   | { kind: 'idle' }
@@ -18,6 +19,8 @@ type Result =
   | { kind: 'error'; message: string };
 
 export function UpdatesPanel() {
+  const i = useI18n();
+  const { t, rich } = i;
   const current = browser.runtime.getManifest().version;
   const [last, setLast] = useState<{ checkedAt: number; latest: UpdateInfo | null } | null>(null);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
@@ -42,34 +45,34 @@ export function UpdatesPanel() {
 
   return (
     <section className="panel">
-      <h2>Actualizaciones</h2>
+      <h2>{t('updates.title')}</h2>
       <p>
-        Tenés la <b>v{current}</b>.{' '}
+        {rich('updates.current', { version: current })}{' '}
         <span className="muted">
-          {last?.checkedAt ? `Última búsqueda: ${ago(last.checkedAt)}.` : 'Todavía no se buscaron actualizaciones.'}
-          {AUTO_UPDATE_TEXT}
+          {last?.checkedAt ? t('updates.lastCheck', { ago: ago(i, last.checkedAt) }) : t('updates.neverChecked')}
+          {' '}{t(AUTO_UPDATE_KEY[DISTRIBUTION])}
         </span>
       </p>
 
       <div className="actions">
         <button className="small" onClick={check} disabled={result.kind === 'checking'}>
-          {result.kind === 'checking' ? 'Buscando…' : 'Buscar actualizaciones'}
+          {result.kind === 'checking' ? t('updates.checking') : t('updates.check')}
         </button>
-        <a className="btn ghost small" href={`${META.repo}/blob/main/CHANGELOG.md`} target="_blank">Historial de cambios</a>
+        <a className="btn ghost small" href={`${META.repo}/blob/main/CHANGELOG.md`} target="_blank">{t('updates.changelog')}</a>
       </div>
 
-      {result.kind === 'up-to-date' && <p className="backup-state ok">✓ Tenés la última versión.</p>}
-      {result.kind === 'error' && <p className="backup-state warn">⚠ No se pudo buscar: {result.message}</p>}
+      {result.kind === 'up-to-date' && <p className="backup-state ok">✓ {t('updates.upToDate')}</p>}
+      {result.kind === 'error' && <p className="backup-state warn">⚠ {t('updates.checkFailed', { error: result.message })}</p>}
 
       {info ? (
         <div className="update-box">
-          <h3>🆕 Novedades de la v{info.version}</h3>
+          <h3>🆕 {t('updates.whatsNew', { version: info.version })}</h3>
           <ReleaseNotes notes={info.notes} />
           <HowToUpdate releaseUrl={info.url} />
         </div>
       ) : currentNotes ? (
         <details className="update-box">
-          <summary>Novedades de tu versión (v{current})</summary>
+          <summary>{t('updates.yourVersionNotes', { version: current })}</summary>
           <ReleaseNotes notes={currentNotes} />
         </details>
       ) : null}

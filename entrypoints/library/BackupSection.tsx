@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { readRemoteMeta, restoreBackup, SYNC_LIMIT_BYTES, writeBackup } from '@/lib/cloudBackup';
 import { backupStatusItem, settingsItem, type BackupStatus } from '@/lib/storage';
+import type { Translator } from '@/lib/i18n';
+import { useI18n } from '@/components/i18n';
+import { errorMessage } from '@/components/errorMessage';
 
 interface Props {
   canExport: boolean;
@@ -10,16 +13,19 @@ interface Props {
   onChanged: () => void;
 }
 
-export const ago = (t: number) => {
-  const m = Math.round((Date.now() - t) / 60000);
-  if (m < 1) return 'recién';
-  if (m < 60) return `hace ${m} min`;
+/** "hace 5 min", "hace 3 h"… en el idioma de la interfaz. */
+export const ago = (i: Pick<Translator, 't' | 'tn'>, at: number) => {
+  const m = Math.round((Date.now() - at) / 60000);
+  if (m < 1) return i.t('time.justNow');
+  if (m < 60) return i.t('time.minutesAgo', { n: m });
   const h = Math.round(m / 60);
-  return h < 48 ? `hace ${h} h` : `hace ${Math.round(h / 24)} días`;
+  return h < 48 ? i.t('time.hoursAgo', { n: h }) : i.tn('time.daysAgo', Math.round(h / 24));
 };
 const kb = (b: number) => `${Math.max(1, Math.round(b / 1024))} KB`;
 
 export function BackupSection({ canExport, onExport, onImport, onStatus, onChanged }: Props) {
+  const i = useI18n();
+  const { t, tn, rich } = i;
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [enabled, setEnabled] = useState(true);
   const [remote, setRemote] = useState<{ at: number; count: number } | null>(null);
@@ -37,65 +43,61 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
     setEnabled(!enabled);
   };
 
+  const describe = (s: BackupStatus): string => {
+    switch (s.error) {
+      case 'excede-limite': return t('backup.tooBig', { size: kb(s.bytes), limit: kb(SYNC_LIMIT_BYTES) });
+      case 'pendiente-restaurar': return t('backup.pendingRestore');
+      case 'desactivado': return t('backup.disabled');
+      default: return s.error ?? t('backup.unknownError');
+    }
+  };
+
   const backupNow = async () => {
     const s = await writeBackup();
     setRemote(await readRemoteMeta().catch(() => null));
-    onStatus(s.ok ? 'Respaldo guardado en tu cuenta del navegador.' : `No se pudo respaldar: ${describe(s)}`);
+    onStatus(s.ok ? t('backup.saved') : t('backup.failed', { reason: describe(s) }));
   };
 
   const restore = async () => {
     try {
-      onStatus(`Restaurados ${await restoreBackup()} juegos desde tu cuenta del navegador.`);
+      onStatus(tn('backup.restored', await restoreBackup()));
       onChanged();
     } catch (e) {
-      onStatus(`Error al restaurar: ${e instanceof Error ? e.message : e}`);
+      onStatus(t('backup.restoreError', { error: errorMessage(i, e) }));
     }
   };
 
   return (
     <div>
-      <h3>Tus datos y el respaldo</h3>
-      <p className="muted">
-        Tus estados, roles y notas se guardan <b>en este navegador</b>. Además se respaldan en tu
-        <b> cuenta del navegador</b> (Firefox Sync, Google o Microsoft) <b>si tenés activada la sincronización de
-        complementos/extensiones</b>. Sin eso, <b>desinstalar la extensión los borra</b>: exportá un backup de vez en cuando.
-        La biblioteca y las horas no hace falta respaldarlas: se vuelven a traer de Steam.
-      </p>
+      <h3>{t('backup.title')}</h3>
+      <p className="muted">{rich('backup.explain')}</p>
 
       <label className="check">
         <input type="checkbox" checked={enabled} onChange={toggle} />
-        Respaldar automáticamente en mi cuenta del navegador
+        {t('backup.auto')}
       </label>
       {enabled && status && (
         <p className={`backup-state ${status.ok ? 'ok' : 'warn'}`}>
           {status.ok
-            ? <>✓ Respaldado {ago(status.at)} · {status.count} juegos · {kb(status.bytes)} de {kb(SYNC_LIMIT_BYTES)}</>
+            ? <>✓ {t('backup.state', { ago: ago(i, status.at), games: tn('common.games', status.count), size: kb(status.bytes), limit: kb(SYNC_LIMIT_BYTES) })}</>
             : <>⚠ {describe(status)}</>}
         </p>
       )}
 
       <div className="actions">
-        {enabled && <button className="ghost small" onClick={backupNow}>Respaldar ahora</button>}
+        {enabled && <button className="ghost small" onClick={backupNow}>{t('backup.now')}</button>}
         {remote && remote.count > 0 && (
-          <button className="ghost small" onClick={restore} title={`Respaldo ${ago(remote.at)} con ${remote.count} juegos`}>
-            Restaurar desde mi cuenta
+          <button className="ghost small" onClick={restore}
+            title={t('backup.remoteHelp', { ago: ago(i, remote.at), games: tn('common.games', remote.count) })}>
+            {t('backup.restore')}
           </button>
         )}
-        <button className="ghost small" onClick={onExport} disabled={!canExport} title="Descargar backup (.json)">⭳ Exportar</button>
-        <label className="ghost btn small" title="Restaurar un backup (.json)">
-          ⭱ Importar
+        <button className="ghost small" onClick={onExport} disabled={!canExport} title={t('backup.exportHelp')}>⭳ {t('backup.export')}</button>
+        <label className="ghost btn small" title={t('backup.importHelp')}>
+          ⭱ {t('backup.import')}
           <input type="file" accept="application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
         </label>
       </div>
     </div>
   );
-}
-
-function describe(s: BackupStatus): string {
-  switch (s.error) {
-    case 'excede-limite': return `tus datos (${kb(s.bytes)}) superan el límite del navegador (${kb(SYNC_LIMIT_BYTES)}), probablemente por notas largas. Usá Exportar.`;
-    case 'pendiente-restaurar': return 'hay un respaldo en tu cuenta y la extensión está vacía: restauralo antes de seguir.';
-    case 'desactivado': return 'respaldo desactivado.';
-    default: return s.error ?? 'error desconocido.';
-  }
 }

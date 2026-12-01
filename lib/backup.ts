@@ -1,5 +1,6 @@
 // Respaldo compacto de lo que carga el usuario (estados, roles, notas, configuración).
 // La biblioteca no se respalda: se vuelve a traer de Steam. Funciones puras.
+import { AppError } from './errors';
 import { migrateTaxonomy } from './migrations';
 import type { Settings, Taxonomy, Tracking } from './types';
 
@@ -42,7 +43,7 @@ export function encodeSnapshot(
 }
 
 export function decodeSnapshot(s: Snapshot): { tracking: Record<number, Tracking>; taxonomy: Taxonomy; settings: Omit<Settings, 'apiKey'> } {
-  if (s?.v !== 1 || !Array.isArray(s.t)) throw new Error('Respaldo inválido');
+  if (s?.v !== 1 || !Array.isArray(s.t)) throw new AppError('invalidBackup');
   const tracking: Record<number, Tracking> = {};
   for (const [appid, e, roles, notas, score] of s.t) {
     tracking[appid] = {

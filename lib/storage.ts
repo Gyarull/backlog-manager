@@ -1,4 +1,5 @@
 import { storage } from '#imports';
+import { AppError } from './errors';
 import { migrateTaxonomy, migrateTracking } from './migrations';
 import { DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Settings, type Taxonomy, type Tracking } from './types';
 
@@ -8,6 +9,12 @@ export const trackingItem = storage.defineItem<Record<number, Tracking>>('local:
   fallback: {}, version: 2, migrations: { 2: migrateTracking },
 });
 export const tagNamesItem = storage.defineItem<Record<number, string>>('local:tagNames', { fallback: {} });
+/**
+ * Idioma (de Steam: 'spanish' / 'english') en que están guardados los nombres de etiquetas y los datos de la tienda.
+ * Si no coincide con el de la interfaz, se vuelven a pedir. Vacío = español (lo que se usaba antes del inglés).
+ */
+export const tagNamesLangItem = storage.defineItem<string>('local:tagNamesLang', { fallback: 'spanish' });
+export const metaLangItem = storage.defineItem<string>('local:metaLang', { fallback: 'spanish' });
 export const settingsItem = storage.defineItem<Settings>('local:settings', { fallback: {} });
 export const taxonomyItem = storage.defineItem<Taxonomy>('local:taxonomy', {
   fallback: DEFAULT_TAXONOMY, version: 2, migrations: { 2: migrateTaxonomy },
@@ -48,7 +55,7 @@ export async function exportBackup(): Promise<Backup> {
 }
 
 export async function importBackup(b: Backup): Promise<number> {
-  if (b?.version !== 1 || typeof b.tracking !== 'object') throw new Error('Backup inválido');
+  if (b?.version !== 1 || typeof b.tracking !== 'object') throw new AppError('invalidBackup');
   const current = await trackingItem.getValue();
   await trackingItem.setValue({ ...current, ...migrateTracking(b.tracking) }); // acepta backups v1
   if (b.taxonomy?.estados && b.taxonomy.roles) await taxonomyItem.setValue(migrateTaxonomy(b.taxonomy));

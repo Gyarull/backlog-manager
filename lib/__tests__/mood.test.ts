@@ -56,7 +56,7 @@ describe('mood', () => {
   it('cada sugerencia trae explicación', () => {
     const [p] = candidates(ctx(), { mood: mood('historia'), time: 'largo' });
     expect(p!.reasons.length).toBeGreaterThan(0);
-    expect(p!.reasons[0]).toMatch(/^Historia:/);
+    expect(p!.reasons[0]).toMatchObject({ kind: 'moodTags', mood: 'historia' });
   });
 
   it('pickVaried: 3 distintos del top, determinista con rand fijo', () => {

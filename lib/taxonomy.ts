@@ -1,4 +1,5 @@
 // Estados y roles personalizables. Funciones puras; el storage las aplica.
+import { AppError } from './errors';
 import type { Taxonomy, Tracking } from './types';
 
 export type Kind = 'estado' | 'rol';
@@ -9,8 +10,8 @@ const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 
 export function addEntry(t: Taxonomy, k: Kind, raw: string): Taxonomy {
   const name = clean(raw);
-  if (!name) throw new Error('El nombre no puede estar vacío');
-  if (names(t, k).some((n) => n.toLowerCase() === name.toLowerCase())) throw new Error(`"${name}" ya existe`);
+  if (!name) throw new AppError('emptyName');
+  if (names(t, k).some((n) => n.toLowerCase() === name.toLowerCase())) throw new AppError('duplicateName', { name });
   return k === 'estado'
     ? { ...t, estados: [...t.estados, { name, pendiente: false }] }
     : { ...t, roles: [...t.roles, { name, desc: '' }] };
@@ -19,8 +20,8 @@ export function addEntry(t: Taxonomy, k: Kind, raw: string): Taxonomy {
 /** Renombra y propaga el cambio a todos los juegos que lo usan. */
 export function renameEntry(t: Taxonomy, tr: TrackingMap, k: Kind, from: string, raw: string): [Taxonomy, TrackingMap] {
   const to = clean(raw);
-  if (!to) throw new Error('El nombre no puede estar vacío');
-  if (to !== from && names(t, k).some((n) => n.toLowerCase() === to.toLowerCase())) throw new Error(`"${to}" ya existe`);
+  if (!to) throw new AppError('emptyName');
+  if (to !== from && names(t, k).some((n) => n.toLowerCase() === to.toLowerCase())) throw new AppError('duplicateName', { name: to });
   const nt: Taxonomy = k === 'estado'
     ? { ...t, estados: t.estados.map((e) => (e.name === from ? { ...e, name: to } : e)) }
     : { ...t, roles: t.roles.map((r) => (r.name === from ? { ...r, name: to } : r)) };
@@ -29,7 +30,7 @@ export function renameEntry(t: Taxonomy, tr: TrackingMap, k: Kind, from: string,
 
 /** Elimina; los juegos que lo usaban pasan a `moveTo` ('' = sin estado / se quita el rol). */
 export function removeEntry(t: Taxonomy, tr: TrackingMap, k: Kind, name: string, moveTo = ''): [Taxonomy, TrackingMap] {
-  if (moveTo === name) throw new Error('No se puede mover al mismo valor que se elimina');
+  if (moveTo === name) throw new AppError('moveToSame');
   const nt: Taxonomy = k === 'estado'
     ? { ...t, estados: t.estados.filter((e) => e.name !== name) }
     : { ...t, roles: t.roles.filter((r) => r.name !== name) };
@@ -71,3 +72,23 @@ function reassign(tr: TrackingMap, k: Kind, from: string, to: string): TrackingM
   }
   return out;
 }
+
+/**
+ * Estados con significado especial para las sugerencias, reconocidos por nombre en ambos idiomas
+ * (los nombres son del usuario: si los renombra a otra cosa, simplemente dejan de tener ese efecto).
+ */
+const SPECIAL_ESTADOS = {
+  inProgress: ['en curso', 'in progress'],
+  paused: ['pausado', 'paused'],
+  dropped: ['abandonado', 'dropped'],
+} as const;
+export type SpecialEstado = keyof typeof SPECIAL_ESTADOS;
+
+export function estadoKind(estado: string): SpecialEstado | null {
+  const e = estado.trim().toLowerCase();
+  for (const [k, list] of Object.entries(SPECIAL_ESTADOS)) if ((list as readonly string[]).includes(e)) return k as SpecialEstado;
+  return null;
+}
+
+/** Nombre del estado "en curso" de esta taxonomía (en el idioma en que esté), si existe. */
+export const inProgressName = (t: Taxonomy) => t.estados.find((e) => estadoKind(e.name) === 'inProgress')?.name ?? null;

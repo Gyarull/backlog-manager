@@ -1,4 +1,7 @@
-import { logoutSteam, similarTo, sync, unlinkAccount } from '@/lib/service';
+import { ensureTagNames, logoutSteam, similarTo, sync, unlinkAccount } from '@/lib/service';
+import { toErrorInfo } from '@/lib/errors';
+import { browserLanguage, resolveLang } from '@/lib/i18n';
+import { DEFAULT_TAXONOMY_EN } from '@/lib/types';
 import type { Request, Response } from '@/lib/messages';
 import { writeBackup } from '@/lib/cloudBackup';
 import { settingsItem, taxonomyItem, trackingItem } from '@/lib/storage';
@@ -20,9 +23,23 @@ export default defineBackground(() => {
     if (!job) return false;
     job.then(
       (data) => sendResponse({ ok: true, data }),
-      (e) => sendResponse({ ok: false, error: e instanceof Error ? e.message : String(e) }),
+      (e) => sendResponse({ ok: false, error: toErrorInfo(e) }),
     );
     return true; // respuesta asíncrona
+  });
+
+  // Instalación nueva en inglés: estados y roles iniciales en inglés. Quien ya la tenía conserva los suyos
+  // (sus juegos usan esos nombres); el valor por defecto sin guardar es el español.
+  browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    if (reason !== 'install') return;
+    const { language } = await settingsItem.getValue();
+    if (resolveLang(language, browserLanguage()) === 'en') await taxonomyItem.setValue(DEFAULT_TAXONOMY_EN);
+  });
+
+  // Al cambiar el idioma se traen los nombres de etiquetas en el idioma nuevo (los datos de la tienda,
+  // en la próxima sincronización).
+  settingsItem.watch((s, old) => {
+    if (s.language !== old?.language) void ensureTagNames().catch(() => {});
   });
 
   // MV3 (Chrome) usa `action`; MV2 (Firefox) usa `browserAction`.

@@ -1,32 +1,35 @@
 import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
+import type { ErrorInfo } from '@/lib/errors';
 import type { SimilarResult } from '@/lib/types';
+import { useI18n } from './i18n';
+import { errorMessage } from './errorMessage';
 
-const horas = (min: number) => (min < 60 ? `${min} min` : `${Math.round(min / 6) / 10} h`);
 const openLibrary = () => void send({ type: 'openLibrary' });
 
-const SCORE_HELP =
-  'Qué tanto se parece a este juego, según las etiquetas que la comunidad de Steam les puso a ambos ' +
-  '(géneros, mecánicas, estilo). Las etiquetas muy comunes, como "Indie", pesan menos. ' +
-  '100% sería un juego con las mismas etiquetas y en la misma proporción.';
 /** Más de 60% ya es muy parecido: la mayoría de los pares comparten solo algunas etiquetas. */
 const level = (score: number) => (score >= 60 ? 'high' : score >= 40 ? 'mid' : 'low');
 
 export function SimilarPanel({ appid }: { appid: number }) {
-  const [state, setState] = useState<{ loading: boolean; data?: SimilarResult | null; error?: string }>({ loading: true });
+  const i = useI18n();
+  const { t, tn } = i;
+  const [state, setState] = useState<{ loading: boolean; data?: SimilarResult | null; error?: ErrorInfo }>({ loading: true });
 
   useEffect(() => {
     send({ type: 'similar', appid }).then(
       (r) => setState(r.ok ? { loading: false, data: r.data } : { loading: false, error: r.error }),
-      (e) => setState({ loading: false, error: String(e) }),
+      (e) => setState({ loading: false, error: { message: String(e) } }),
     );
   }, [appid]);
 
+  const hours = (min: number) => (min < 60 ? t('panel.minutes', { n: min }) : t('panel.hours', { n: Math.round(min / 6) / 10 }));
+  const scoreHelp = t('panel.scoreHelp');
+
   let body;
-  if (state.loading) body = <p className="muted">Buscando en tu biblioteca…</p>;
-  else if (state.error) body = <p className="muted">No pude consultar tu biblioteca: {state.error}</p>;
+  if (state.loading) body = <p className="muted">{t('panel.loading')}</p>;
+  else if (state.error) body = <p className="muted">{t('panel.error', { error: errorMessage(i, state.error) })}</p>;
   else if (!state.data) body = (
-    <p className="muted">Todavía no sincronizaste tu biblioteca. <button onClick={openLibrary}>Abrir Backlog Manager</button></p>
+    <p className="muted">{t('panel.notSynced')} <button onClick={openLibrary}>{t('panel.openApp')}</button></p>
   );
   else {
     const { target, similar, pendientes, sinClasificar } = state.data;
@@ -34,34 +37,35 @@ export function SimilarPanel({ appid }: { appid: number }) {
       <>
         {target.owned && (
           <p className={`owned ${target.origin === 'familia' ? 'family' : ''}`}>
-            {target.origin === 'familia'
-              ? <>👪 Está en la biblioteca de tu grupo familiar: ya lo podés jugar sin comprarlo.</>
-              : <>✓ Ya tenés este juego.</>}
+            {target.origin === 'familia' ? t('panel.ownedFamily') : t('panel.owned')}
             <span className="owned-meta">
-              {' '}{target.minutes ? `${horas(target.minutes)} jugadas` : 'Sin empezar'}{target.estado ? ` · ${target.estado}` : ''}
+              {' '}{target.minutes ? t('panel.played', { time: hours(target.minutes) }) : t('panel.notStarted')}
+              {target.estado ? ` · ${target.estado}` : ''}
             </span>
           </p>
         )}
-        {!similar.length ? <p className="muted">No encontré nada parecido en tu biblioteca.</p> : (
+        {!similar.length ? <p className="muted">{t('panel.noSimilar')}</p> : (
           <ul>
             {similar.map((g) => (
               <li key={g.appid}>
                 <a href={`https://store.steampowered.com/app/${g.appid}`}>{g.name}</a>
                 {g.origin === 'familia' && (
-                  <span className="tag-family" title="Lo podés jugar porque está en la biblioteca de tu grupo familiar">Familia</span>
+                  <span className="tag-family" title={t('panel.familyTagHelp')}>{t('panel.familyTag')}</span>
                 )}
-                <span className={`score ${level(g.score)}`} title={SCORE_HELP}>{g.score}% parecido</span>
+                <span className={`score ${level(g.score)}`} title={scoreHelp}>{t('panel.similarScore', { n: g.score })}</span>
                 <div className="meta">
-                  {horas(g.minutes)} jugadas · {g.estado || 'Sin clasificar'}{g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
-                  {g.sharedTags.length > 0 && <> · en común: {g.sharedTags.join(', ')}</>}
+                  {t('panel.played', { time: hours(g.minutes) })} · {g.estado || t('common.unclassified')}
+                  {g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
+                  {g.sharedTags.length > 0 && <> · {t('panel.inCommon', { tags: g.sharedTags.join(', ') })}</>}
                 </div>
               </li>
             ))}
           </ul>
         )}
         <p className="muted">
-          Tenés {pendientes} {pendientes === 1 ? 'juego pendiente' : 'juegos pendientes'}
-          {sinClasificar > 0 && <> y {sinClasificar} sin clasificar</>}. La decisión es tuya.
+          {sinClasificar > 0
+            ? tn('panel.pendingAndUnclassified', pendientes, { unclassified: sinClasificar })
+            : tn('panel.pending', pendientes)}
         </p>
       </>
     );
@@ -70,9 +74,9 @@ export function SimilarPanel({ appid }: { appid: number }) {
   return (
     <section className="bm-panel">
       <header>
-        <strong>¿Lo necesitás?</strong> <span className="muted">Parecidos que ya tenés</span>
-        <span className="help" title={SCORE_HELP}>?</span>
-        <button className="link" onClick={openLibrary} title="Abrir tu backlog en una pestaña nueva">Backlog Manager</button>
+        <strong>{t('panel.title')}</strong> <span className="muted">{t('panel.subtitle')}</span>
+        <span className="help" title={scoreHelp}>?</span>
+        <button className="link" onClick={openLibrary} title={t('panel.openAppHelp')}>Backlog Manager</button>
       </header>
       {body}
     </section>

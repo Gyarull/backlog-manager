@@ -1,5 +1,6 @@
 import type { BulkOp } from '@/lib/bulk';
 import type { Taxonomy } from '@/lib/types';
+import { useI18n } from '@/components/i18n';
 
 interface Props {
   count: number;
@@ -12,6 +13,7 @@ interface Props {
 
 /** Barra de acciones para los juegos seleccionados. Cada desplegable aplica al elegir y vuelve a su estado inicial. */
 export function BulkBar({ count, totalFiltered, taxonomy, onSelectAllFiltered, onClear, onApply }: Props) {
+  const { t, tn } = useI18n();
   const pick = (type: BulkOp['type']) => (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
     e.target.selectedIndex = 0;
@@ -19,25 +21,25 @@ export function BulkBar({ count, totalFiltered, taxonomy, onSelectAllFiltered, o
   };
   return (
     <div className="bulk-bar">
-      <b>{count} {count === 1 ? 'seleccionado' : 'seleccionados'}</b>
+      <b>{tn('bulk.selected', count)}</b>
       {count < totalFiltered && (
-        <button className="link-btn" onClick={onSelectAllFiltered}>Seleccionar los {totalFiltered} filtrados</button>
+        <button className="link-btn" onClick={onSelectAllFiltered}>{t('bulk.selectAllFiltered', { n: totalFiltered })}</button>
       )}
       <span className="spacer" />
-      <select defaultValue="__" onChange={pick('estado')} aria-label="Cambiar estado">
-        <option value="__" disabled>Cambiar estado…</option>
+      <select defaultValue="__" onChange={pick('estado')} aria-label={t('bulk.changeStatus')}>
+        <option value="__" disabled>{t('bulk.changeStatus')}…</option>
         {taxonomy.estados.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
-        <option value="">Sin clasificar</option>
+        <option value="">{t('common.unclassified')}</option>
       </select>
-      <select defaultValue="__" onChange={pick('addRol')} aria-label="Agregar rol">
-        <option value="__" disabled>Agregar rol…</option>
+      <select defaultValue="__" onChange={pick('addRol')} aria-label={t('bulk.addRole')}>
+        <option value="__" disabled>{t('bulk.addRole')}…</option>
         {taxonomy.roles.map((r) => <option key={r.name} value={r.name} title={r.desc}>{r.name}</option>)}
       </select>
-      <select defaultValue="__" onChange={pick('removeRol')} aria-label="Quitar rol">
-        <option value="__" disabled>Quitar rol…</option>
+      <select defaultValue="__" onChange={pick('removeRol')} aria-label={t('bulk.removeRole')}>
+        <option value="__" disabled>{t('bulk.removeRole')}…</option>
         {taxonomy.roles.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
       </select>
-      <button className="ghost small" onClick={onClear}>Deseleccionar</button>
+      <button className="ghost small" onClick={onClear}>{t('bulk.clear')}</button>
     </div>
   );
 }

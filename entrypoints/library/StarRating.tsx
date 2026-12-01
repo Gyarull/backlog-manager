@@ -1,16 +1,18 @@
 import { useState } from 'react';
+import { useI18n } from '@/components/i18n';
 
-const LABELS = ['', 'Malo', 'Flojo', 'Bueno', 'Muy bueno', 'Excelente'];
+const LABELS = ['stars.1', 'stars.2', 'stars.3', 'stars.4', 'stars.5'] as const;
 
 /**
  * Puntaje personal de 1 a 5 estrellas. Click en una estrella para puntuar;
  * click en la misma estrella para borrar el puntaje.
  */
 export function StarRating({ value, onChange }: { value?: number; onChange: (v: number | undefined) => void }) {
+  const { t, tn } = useI18n();
   const [hover, setHover] = useState(0);
   const shown = hover || value || 0;
   return (
-    <div className="stars" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label="Mi puntaje">
+    <div className="stars" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label={t('library.col.myRating')}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
@@ -20,8 +22,8 @@ export function StarRating({ value, onChange }: { value?: number; onChange: (v: 
           onClick={() => onChange(value === n ? undefined : n)}
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}: ${LABELS[n]}`}
-          title={value === n ? 'Click para quitar el puntaje' : `${n}/5 · ${LABELS[n]}`}
+          aria-label={`${tn('stars.count', n)}: ${t(LABELS[n - 1]!)}`}
+          title={value === n ? t('stars.clear') : `${n}/5 · ${t(LABELS[n - 1]!)}`}
         >★</button>
       ))}
     </div>

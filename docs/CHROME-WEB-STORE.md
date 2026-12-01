@@ -34,7 +34,9 @@ Nada que tocar: toma nombre, versión e íconos del zip.
 - **Descripción:** ver [Textos de la ficha](#textos-de-la-ficha).
 - **Categoría:** *Entretenimiento* (o *Herramientas*).
 - **Ícono de la tienda (128×128):** `public/icon/128.png`.
-- **Capturas (1280×800):** las cuatro de `store/screenshots/`, en orden. Son datos de ejemplo, no una biblioteca real.
+- **Capturas (1280×800), en orden:** son datos de ejemplo, no una biblioteca real.
+  - Globales y localizadas en inglés: las cuatro de `store/screenshots/en/`.
+  - Localizadas en español: las cuatro de `store/screenshots/es/`.
 - **Imagen promocional pequeña (440×280):** `store/promo-440x280.png`.
 - **Sitio web oficial:** `https://github.com/Gyarull/backlog-manager`
 - **URL de asistencia:** `https://github.com/Gyarull/backlog-manager/issues`
@@ -98,8 +100,9 @@ Private by design
 • Uses your existing Steam session; an optional Steam Web API key also works.
 • Automatic backup in your browser account, plus export/import.
 
+Available in English and Spanish (it follows your browser's language).
+
 Free and open source (MIT): https://github.com/Gyarull/backlog-manager
-The interface is currently in Spanish; English is planned.
 
 Not affiliated with Valve or Steam.
 ```
@@ -122,6 +125,8 @@ Privada por diseño
 • Usa tu sesión de Steam; también funciona con una API key de Steam opcional.
 • Respaldo automático en tu cuenta del navegador, y exportar/importar.
 
+En español e inglés (usa el idioma del navegador).
+
 Gratis y de código abierto (MIT): https://github.com/Gyarull/backlog-manager
 
 No afiliado con Valve ni con Steam.
@@ -131,4 +136,4 @@ No afiliado con Valve ni con Steam.
 
 - `store/icon.svg`: fuente del ícono. Los PNG de `public/icon/` salen de ahí (16, 32, 48 y 128 px).
 - `store/promo.html`: fuente de la imagen promocional; se captura con el navegador a 440×280.
-- `store/screenshots/`: capturas de 1280×800 con una biblioteca de ejemplo.
+- `store/screenshots/en/` y `store/screenshots/es/`: capturas de 1280×800 con una biblioteca de ejemplo, en cada idioma.

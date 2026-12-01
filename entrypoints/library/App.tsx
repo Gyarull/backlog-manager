@@ -5,10 +5,13 @@ import {
 } from '@/lib/storage';
 import { displayName } from '@/lib/library';
 import {
-  DEFAULT_TAXONOMY, OTHER_ACCOUNT, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
+  DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
 import { AboutPanel, Footer } from './AboutPanel';
-import { applyBulk, describeBulk, type BulkOp } from '@/lib/bulk';
+import { applyBulk, type BulkOp } from '@/lib/bulk';
+import { useI18n } from '@/components/i18n';
+import { errorMessage } from '@/components/errorMessage';
+import { LanguagePanel } from './LanguagePanel';
 import { AccountPanel } from './AccountPanel';
 import { BulkBar } from './BulkBar';
 import { ConfigDrawer } from './ConfigDrawer';
@@ -35,15 +38,14 @@ type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config';
 
 const horas = (min: number) => (min ? `${(min / 60).toFixed(1)} h` : '—');
-const fecha = (s: number) => (s ? new Date(s * 1000).toLocaleDateString('es-AR') : '—');
-const PLAYTIME_SRC = { token: 'sesión de Steam', apiKey: 'API key', none: 'no disponibles' } as const;
-const FAMILY_MSG = { ok: '', 'sin-grupo': ' No pertenecés a un grupo familiar.', 'no-disponible': ' Biblioteca familiar no disponible.' } as const;
-const ORIGIN_LABEL: Record<Origin, string> = { propio: 'Propio', familia: 'Familia', otro: 'Otro' };
-const ORIGIN_FILTERS: [OriginFilter, string][] = [
-  ['mios', 'Propios + familia'], ['propio', 'Solo propios'], ['familia', 'Solo familia'], ['otro', 'Otros (demos, reembolsados…)'], ['*', 'Todo'],
-];
+const ORIGIN_FILTERS: OriginFilter[] = ['mios', 'propio', 'familia', 'otro', '*'];
+/** Valor del filtro de origen → clave de su texto (el asterisco no puede ir en una clave). */
+const originFilterKey = (o: OriginFilter) => `library.origin.${o === '*' ? 'all' : o}` as const;
 
 export function App() {
+  const i = useI18n();
+  const { t, tn, rich, locale } = i;
+  const fecha = (s: number) => (s ? new Date(s * 1000).toLocaleDateString(locale) : '—');
   const [library, setLibrary] = useState<Record<number, LibraryEntry>>({});
   const [games, setGames] = useState<Record<number, GameMeta>>({});
   const [tracking, setTracking] = useState<Record<number, Tracking>>({});
@@ -76,6 +78,14 @@ export function App() {
   }, []);
   const [undo, setUndo] = useState<{ prev: Record<number, Tracking>; label: string } | null>(null);
 
+  // Al cambiar de idioma se borran los avisos en pantalla (quedaron escritos en el idioma anterior).
+  const firstLang = useRef(true);
+  useEffect(() => {
+    if (firstLang.current) { firstLang.current = false; return; }
+    setStatus('');
+    setUndo(null);
+  }, [i.lang]);
+
   const load = async () => {
     setLibrary(await libraryItem.getValue());
     setGames(await gamesItem.getValue());
@@ -93,22 +103,23 @@ export function App() {
   const doSync = async (auto = false, switchAccount = false) => {
     setBusy(true);
     setSwitchTo(null);
-    setStatus(auto ? 'Actualizando tu biblioteca con Steam…' : 'Sincronizando con Steam…');
+    setStatus(auto ? t('sync.auto') : t('sync.running'));
     try {
       const r = await send({ type: 'sync', switchAccount });
-      if (!r.ok && r.error.startsWith(OTHER_ACCOUNT)) {
-        setSwitchTo(r.error.slice(OTHER_ACCOUNT.length));
+      if (!r.ok && r.error.code === 'otherAccount') {
+        setSwitchTo(String(r.error.params?.steamid ?? ''));
         setStatus('');
       } else if (r.ok) {
         const d = r.data;
-        setStatus(
-          `${d.total} juegos: ${d.byOrigin.propio} propios, ${d.byOrigin.familia} de la familia, ${d.byOrigin.otro} otros ` +
-          `(${d.newGames} nuevos). Horas: ${PLAYTIME_SRC[d.playtimeSource]}.${FAMILY_MSG[d.family]}`,
-        );
+        setStatus([
+          t('sync.done', { total: d.total, own: d.byOrigin.propio, family: d.byOrigin.familia, other: d.byOrigin.otro, new: d.newGames }),
+          t('sync.hours', { source: t(`sync.source.${d.playtimeSource}`) }),
+          d.family === 'ok' ? '' : t(d.family === 'sin-grupo' ? 'sync.noFamily' : 'sync.familyUnavailable'),
+        ].filter(Boolean).join(' '));
         await load();
-      } else setStatus(`Error: ${r.error}`);
+      } else setStatus(t('common.error', { error: errorMessage(i, r.error) }));
     } catch (e) {
-      setStatus(`Error: ${e}`);
+      setStatus(t('common.error', { error: errorMessage(i, e) }));
     }
     setBusy(false);
   };
@@ -131,7 +142,7 @@ export function App() {
         ...l,
         origin: l.origin ?? 'propio',
         known: displayName(l, games[l.appid]) !== null,
-        name: displayName(l, games[l.appid]) ?? `App ${l.appid}`,
+        name: displayName(l, games[l.appid]) ?? t('library.unknownApp', { appid: l.appid }),
         meta: games[l.appid],
         estado: tracking[l.appid]?.estado ?? '',
         roles: tracking[l.appid]?.roles ?? [],
@@ -152,7 +163,7 @@ export function App() {
       puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
     };
     return list.sort(cmp[sort]);
-  }, [base, games, tracking, q, fEstado, fRol, sort, showUnknown]);
+  }, [base, games, tracking, q, fEstado, fRol, sort, showUnknown, t]);
 
   /** Juegos sin datos de la tienda ni nombre de respaldo (retirados, bloqueados por región…). */
   const unknownCount = useMemo(
@@ -214,7 +225,11 @@ export function App() {
     const next = applyBulk(prev, selected, op);
     await trackingItem.setValue(next);
     setTracking(next);
-    setUndo({ prev, label: describeBulk(op, selected.size) });
+    const gamesText = tn('common.games', selected.size);
+    const label = op.type === 'estado' ? t('bulk.done.status', { games: gamesText, estado: op.value || t('common.unclassified') })
+      : op.type === 'addRol' ? t('bulk.done.addRole', { games: gamesText, role: op.value })
+      : t('bulk.done.removeRole', { games: gamesText, role: op.value });
+    setUndo({ prev, label });
   };
   const undoBulk = async () => {
     if (!undo) return;
@@ -244,10 +259,10 @@ export function App() {
   const doImport = async (file?: File) => {
     if (!file) return;
     try {
-      setStatus(`Importados ${await importBackup(JSON.parse(await file.text()))} registros.`);
+      setStatus(tn('backup.imported', await importBackup(JSON.parse(await file.text()))));
       await load();
     } catch (e) {
-      setStatus(`Error al importar: ${e instanceof Error ? e.message : e}`);
+      setStatus(t('backup.importError', { error: errorMessage(i, e) }));
     }
   };
 
@@ -265,82 +280,79 @@ export function App() {
         <h1>Backlog Manager</h1>
         {lastSync && total ? (
           <button className={`icon ${busy ? 'spin' : ''}`} onClick={() => doSync()} disabled={busy}
-            title={`Actualizar desde Steam · última: ${new Date(lastSync).toLocaleString('es-AR')}`} aria-label="Actualizar desde Steam"><span className="glyph">↻</span></button>
+            title={t('sync.refreshHelp', { when: new Date(lastSync).toLocaleString(locale) })} aria-label={t('sync.refresh')}><span className="glyph">↻</span></button>
         ) : (
-          <button onClick={() => doSync()} disabled={busy}>{busy ? 'Sincronizando…' : 'Sincronizar con Steam'}</button>
+          <button onClick={() => doSync()} disabled={busy}>{busy ? t('sync.syncing') : t('sync.button')}</button>
         )}
         <span className="spacer" />
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
-          title="Configuración: estados, roles, API key, backup y cuenta" aria-label="Configuración">⚙</button>
+          title={t('config.help')} aria-label={t('config.title')}>⚙</button>
       </header>
       {status && (
         <p className="status confirm">
           <span className="grow">{status}</span>
-          <button className="ghost small" onClick={() => setStatus('')} aria-label="Cerrar">✕</button>
+          <button className="ghost small" onClick={() => setStatus('')} aria-label={t('common.close')}>✕</button>
         </p>
       )}
       <UpdateBanner />
       <DataNotices onRestored={(m) => { setStatus(m); load(); }} onOpenConfig={() => setPanel('config')} />
       {switchTo && (
         <div className="status confirm">
-          La sesión de Steam de este navegador es de <b>otra cuenta</b> que la vinculada.
-          ¿Usar esta cuenta? Se reemplaza la biblioteca; estados, roles y notas se conservan.
-          <button className="small" onClick={() => doSync(false, true)}>Usar esta cuenta</button>
-          <button className="ghost small" onClick={() => setSwitchTo(null)}>Cancelar</button>
+          {rich('sync.otherAccount')}
+          <button className="small" onClick={() => doSync(false, true)}>{t('sync.useThisAccount')}</button>
+          <button className="ghost small" onClick={() => setSwitchTo(null)}>{t('common.cancel')}</button>
         </div>
       )}
       {total > 0 && (
         <nav className="tabs">
-          <button className={tab === 'biblioteca' ? 'on' : ''} onClick={() => setTab('biblioteca')}>Biblioteca</button>
-          <button className={tab === 'mood' ? 'on' : ''} onClick={() => setTab('mood')}>¿Qué juego hoy?</button>
+          <button className={tab === 'biblioteca' ? 'on' : ''} onClick={() => setTab('biblioteca')}>{t('tabs.library')}</button>
+          <button className={tab === 'mood' ? 'on' : ''} onClick={() => setTab('mood')}>{t('tabs.mood')}</button>
         </nav>
       )}
       {total > 0 && tab === 'biblioteca' && (
         <>
           <nav className="chips">
-            <button className={fEstado === '*' ? 'on' : ''} onClick={() => setFEstado('*')}>Todos {base.length}</button>
+            <button className={fEstado === '*' ? 'on' : ''} onClick={() => setFEstado('*')}>{t('library.all')} {base.length}</button>
             {[...estadoNames, ''].map((e) => (
               <button key={e || 'none'} className={fEstado === e ? 'on' : ''} onClick={() => setFEstado(e)}>
-                {e || 'Sin clasificar'} {counts[e] ?? 0}
+                {e || t('common.unclassified')} {counts[e] ?? 0}
               </button>
             ))}
           </nav>
           <div className="filters">
-            <input placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder={t('library.search')} value={q} onChange={(e) => setQ(e.target.value)} />
             <select value={fOrigin} onChange={(e) => setFOrigin(e.target.value as OriginFilter)}>
-              {ORIGIN_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {ORIGIN_FILTERS.map((v) => <option key={v} value={v}>{t(originFilterKey(v))}</option>)}
             </select>
             <select value={fRol} onChange={(e) => setFRol(e.target.value)}>
-              <option value="*">Todos los roles</option>
+              <option value="*">{t('library.allRoles')}</option>
               {taxonomy.roles.map((r) => <option key={r.name} title={r.desc}>{r.name}</option>)}
-              <option value="">Sin rol</option>
+              <option value="">{t('library.noRole')}</option>
             </select>
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="horas">Más horas</option>
-              <option value="reciente">Jugado recientemente</option>
-              <option value="nombre">Nombre</option>
-              <option value="puntaje">Mi puntaje</option>
+              <option value="horas">{t('library.sort.hours')}</option>
+              <option value="reciente">{t('library.sort.recent')}</option>
+              <option value="nombre">{t('library.sort.name')}</option>
+              <option value="puntaje">{t('library.sort.rating')}</option>
             </select>
-            <span className="muted">{rows.length} juegos</span>
+            <span className="muted">{tn('common.games', rows.length)}</span>
             {filtersActive && (
-              <button className="ghost small reset" onClick={resetFilters} title="Volver a los filtros predeterminados (se mantiene el orden)">
-                ✕ Reiniciar filtros
+              <button className="ghost small reset" onClick={resetFilters} title={t('library.resetHelp')}>
+                ✕ {t('library.reset')}
               </button>
             )}
           </div>
           {unknownCount > 0 && (
             <p className="muted hint">
-              {showUnknown
-                ? <>Mostrando {unknownCount} juegos sin datos de la tienda (retirados o no disponibles en tu región). </>
-                : <>{unknownCount} juegos sin datos de la tienda están ocultos (retirados o no disponibles en tu región). </>}
-              <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? 'Ocultarlos' : 'Mostrarlos'}</button>
+              {tn(showUnknown ? 'library.unknownShown' : 'library.unknownHidden', unknownCount)}{' '}
+              <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? t('library.hideThem') : t('library.showThem')}</button>
             </p>
           )}
           {undo && (
             <div className="status confirm">
               ✓ {undo.label}.
-              <button className="ghost small" onClick={undoBulk}>Deshacer</button>
-              <button className="ghost small" onClick={() => setUndo(null)} aria-label="Cerrar">✕</button>
+              <button className="ghost small" onClick={undoBulk}>{t('common.undo')}</button>
+              <button className="ghost small" onClick={() => setUndo(null)} aria-label={t('common.close')}>✕</button>
             </div>
           )}
           {selected.size > 0 && (
@@ -354,6 +366,7 @@ export function App() {
       </div>
 
       <ConfigDrawer open={panel === 'config'} onClose={() => setPanel('none')}>
+        <LanguagePanel />
         <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
         <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0} />
         <ApiKeyPanel onSaved={setStatus} />
@@ -363,10 +376,7 @@ export function App() {
 
       {!total ? (
         <section className="empty">
-          <p>
-            Iniciá sesión en <a href="https://store.steampowered.com" target="_blank">la tienda de Steam</a> en este
-            navegador y tocá <b>Sincronizar con Steam</b>. ¿Preferís no usar tu sesión? Configurá una <b>API key</b> en <b>⚙ Configuración</b>.
-          </p>
+          <p>{rich('library.empty', undefined, { store: (c) => <a href="https://store.steampowered.com" target="_blank">{c}</a> })}</p>
         </section>
       ) : tab === 'mood' ? (
         <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
@@ -376,27 +386,28 @@ export function App() {
             <thead>
               <tr>
                 <th className="sel">
-                  <input type="checkbox" checked={pageAllSelected} aria-label="Seleccionar la página"
+                  <input type="checkbox" checked={pageAllSelected} aria-label={t('library.selectPage')}
                     ref={(el) => { if (el) el.indeterminate = !pageAllSelected && pageSomeSelected; }}
-                    onChange={togglePage} title="Seleccionar todos los de esta página" />
+                    onChange={togglePage} title={t('library.selectPageHelp')} />
                 </th>
-                <th>Juego</th><th>Horas</th><th>Último</th><th>Reseñas</th><th>Estado</th><th>Roles</th><th title="Tu puntaje personal, de 1 a 5 estrellas">Mi puntaje</th><th>Notas</th></tr>
+                <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th><th>{t('library.col.last')}</th><th>{t('library.col.reviews')}</th>
+                <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th>{t('library.col.notes')}</th></tr>
             </thead>
             <tbody>
               {pageRows.map((r) => (
                 <tr key={r.appid} className={selected.has(r.appid) ? 'selected' : ''}>
                   <td className="sel" onMouseDown={(e) => onSelDown(e, r.appid)} onMouseEnter={() => onSelEnter(r.appid)}
-                    title="Click para marcar · Shift+click para un rango · arrastrá para marcar varios">
+                    title={t('library.selectHelp')}>
                     {/* El mouse lo maneja la celda; la casilla queda para el teclado (Espacio). */}
-                    <input type="checkbox" checked={selected.has(r.appid)} onChange={() => toggleOne(r.appid)} aria-label={`Seleccionar ${r.name}`} />
+                    <input type="checkbox" checked={selected.has(r.appid)} onChange={() => toggleOne(r.appid)} aria-label={t('library.selectGame', { name: r.name })} />
                   </td>
                   <td>
                     <a href={`https://store.steampowered.com/app/${r.appid}`} target="_blank">{r.name}</a>
-                    {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{ORIGIN_LABEL[r.origin]}</span>}
+                    {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{t(`library.badge.${r.origin}`)}</span>}
                   </td>
                   <td className="num">{horas(r.minutes)}</td>
                   <td>{fecha(r.lastPlayed)}</td>
-                  <td className="num" title={r.meta?.reviewLabel}>{r.meta?.reviewCount ? `${r.meta.percentPositive}%` : '—'}</td>
+                  <td className="num" title={r.meta?.reviewCount ? tn('library.reviewsHelp', r.meta.reviewCount, { percent: r.meta.percentPositive }) : undefined}>{r.meta?.reviewCount ? `${r.meta.percentPositive}%` : '—'}</td>
                   <td>
                     <select className="estado-select" value={r.estado} title={r.estado || undefined} onChange={(e) => update(r.appid, { estado: e.target.value })}>
                       <option value="">—</option>

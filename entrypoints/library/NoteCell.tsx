@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '@/components/i18n';
 
 /**
  * Nota en una línea (con la nota completa como tooltip).
@@ -6,13 +7,14 @@ import { useState } from 'react';
  * Escape cancela; Ctrl+Enter guarda.
  */
 export function NoteCell({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
 
   if (!editing) {
     return (
       <div className={`note-view ${value ? '' : 'empty'}`} title={value || undefined} tabIndex={0}
         onClick={() => setEditing(true)} onKeyDown={(e) => e.key === 'Enter' && setEditing(true)}>
-        {value || 'Agregar nota…'}
+        {value || t('notes.add')}
       </div>
     );
   }
@@ -33,7 +35,7 @@ export function NoteCell({ value, onSave }: { value: string; onSave: (v: string)
         if (e.key === 'Escape') setEditing(false);
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.currentTarget.blur();
       }}
-      placeholder="Escribí una nota… (Ctrl+Enter para guardar, Esc para cancelar)"
+      placeholder={t('notes.placeholder')}
     />
   );
 }

@@ -1,22 +1,26 @@
 import { LINKS, META } from '@/lib/meta';
+import { useI18n } from '@/components/i18n';
+
+const authorLink = (c: React.ReactNode) => <a href={`https://github.com/${META.github}`} target="_blank">{c}</a>;
 
 export function AboutPanel() {
+  const { t, rich, lang } = useI18n();
   const version = browser.runtime.getManifest().version;
   return (
     <section className="panel">
-      <h2>Acerca de</h2>
+      <h2>{t('about.title')}</h2>
       <p>
-        <b>{META.name}</b> v{version} · creado por <a href={`https://github.com/${META.github}`} target="_blank">{META.author}</a>.
-        Gratis y de código abierto (licencia MIT).
+        <b>{META.name}</b> v{version} · {rich('about.createdBy', { author: META.author }, { author: authorLink })}{' '}
+        {t('about.license')}
       </p>
       <div className="actions">
-        <a className="btn ghost small" href={LINKS.featureRequest} target="_blank">💡 Sugerir una función</a>
-        <a className="btn ghost small" href={LINKS.bugReport} target="_blank">🐞 Reportar un error</a>
-        <a className="btn ghost small" href={LINKS.repo} target="_blank">Código en GitHub</a>
-        {META.cafecito && <a className="btn small" href={META.cafecito} target="_blank">☕ Invitame un cafecito</a>}
+        <a className="btn ghost small" href={LINKS.featureRequest} target="_blank">💡 {t('about.suggest')}</a>
+        <a className="btn ghost small" href={LINKS.bugReport} target="_blank">🐞 {t('about.bug')}</a>
+        <a className="btn ghost small" href={LINKS.repo} target="_blank">{t('about.code')}</a>
+        {META.cafecito && <a className="btn small" href={META.cafecito} target="_blank">☕ {t('about.cafecito')}</a>}
       </div>
       <p className="muted small-text">
-        No afiliado con Valve ni Steam. Tus datos quedan solo en este navegador · <a href={LINKS.privacy} target="_blank">Privacidad</a>
+        {t('about.privacyNote')} · <a href={LINKS.privacy[lang]} target="_blank">{t('about.privacy')}</a>
       </p>
     </section>
   );
@@ -24,12 +28,13 @@ export function AboutPanel() {
 
 /** Pie discreto con la autoría, visible en toda la biblioteca. */
 export function Footer() {
+  const { t, rich } = useI18n();
   return (
     <footer className="footer muted">
-      {META.name} · hecho por <a href={`https://github.com/${META.github}`} target="_blank">{META.author}</a>
-      {' · '}<a href={LINKS.featureRequest} target="_blank">Sugerir una función</a>
+      {META.name} · {rich('footer.madeBy', { author: META.author }, { author: authorLink })}
+      {' · '}<a href={LINKS.featureRequest} target="_blank">{t('about.suggest')}</a>
       {META.cafecito && <>{' · '}<a href={META.cafecito} target="_blank">☕ Cafecito</a></>}
-      {' · '}No afiliado con Valve
+      {' · '}{t('footer.notAffiliated')}
     </footer>
   );
 }

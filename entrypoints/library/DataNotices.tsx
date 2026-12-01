@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { countClassified } from '@/lib/backup';
 import { readRemoteMeta, restoreBackup } from '@/lib/cloudBackup';
 import { noticeSeenItem, restoreDismissedItem, trackingItem } from '@/lib/storage';
+import { useI18n } from '@/components/i18n';
 import { ago } from './BackupSection';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
  * y explicar una vez cómo se guardan los datos.
  */
 export function DataNotices({ onRestored, onOpenConfig }: Props) {
+  const i = useI18n();
+  const { t, tn, rich } = i;
   const [remote, setRemote] = useState<{ at: number; count: number } | null>(null);
   const [showNotice, setShowNotice] = useState(false);
 
@@ -31,16 +34,14 @@ export function DataNotices({ onRestored, onOpenConfig }: Props) {
   if (remote) {
     return (
       <div className="notice restore">
-        <span>
-          🔄 Encontré un respaldo en tu cuenta del navegador de <b>{ago(remote.at)}</b> con <b>{remote.count} juegos</b> clasificados.
-        </span>
+        <span>🔄 {rich('notices.remoteFound', { ago: ago(i, remote.at), games: tn('common.games', remote.count) })}</span>
         <button className="small" onClick={async () => {
           const n = await restoreBackup();
           setRemote(null);
-          onRestored(`Restaurados ${n} juegos con sus estados, roles y notas.`);
-        }}>Restaurar</button>
+          onRestored(tn('notices.restored', n));
+        }}>{t('notices.restore')}</button>
         <button className="ghost small" onClick={async () => { await restoreDismissedItem.setValue(remote.at); setRemote(null); }}>
-          Empezar de cero
+          {t('notices.startFresh')}
         </button>
       </div>
     );
@@ -49,12 +50,9 @@ export function DataNotices({ onRestored, onOpenConfig }: Props) {
   if (showNotice) {
     return (
       <div className="notice">
-        <span>
-          📦 <b>Tus estados, roles y notas se guardan en este navegador.</b> Se respaldan solos en tu cuenta del navegador si
-          tenés la sincronización activada; si no, <b>desinstalar la extensión los borra</b>. Exportá un backup de vez en cuando.
-        </span>
-        <button className="ghost small" onClick={() => { onOpenConfig(); }}>Ver opciones</button>
-        <button className="small" onClick={async () => { await noticeSeenItem.setValue(true); setShowNotice(false); }}>Entendido</button>
+        <span>📦 {rich('notices.howDataIsStored')}</span>
+        <button className="ghost small" onClick={() => { onOpenConfig(); }}>{t('notices.seeOptions')}</button>
+        <button className="small" onClick={async () => { await noticeSeenItem.setValue(true); setShowNotice(false); }}>{t('notices.gotIt')}</button>
       </div>
     );
   }

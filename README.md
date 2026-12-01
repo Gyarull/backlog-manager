@@ -6,17 +6,17 @@ Created by **[Guillermo Yarull](https://github.com/Gyarull)** · [MIT](LICENSE) 
 
 🌐 **English** · [Español](README.es.md)
 
-> **Language note:** the extension's interface is currently in Spanish. An English interface is planned; the first step was making everything on GitHub bilingual.
+> The extension is available in **English and Spanish**: it follows your browser's language, and you can switch it under ⚙ Settings → Language.
 
 ---
 
 ## Features
 
-- **Do you really need it?** (*¿Lo necesitás?*) — On every Steam store page, a panel lists the **similar games you already own**, with hours played, status, roles and shared tags. Before buying, you know whether you already have something just like it sitting unplayed.
+- **Do you really need it?** — On every Steam store page, a panel lists the **similar games you already own**, with hours played, status, roles and shared tags. Before buying, you know whether you already have something just like it sitting unplayed.
 - **Your library, no spreadsheets** — Syncs games, hours, last played date and reviews using your own Steam session. Tells apart games you **own**, games from your **Steam Family**, and others (demos, refunds).
-- **Your own statuses and roles** — Backlog, Playing, Paused… and roles such as Main, Filler or With Friends (a game can have several). All editable, with descriptions.
+- **Your own statuses and roles** — Backlog, In progress, Paused… and roles such as Main, Filler or With friends (a game can have several). All editable, with descriptions.
 - **Personal rating** — Rate any game from 1 to 5 stars and keep your own notes.
-- **What should I play today?** (*¿Qué juego hoy?*) — Pick a mood (Relaxed, Story, Adrenaline, Challenge, Think, With friends, Surprise me) and how much time you have; it suggests 3 games **from your own library** and explains why.
+- **What should I play today?** — Pick a mood (Relaxed, Story, Adrenaline, Challenge, Think, With friends, Surprise me) and how much time you have; it suggests 3 games **from your own library** and explains why.
 - **Private by design** — No servers, no accounts, no analytics. Your data stays in your browser. See [PRIVACY.md](PRIVACY.md).
 - **Automatic backup** — Statuses, roles, ratings and notes are backed up to your browser account (Firefox Sync, Google or Microsoft) when sync is enabled, and offered for restore if you reinstall. Without browser sync, uninstalling the extension deletes them: use **Export** from time to time.
 

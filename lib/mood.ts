@@ -1,12 +1,15 @@
 // "¿Qué juego hoy?": puntaje por mood + tiempo sobre la biblioteca propia. Lógica pura.
 import { buildIdf, cosine, toVector, type Vector } from './similarity';
+import { estadoKind } from './taxonomy';
 import type { GameMeta, LibraryEntry, Tracking } from './types';
 
 export type TimeSlot = 'corto' | 'sesion' | 'largo';
 
+export type MoodId = 'relajado' | 'historia' | 'adrenalina' | 'desafio' | 'pensar' | 'amigos' | 'sorpresa';
+
+/** El nombre visible sale del diccionario: mood.<id>. */
 export interface Mood {
-  id: string;
-  name: string;
+  id: MoodId;
   emoji: string;
   /** tagid -> peso. Vacío = "Sorprendeme". */
   plus: Record<number, number>;
@@ -15,25 +18,25 @@ export interface Mood {
 
 // Tag IDs verificados contra IStoreService/GetTagList (fixture).
 export const DEFAULT_MOODS: Mood[] = [
-  { id: 'relajado', name: 'Relajado', emoji: '🌿',
+  { id: 'relajado', emoji: '🌿',
     plus: { 1654: 3, 97376: 3, 597: 2, 87918: 2, 10235: 2, 1664: 1, 3834: 1, 3810: 1 },
     minus: { 4026: 2, 29482: 2, 1667: 2, 3978: 2, 1734: 1, 1775: 1, 3878: 1 } },
-  { id: 'historia', name: 'Historia', emoji: '📖',
+  { id: 'historia', emoji: '📖',
     plus: { 1742: 3, 6426: 2, 6971: 2, 3799: 1, 4166: 1, 122: 1, 1698: 1 },
     minus: { 3878: 2, 128: 1, 1775: 1, 1773: 1 } },
-  { id: 'adrenalina', name: 'Adrenalina', emoji: '⚡',
+  { id: 'adrenalina', emoji: '⚡',
     plus: { 1734: 3, 19: 2, 1774: 2, 1646: 2, 42804: 2, 1743: 1, 699: 1, 4036: 1 },
     minus: { 1654: 2, 97376: 2, 1741: 1, 3799: 1 } },
-  { id: 'desafio', name: 'Desafío', emoji: '💀',
+  { id: 'desafio', emoji: '💀',
     plus: { 4026: 3, 29482: 3, 3877: 2, 1716: 2, 3959: 1, 1628: 1 },
     minus: { 597: 2, 1654: 1 } },
-  { id: 'pensar', name: 'Pensar', emoji: '🧠',
+  { id: 'pensar', emoji: '🧠',
     plus: { 9: 3, 1741: 2, 1708: 2, 1664: 2, 6129: 2, 12472: 2, 4328: 1, 220585: 1, 8945: 1, 1666: 1 },
     minus: { 1734: 2, 1774: 1 } },
-  { id: 'amigos', name: 'Con amigos', emoji: '🎮',
+  { id: 'amigos', emoji: '🎮',
     plus: { 1685: 3, 3843: 3, 3859: 2, 1775: 1 },
     minus: { 4182: 2 } },
-  { id: 'sorpresa', name: 'Sorprendeme', emoji: '🎲', plus: {}, minus: {} },
+  { id: 'sorpresa', emoji: '🎲', plus: {}, minus: {} },
 ];
 
 const SHORT_TAGS = [1716, 3959, 42804, 1773, 597, 4234, 1666, 791774];
@@ -66,11 +69,21 @@ export interface MoodQuery {
   exclude?: Set<number>;
 }
 
+/** Por qué se sugiere un juego. La interfaz arma el texto en su idioma. */
+export type Reason =
+  | { kind: 'moodTags'; mood: MoodId; tags: string[] }
+  | { kind: 'reviews'; percent: number; count: number }
+  | { kind: 'likeYourFavorites' }
+  | { kind: 'shortSession' }
+  | { kind: 'longSession' }
+  | { kind: 'inState'; estado: string }
+  | { kind: 'neverStarted' };
+
 export interface Pick {
   appid: number;
   name: string;
   score: number;
-  reasons: string[];
+  reasons: Reason[];
   estado: string;
   minutes: number;
 }
@@ -118,7 +131,7 @@ export function tasteProfile(ctx: MoodContext, idf: Map<number, number>): Vector
   for (const e of Object.values(ctx.library)) {
     const g = ctx.games[e.appid];
     if (!g || e.origin === 'otro' || e.minutes < 30) continue;
-    const sign = ctx.tracking[e.appid]?.estado === 'Abandonado' ? -0.5 : 1;
+    const sign = estadoKind(ctx.tracking[e.appid]?.estado ?? '') === 'dropped' ? -0.5 : 1;
     const w = Math.log1p(e.minutes / 60) * sign;
     for (const [t, x] of toVector(g, idf)) acc.set(t, (acc.get(t) ?? 0) + x * w);
   }
@@ -129,8 +142,9 @@ export function tasteProfile(ctx: MoodContext, idf: Map<number, number>): Vector
 }
 
 function nudge(estado: string, entry: LibraryEntry, now: number): number {
-  if (estado === 'En curso') return 1;
-  if (estado === 'Pausado') return 0.7;
+  const kind = estadoKind(estado);
+  if (kind === 'inProgress') return 1;
+  if (kind === 'paused') return 0.7;
   const idleDays = entry.lastPlayed ? (now / 1000 - entry.lastPlayed) / 86400 : Infinity;
   return entry.minutes === 0 || idleDays > 365 ? 0.45 : 0.3;
 }
@@ -161,14 +175,15 @@ export function candidates(ctx: MoodContext, q: MoodQuery): Pick[] {
     let score = WEIGHTS.mood * m.score + WEIGHTS.afinidad * aff + WEIGHTS.calidad * qual + WEIGHTS.tiempo * fit + WEIGHTS.empujon * push;
     if (ctx.liked.has(e.appid)) score += 0.05;
 
-    const reasons: string[] = [];
-    if (m.hits.length) reasons.push(`${q.mood.name}: ${m.hits.slice(0, 3).map((x) => ctx.tagNames[x] ?? `#${x}`).join(', ')}`);
-    if (g.reviewCount) reasons.push(`${g.percentPositive}% positivas (${g.reviewCount.toLocaleString('es-AR')})`);
-    if (aff > 0.45) reasons.push('se parece a lo que más jugaste');
-    if (fit > 0.75) reasons.push(q.time === 'corto' ? 'ideal para un rato' : q.time === 'largo' ? 'para sesiones largas' : '');
-    if (estado === 'En curso' || estado === 'Pausado') reasons.push(`lo tenés ${estado}`);
-    else if (!e.minutes) reasons.push('nunca lo empezaste');
-    out.push({ appid: e.appid, name: g.name, score: Math.round(score * 100), reasons: reasons.filter(Boolean), estado, minutes: e.minutes });
+    const reasons: Reason[] = [];
+    if (m.hits.length) reasons.push({ kind: 'moodTags', mood: q.mood.id, tags: m.hits.slice(0, 3).map((x) => ctx.tagNames[x] ?? `#${x}`) });
+    if (g.reviewCount) reasons.push({ kind: 'reviews', percent: g.percentPositive, count: g.reviewCount });
+    if (aff > 0.45) reasons.push({ kind: 'likeYourFavorites' });
+    if (fit > 0.75 && q.time !== 'sesion') reasons.push({ kind: q.time === 'corto' ? 'shortSession' : 'longSession' });
+    const kind = estadoKind(estado);
+    if (kind === 'inProgress' || kind === 'paused') reasons.push({ kind: 'inState', estado });
+    else if (!e.minutes) reasons.push({ kind: 'neverStarted' });
+    out.push({ appid: e.appid, name: g.name, score: Math.round(score * 100), reasons, estado, minutes: e.minutes });
   }
   return out.sort((a, b) => b.score - a.score);
 }

@@ -1,5 +1,6 @@
 // Respaldo en la cuenta del navegador (storage.sync): Firefox Sync, Google o Microsoft.
 // Si el usuario no tiene la sincronización activada, storage.sync queda solo en este navegador.
+import { AppError } from './errors';
 import { chunkString, countClassified, decodeSnapshot, encodeSnapshot, type Snapshot } from './backup';
 import {
   accountItem, backupStatusItem, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
@@ -58,7 +59,7 @@ export async function writeBackup(): Promise<BackupStatus> {
 /** Restaura desde la cuenta del navegador (combina con lo local; lo remoto gana por juego). */
 export async function restoreBackup(): Promise<number> {
   const snap = await readRemote();
-  if (!snap) throw new Error('No hay respaldo en la cuenta del navegador');
+  if (!snap) throw new AppError('noRemoteBackup');
   const { tracking, taxonomy, settings } = decodeSnapshot(snap);
   await trackingItem.setValue({ ...(await trackingItem.getValue()), ...tracking });
   await taxonomyItem.setValue(taxonomy);

@@ -19,9 +19,3 @@ export function applyBulk(tracking: Record<number, Tracking>, appids: Iterable<n
   return out;
 }
 
-export function describeBulk(op: BulkOp, n: number): string {
-  const juegos = `${n} ${n === 1 ? 'juego' : 'juegos'}`;
-  if (op.type === 'estado') return `${juegos} → estado ${op.value || 'Sin clasificar'}`;
-  if (op.type === 'addRol') return `Rol ${op.value} agregado a ${juegos}`;
-  return `Rol ${op.value} quitado de ${juegos}`;
-}

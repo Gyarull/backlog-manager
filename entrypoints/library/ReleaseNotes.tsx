@@ -1,15 +1,17 @@
 import type { ReactElement } from 'react';
-import { DISTRIBUTION, UI_LANG } from '@/lib/meta';
+import { DISTRIBUTION } from '@/lib/meta';
 import { notesForLanguage, parseNotes } from '@/lib/versions';
+import { useI18n } from '@/components/i18n';
 
 /** Notas de una versión en el idioma de la interfaz, como texto (nunca HTML). */
 export function ReleaseNotes({ notes }: { notes?: string }) {
-  if (!notes) return <p className="muted">Esta versión no tiene notas.</p>;
-  const blocks = parseNotes(notesForLanguage(notes, UI_LANG));
+  const { t, lang } = useI18n();
+  if (!notes) return <p className="muted">{t('updates.noNotes')}</p>;
+  const blocks = parseNotes(notesForLanguage(notes, lang));
   const out: ReactElement[] = [];
   let items: string[] = [];
   const flush = () => {
-    if (items.length) out.push(<ul key={`ul${out.length}`}>{items.map((t, i) => <li key={i}>{t}</li>)}</ul>);
+    if (items.length) out.push(<ul key={`ul${out.length}`}>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>);
     items = [];
   };
   for (const b of blocks) {
@@ -23,27 +25,10 @@ export function ReleaseNotes({ notes }: { notes?: string }) {
 
 /** Cómo actualizar, según cómo se instaló. En Firefox no se puede instalar desde la extensión (lo bloquea el navegador). */
 export function HowToUpdate({ releaseUrl }: { releaseUrl: string }) {
-  if (DISTRIBUTION === 'chrome-web-store') {
-    return (
-      <p className="muted small-text">
-        El navegador la instala solo desde la Chrome Web Store. Cada versión pasa por la revisión de Google, así que
-        puede tardar unos días en llegar.
-      </p>
-    );
-  }
-  if (DISTRIBUTION === 'firefox') {
-    return (
-      <p className="muted small-text">
-        Firefox la instala solo en las próximas horas. Para hacerlo ya: abrí <code>about:addons</code> → ⚙ →
-        <b> Buscar actualizaciones</b>. También podés descargarla desde <a href={releaseUrl} target="_blank">la página de la versión</a>
-        {' '}(tocá <code>backlog-manager-firefox.xpi</code> y aceptá).
-      </p>
-    );
-  }
-  return (
-    <p className="muted small-text">
-      Descargá <code>backlog-manager-chrome.zip</code> desde <a href={releaseUrl} target="_blank">la página de la versión</a>,
-      reemplazá el contenido de la carpeta de la extensión y tocá ↻ Recargar en la página de extensiones.
-    </p>
-  );
+  const { rich } = useI18n();
+  const releaseLink = (c: React.ReactNode) => <a href={releaseUrl} target="_blank">{c}</a>;
+  const key = DISTRIBUTION === 'chrome-web-store' ? 'updates.how.store'
+    : DISTRIBUTION === 'firefox' ? 'updates.how.firefox'
+    : 'updates.how.manual';
+  return <p className="muted small-text">{rich(key, undefined, { release: releaseLink })}</p>;
 }

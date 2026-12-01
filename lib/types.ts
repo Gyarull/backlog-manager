@@ -19,6 +19,10 @@ export interface Taxonomy {
   roles: RolDef[];
 }
 
+/**
+ * Estados y roles iniciales en español. También es el valor por defecto de quien instaló antes de que
+ * existiera el inglés: sus juegos ya usan estos nombres, así que no cambia según el idioma.
+ */
 export const DEFAULT_TAXONOMY: Taxonomy = {
   estados: [
     { name: 'Backlog', pendiente: true },
@@ -35,8 +39,22 @@ export const DEFAULT_TAXONOMY: Taxonomy = {
   ],
 };
 
-/** Prefijo del error de sync cuando la sesión de Steam es de otra cuenta que la vinculada. */
-export const OTHER_ACCOUNT = 'OTRA_CUENTA:';
+/** Estados y roles iniciales en inglés: se guardan al instalar si el idioma es inglés. */
+export const DEFAULT_TAXONOMY_EN: Taxonomy = {
+  estados: [
+    { name: 'Backlog', pendiente: true },
+    { name: 'In progress', pendiente: true },
+    { name: 'Paused', pendiente: true },
+    { name: 'Played', pendiente: false },
+    { name: 'Dropped', pendiente: false },
+    { name: 'Collection', pendiente: false },
+  ],
+  roles: [
+    { name: 'Main', desc: 'The heavy one: strong story or complex systems. For when you have time and energy.' },
+    { name: 'Filler', desc: 'Low commitment: no plot to follow or systems to study. Great for short sessions; can still be intense.' },
+    { name: 'With friends', desc: 'To play with others. Does not compete with Main or Filler.' },
+  ],
+};
 
 /** Tipo de item de la tienda (EStoreAppType). */
 export const APP_TYPE = { unknown: -1, game: 0, demo: 1, dlc: 4, software: 6, music: 11, tool: 13 } as const;
@@ -94,6 +112,8 @@ export interface Settings {
   profile?: string;
   /** Respaldo en la cuenta del navegador (storage.sync). Activado salvo que sea false. */
   cloudBackup?: boolean;
+  /** Idioma de la interfaz: automático (el del navegador) salvo que se elija uno. */
+  language?: 'auto' | 'es' | 'en';
 }
 
 export interface SimilarGame {

@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.0] - 2026-12-01
+
+### English
+- The extension is now available in English. It follows your browser's language, and you can switch it under ⚙ Settings → Language.
+- Steam tag names and store data follow the chosen language too.
+- New installs in English start with English statuses and roles (Backlog, In progress, Paused… / Main, Filler, With friends). If you already use the extension, your statuses and roles stay as they are; you can rename them in ⚙.
+
+### Español
+- La extensión ahora también está en inglés. Usa el idioma del navegador y lo podés cambiar en ⚙ Configuración → Idioma.
+- Los nombres de las etiquetas de Steam y los datos de la tienda también siguen el idioma elegido.
+- Las instalaciones nuevas en inglés empiezan con estados y roles en inglés. Si ya usás la extensión, tus estados y roles quedan como están; los podés renombrar en ⚙.
+
 ## [0.1.11] - 2026-12-01
 
 ### English

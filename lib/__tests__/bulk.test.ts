@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyBulk, describeBulk } from '../bulk';
+import { applyBulk } from '../bulk';
 import type { Tracking } from '../types';
 
 const base: Record<number, Tracking> = {
@@ -23,10 +23,5 @@ describe('cambios en lote', () => {
     const removed = applyBulk(added, [1, 2], { type: 'removeRol', value: 'Filler' }, 6);
     expect(removed[1]!.roles).toEqual([]);
     expect(removed[2]!.roles).toEqual([]);
-  });
-
-  it('describe la operación', () => {
-    expect(describeBulk({ type: 'estado', value: '' }, 3)).toBe('3 juegos → estado Sin clasificar');
-    expect(describeBulk({ type: 'addRol', value: 'Filler' }, 1)).toBe('Rol Filler agregado a 1 juego');
   });
 });

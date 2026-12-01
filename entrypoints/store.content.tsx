@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom/client';
 import { SimilarPanel } from '@/components/SimilarPanel';
+import { I18nProvider } from '@/components/i18n';
 import '@/components/panel.css';
 
 export default defineContentScript({
@@ -15,7 +16,7 @@ export default defineContentScript({
       append: 'before',
       onMount(container) {
         const root = ReactDOM.createRoot(container);
-        root.render(<SimilarPanel appid={appid} />);
+        root.render(<I18nProvider><SimilarPanel appid={appid} /></I18nProvider>);
         return root;
       },
       onRemove: (root) => root?.unmount(),

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toggleRol } from '@/lib/taxonomy';
 import type { RolDef } from '@/lib/types';
+import { useI18n } from '@/components/i18n';
 
 interface Props {
   value: string[];
@@ -16,6 +17,7 @@ const SEARCH_FROM = 6;
  * "+" abre los demás para activarlos con un click. La descripción es solo tooltip.
  */
 export function RolePicker({ value, roles, onChange }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const ref = useRef<HTMLDivElement>(null);
@@ -38,15 +40,15 @@ export function RolePicker({ value, roles, onChange }: Props) {
       {value.map((r) => (
         <span key={r} className="pill on" title={desc(r)}>
           {r}
-          <button type="button" className="pill-x" onClick={() => onChange(value.filter((x) => x !== r))} aria-label={`Quitar ${r}`}>×</button>
+          <button type="button" className="pill-x" onClick={() => onChange(value.filter((x) => x !== r))} aria-label={t('roles.remove', { name: r })}>×</button>
         </span>
       ))}
       <button type="button" className={`pill add ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}
-        title="Agregar rol" aria-label="Agregar rol">+</button>
+        title={t('bulk.addRole')} aria-label={t('bulk.addRole')}>+</button>
       {open && (
         <div className="role-pop">
           {roles.length >= SEARCH_FROM && (
-            <input autoFocus className="role-search" placeholder="Filtrar roles…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input autoFocus className="role-search" placeholder={t('roles.filter')} value={q} onChange={(e) => setQ(e.target.value)} />
           )}
           <div className="pills">
             {shown.map((r) => (
@@ -55,7 +57,7 @@ export function RolePicker({ value, roles, onChange }: Props) {
                 {r.name}
               </button>
             ))}
-            {!shown.length && <span className="muted">{roles.length ? 'Sin coincidencias' : 'Creá roles en ⚙'}</span>}
+            {!shown.length && <span className="muted">{roles.length ? t('roles.noMatches') : t('roles.createInConfig')}</span>}
           </div>
         </div>
       )}

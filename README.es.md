@@ -6,6 +6,8 @@ Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](
 
 🌐 **Español** · [English](README.md)
 
+> La extensión está en **español e inglés**: usa el idioma del navegador y lo podés cambiar en ⚙ Configuración → Idioma.
+
 ---
 
 ## Qué hace

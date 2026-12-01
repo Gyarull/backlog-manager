@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { checkForUpdate, dismissUpdate, type UpdateInfo } from '@/lib/updates';
+import { useI18n } from '@/components/i18n';
 import { HowToUpdate, ReleaseNotes } from './ReleaseNotes';
 
 /** Aviso de versión nueva (una consulta por día como máximo a GitHub). */
 export function UpdateBanner() {
+  const { t, rich } = useI18n();
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [open, setOpen] = useState(false);
   const current = browser.runtime.getManifest().version;
@@ -14,9 +16,9 @@ export function UpdateBanner() {
   return (
     <div className="notice update column">
       <div className="row">
-        <span>🆕 Hay una versión nueva de Backlog Manager: <b>v{update.version}</b> (tenés la v{current}).</span>
-        <button className="small" onClick={() => setOpen((o) => !o)}>{open ? 'Ocultar novedades' : 'Ver novedades'}</button>
-        <button className="ghost small" onClick={async () => { await dismissUpdate(update.version); setUpdate(null); }}>Más tarde</button>
+        <span>🆕 {rich('updates.banner', { version: update.version, current })}</span>
+        <button className="small" onClick={() => setOpen((o) => !o)}>{open ? t('updates.hideNotes') : t('updates.showNotes')}</button>
+        <button className="ghost small" onClick={async () => { await dismissUpdate(update.version); setUpdate(null); }}>{t('updates.later')}</button>
       </div>
       {open && (
         <>

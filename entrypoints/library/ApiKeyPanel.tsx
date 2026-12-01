@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { settingsItem } from '@/lib/storage';
+import { useI18n } from '@/components/i18n';
 
 export function ApiKeyPanel({ onSaved }: { onSaved: (msg: string) => void }) {
+  const { t, rich } = useI18n();
   const [key, setKey] = useState('');
   const [profile, setProfile] = useState('');
 
@@ -12,36 +14,28 @@ export function ApiKeyPanel({ onSaved }: { onSaved: (msg: string) => void }) {
   const save = async () => {
     const s = await settingsItem.getValue();
     await settingsItem.setValue({ ...s, apiKey: key.trim() || undefined, profile: profile.trim() || undefined });
-    onSaved(key.trim() ? 'API key guardada en este navegador.' : 'API key borrada.');
+    onSaved(key.trim() ? t('apiKey.saved') : t('apiKey.cleared'));
   };
+
+  const apiKeyLink = (c: React.ReactNode) => <a href="https://steamcommunity.com/dev/apikey" target="_blank">{c}</a>;
 
   return (
     <section className="panel">
-      <h2>API key de Steam (opcional)</h2>
-      <p>
-        <b>No hace falta si iniciás sesión en Steam en este navegador</b>: la extensión usa tu sesión y además ve tu
-        biblioteca familiar. La API key sirve para sincronizar <b>sin sesión iniciada</b> o si la sesión falla.
-        Con la key se obtienen tus juegos y horas, pero <b>no</b> los juegos compartidos por tu familia.
-      </p>
-      <h3>Cómo conseguirla</h3>
+      <h2>{t('apiKey.title')}</h2>
+      <p>{rich('apiKey.intro')}</p>
+      <h3>{t('apiKey.howTo')}</h3>
       <ol>
-        <li>Entrá a <a href="https://steamcommunity.com/dev/apikey" target="_blank">steamcommunity.com/dev/apikey</a> con tu cuenta.</li>
-        <li>En <b>Nombre de dominio</b> poné cualquier cosa, por ejemplo <code>localhost</code>. Aceptá los términos y tocá <b>Registrar</b>.</li>
-        <li>Steam puede pedirte confirmarlo desde la app móvil. Las cuentas limitadas (sin compras) no pueden generar keys.</li>
-        <li>Copiá la clave de 32 caracteres y pegala abajo.</li>
-        <li>
-          Hacé públicos los <b>detalles de juego</b> de tu perfil: en Steam, <i>Editar perfil → Configuración de privacidad →
-          Detalles del juego: Público</i>. Si no, Steam devuelve la biblioteca vacía.
-        </li>
+        <li>{rich('apiKey.step1', undefined, { link: apiKeyLink })}</li>
+        <li>{rich('apiKey.step2')}</li>
+        <li>{t('apiKey.step3')}</li>
+        <li>{t('apiKey.step4')}</li>
+        <li>{rich('apiKey.step5')}</li>
       </ol>
-      <p className="muted">
-        La key se guarda solo en este navegador, nunca se exporta ni se envía a otro lado que no sea Steam.
-        No la compartas: si se filtra, podés revocarla desde la misma página.
-      </p>
+      <p className="muted">{t('apiKey.privacy')}</p>
       <div className="form">
-        <label>API key<input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="32 caracteres" /></label>
-        <label>Tu perfil<input value={profile} onChange={(e) => setProfile(e.target.value)} placeholder="URL del perfil, nombre personalizado o SteamID64" /></label>
-        <button onClick={save}>Guardar</button>
+        <label>{t('apiKey.key')}<input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder={t('apiKey.keyPlaceholder')} /></label>
+        <label>{t('apiKey.profile')}<input value={profile} onChange={(e) => setProfile(e.target.value)} placeholder={t('apiKey.profilePlaceholder')} /></label>
+        <button onClick={save}>{t('common.save')}</button>
       </div>
     </section>
   );
