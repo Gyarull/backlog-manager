@@ -59,11 +59,32 @@ Por último, **Enviar para revisión**. Suele tardar entre 1 y 3 días; puede ta
 
 ## Versiones nuevas
 
-1. Publicar la versión en GitHub como siempre (tag `vX.Y.Z`).
-2. Descargar `backlog-manager-chrome-cws.zip` de esa Release.
-3. En el panel: el elemento → **Paquete** → **Subir paquete nuevo** → **Enviar para revisión**.
+Con la subida automática configurada (abajo), alcanza con publicar la versión en GitHub (tag `vX.Y.Z`): el workflow **Release** llama a **Chrome Web Store**, que sube `backlog-manager-chrome-cws.zip` y lo envía a revisión. Se publica sola cuando Google la aprueba.
 
-La versión del zip tiene que ser mayor que la publicada. Más adelante se puede automatizar en el workflow (API de la Chrome Web Store con credenciales OAuth como secretos de GitHub).
+- Si todavía hay otra versión en revisión, el workflow no sube nada (para no reiniciar la espera) y deja un aviso. Cuando la aprueben: **Actions** → **Chrome Web Store** → **Run workflow** con el tag (p.ej. `v0.2.0`).
+- La versión del zip tiene que ser mayor que la publicada.
+- Los cambios de la ficha (textos, capturas) se siguen haciendo en el panel.
+
+**A mano** (sin la subida automática): descargar `backlog-manager-chrome-cws.zip` de la Release → en el panel, el elemento → **Paquete** → **Subir paquete nuevo** → **Enviar para revisión**.
+
+### Subida automática (una sola vez)
+
+La API no crea elementos: la primera versión tiene que estar subida desde el panel (ya lo está). Se usa una cuenta de servicio de Google, sin contraseñas.
+
+1. **Google Cloud**: entrar a [console.cloud.google.com](https://console.cloud.google.com) con la misma cuenta del panel y crear un proyecto (p.ej. `backlog-manager`). Es gratis; no pide tarjeta para esto.
+2. En **APIs y servicios** → **Biblioteca**, buscar **Chrome Web Store API** y **Habilitar**.
+3. En **IAM y administración** → **Cuentas de servicio** → **Crear cuenta de servicio** (p.ej. `cws-upload`). No hace falta darle roles; terminar.
+4. Entrar a la cuenta creada → **Claves** → **Agregar clave** → **Crear clave nueva** → **JSON**. Se descarga un archivo `.json`: es una credencial, no se comparte ni se sube al repo.
+5. **Panel de la Chrome Web Store** → **Cuenta**: agregar el email de la cuenta de servicio (termina en `iam.gserviceaccount.com`) y guardar. Se permite una sola cuenta de servicio por publicador.
+6. Anotar el **ID de publicador** (panel → **Configuración** del publicador) y el **ID del elemento** (32 letras, en la pestaña **Paquete** del elemento o en su URL). No es el mismo ID que la versión que se instala desde GitHub.
+7. **GitHub** → el repo → **Settings** → **Secrets and variables** → **Actions**:
+   - Pestaña **Secrets** → **New repository secret**: `CWS_SERVICE_ACCOUNT` con el contenido completo del `.json`.
+   - Pestaña **Variables** → **New repository variable**: `CWS_PUBLISHER_ID` y `CWS_EXTENSION_ID`.
+8. Borrar el `.json` descargado (si hace falta, se crea otra clave).
+
+Para probarlo sin publicar una versión nueva: **Actions** → **Chrome Web Store** → **Run workflow** con el tag de una Release que tenga versión mayor que la publicada en la tienda.
+
+Si la clave se filtra: borrarla en Google Cloud (Cuenta de servicio → Claves) y crear otra.
 
 ---
 

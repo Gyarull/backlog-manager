@@ -1,0 +1,43 @@
+# Sube backlog-manager-chrome-cws.zip de una Release a la Chrome Web Store y lo envía a revisión.
+# Corre solo después de cada Release (lo llama release.yml) o a mano desde Actions → "Chrome Web Store".
+# Necesita el secreto CWS_SERVICE_ACCOUNT y las variables CWS_PUBLISHER_ID y CWS_EXTENSION_ID
+# (ver docs/CHROME-WEB-STORE.md → "Subida automática").
+name: Chrome Web Store
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de la Release a subir (p.ej. v0.2.0)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Descargar el paquete de la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag }}" -p backlog-manager-chrome-cws.zip -D cws
+
+      - name: Subir y enviar a revisión
+        env:
+          CWS_SERVICE_ACCOUNT: ${{ secrets.CWS_SERVICE_ACCOUNT }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: node scripts/cws-publish.mjs cws/backlog-manager-chrome-cws.zip
