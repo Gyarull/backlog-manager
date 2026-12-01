@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.1.10] - 2026-12-01
+
+### English
+- Chrome, Edge, Brave and Opera: the extension now keeps a fixed ID, so the automatic backup in your browser account can be restored after reinstalling it, even from another folder or computer.
+- Chrome, Edge, Brave and Opera: the automatic backup no longer gets lost when the browser puts the extension to sleep. Changes are saved about 30 seconds after your last edit.
+- If you used the Chrome version before 0.1.10: export a backup (⚙ → Cuenta y datos → Exportar) before updating, and import it afterwards.
+
+### Español
+- Chrome, Edge, Brave y Opera: la extensión ahora tiene un ID fijo, así que el respaldo automático en tu cuenta del navegador se puede recuperar al reinstalarla, aunque sea desde otra carpeta u otra computadora.
+- Chrome, Edge, Brave y Opera: el respaldo automático ya no se pierde cuando el navegador pone la extensión en pausa. Los cambios se guardan unos 30 segundos después de la última edición.
+- Si usabas la versión de Chrome anterior a la 0.1.10: exportá un backup (⚙ → Cuenta y datos → Exportar) antes de actualizar e importalo después.
+
 ## [0.1.9] - 2026-11-30
 
 ### English

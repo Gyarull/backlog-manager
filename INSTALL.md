@@ -47,7 +47,7 @@ These browsers only allow one-click installs from their own stores. Until the ex
 When a new version is out, the Backlog Manager library shows a notice, with the release notes.
 
 - **Firefox**: updates **automatically** (since v0.1.3), usually within a day. To update right away: `about:addons` → ⚙ → **Check for Updates**. On a version older than 0.1.3, install the latest `.xpi` manually once.
-- **Chrome and others**: download the new `.zip`, replace the contents of the same folder and click ↻ (*Reload*) on the extension's card in the extensions page.
+- **Chrome and others**: download the new `.zip`, replace the contents of the same folder and click ↻ (*Reload*) on the extension's card in the extensions page. Don't remove the extension to update it: removing it deletes its data from this browser.
 
 Your statuses, roles, ratings and notes are kept when updating. Still, before **uninstalling**, use **Exportar** (*Export*) under ⚙ → *Cuenta y datos* (Account & data).
 

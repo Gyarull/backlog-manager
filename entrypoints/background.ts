@@ -29,15 +29,18 @@ export default defineBackground(() => {
   (browser.action ?? browser.browserAction).onClicked.addListener(openLibrary);
 
   // Respaldo automático en la cuenta del navegador: se agrupan los cambios seguidos en una sola escritura
-  // (storage.sync limita la cantidad de escrituras por minuto).
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const scheduleBackup = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => void writeBackup(), BACKUP_DEBOUNCE_MS);
-  };
+  // (storage.sync limita la cantidad de escrituras por minuto). Se usa una alarma y no un setTimeout:
+  // en Chrome (MV3) el segundo plano se apaga tras ~30 s sin actividad y el temporizador se perdería.
+  // Crear la alarma con el mismo nombre reemplaza la anterior, así que los cambios seguidos se agrupan.
+  const scheduleBackup = () => void browser.alarms.create(BACKUP_ALARM, { delayInMinutes: BACKUP_DELAY_MIN });
   trackingItem.watch(scheduleBackup);
   taxonomyItem.watch(scheduleBackup);
   settingsItem.watch(scheduleBackup);
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === BACKUP_ALARM) void writeBackup();
+  });
 });
 
-const BACKUP_DEBOUNCE_MS = 3000;
+const BACKUP_ALARM = 'cloud-backup';
+/** Chrome no permite alarmas de menos de 30 segundos. */
+const BACKUP_DELAY_MIN = 0.5;

@@ -45,7 +45,7 @@ Estos navegadores solo instalan con un click lo que viene de su tienda. Mientras
 Cuando haya una versión nueva, la biblioteca de Backlog Manager te lo avisa con un cartel.
 
 - **Firefox**: se actualiza **solo** (desde la v0.1.3), normalmente dentro del día. Para hacerlo ya: `about:addons` → ⚙ → **Buscar actualizaciones**. Si tenés una versión anterior a la 0.1.3, instalá la última a mano una vez, abriendo el `.xpi` nuevo.
-- **Chrome y demás**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones.
+- **Chrome y demás**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones. No la quites para actualizarla: quitarla borra sus datos de este navegador.
 
 Tus estados, roles y notas se conservan al actualizar. Igual, antes de **desinstalar**, hacé un **Exportar** en ⚙ → Cuenta y datos.
 
