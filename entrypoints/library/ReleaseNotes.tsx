@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { UI_LANG } from '@/lib/meta';
+import { DISTRIBUTION, UI_LANG } from '@/lib/meta';
 import { notesForLanguage, parseNotes } from '@/lib/versions';
 
 /** Notas de una versión en el idioma de la interfaz, como texto (nunca HTML). */
@@ -21,9 +21,17 @@ export function ReleaseNotes({ notes }: { notes?: string }) {
   return <div className="release-notes">{out}</div>;
 }
 
-/** Cómo actualizar, según el navegador. En Firefox no se puede instalar desde la extensión (lo bloquea el navegador). */
+/** Cómo actualizar, según cómo se instaló. En Firefox no se puede instalar desde la extensión (lo bloquea el navegador). */
 export function HowToUpdate({ releaseUrl }: { releaseUrl: string }) {
-  if (import.meta.env.FIREFOX) {
+  if (DISTRIBUTION === 'chrome-web-store') {
+    return (
+      <p className="muted small-text">
+        El navegador la instala solo desde la Chrome Web Store. Cada versión pasa por la revisión de Google, así que
+        puede tardar unos días en llegar.
+      </p>
+    );
+  }
+  if (DISTRIBUTION === 'firefox') {
     return (
       <p className="muted small-text">
         Firefox la instala solo en las próximas horas. Para hacerlo ya: abrí <code>about:addons</code> → ⚙ →

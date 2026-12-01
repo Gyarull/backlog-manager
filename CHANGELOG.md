@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.1.11] - 2026-12-01
+
+### English
+- New extension icon.
+- The extension name and description now follow your browser's language (English or Spanish).
+- Ready for the Chrome Web Store: when installed from there, the update notice says updates arrive automatically.
+
+### Español
+- Ícono nuevo para la extensión.
+- El nombre y la descripción de la extensión ahora siguen el idioma del navegador (inglés o español).
+- Lista para la Chrome Web Store: si se instala desde ahí, el aviso de versión nueva indica que las actualizaciones llegan solas.
+
 ## [0.1.10] - 2026-12-01
 
 ### English

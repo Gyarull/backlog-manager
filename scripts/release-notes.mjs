@@ -31,4 +31,5 @@ process.stdout.write(`${notes}
 ## Install · Cómo instalar
 - **Firefox**: download \`backlog-manager-firefox.xpi\` and open it with Firefox ([guide](${repo}/blob/main/INSTALL.md#firefox)). Already installed? It updates itself. · Descargá \`backlog-manager-firefox.xpi\` y abrilo con Firefox ([guía](${repo}/blob/main/INSTALAR.md#firefox)). Si ya la tenés, se actualiza sola.
 - **Chrome, Edge, Brave, Opera**: download \`backlog-manager-chrome.zip\` and follow [the guide](${repo}/blob/main/INSTALL.md#chrome-edge-brave-or-opera). · Descargá \`backlog-manager-chrome.zip\` y seguí [la guía](${repo}/blob/main/INSTALAR.md#chrome-edge-brave-u-opera).
+- \`backlog-manager-chrome-cws.zip\` is only for uploading to the Chrome Web Store; don't install it. · Es solo para subir a la Chrome Web Store; no lo instales.
 `);

@@ -39,7 +39,8 @@ jobs:
         run: npm run typecheck && npm test
 
       - name: Empaquetar
-        run: npm run zip && npm run zip:firefox
+        # zip:cws = paquete para subir a la Chrome Web Store (sin la clave del ID fijo).
+        run: npm run zip && npm run zip:firefox && npm run zip:cws
 
       - name: Firmar para Firefox (distribución propia, sin ficha en la tienda)
         if: env.AMO_JWT_ISSUER != ''
@@ -67,6 +68,7 @@ jobs:
           fail_on_unmatched_files: false
           files: |
             .output/backlog-manager-chrome.zip
+            .output/backlog-manager-chrome-cws.zip
             .output/backlog-manager-firefox.xpi
             .output/backlog-manager-firefox.zip
 

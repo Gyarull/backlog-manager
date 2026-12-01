@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Backlog Manager",
+    "description": "Extension name. Do not translate."
+  },
+  "extDescription": {
+    "message": "Manage your Steam backlog, see similar games you already own before buying, and pick what to play by mood.",
+    "description": "Short description shown in the browser and in the Chrome Web Store (132 characters max)."
+  }
+}

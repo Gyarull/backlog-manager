@@ -2,7 +2,7 @@
   "name": "backlog-manager",
   "description": "Gestioná tu backlog de Steam, descubrí qué parecidos ya tenés antes de comprar y elegí qué jugar según tu mood.",
   "private": true,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "postinstall": "wxt prepare",
-    "zip:firefox": "wxt zip -b firefox"
+    "zip:firefox": "wxt zip -b firefox",
+    "zip:cws": "node scripts/zip-cws.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

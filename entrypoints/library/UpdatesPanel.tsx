@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { checkForUpdate, compareVersions, lastUpdateCheck, type UpdateInfo } from '@/lib/updates';
-import { META } from '@/lib/meta';
+import { DISTRIBUTION, META } from '@/lib/meta';
 import { ago } from './BackupSection';
 import { HowToUpdate, ReleaseNotes } from './ReleaseNotes';
 
-const IS_FIREFOX = import.meta.env.FIREFOX;
+const AUTO_UPDATE_TEXT = {
+  firefox: ' Firefox instala las versiones nuevas solo.',
+  'chrome-web-store': ' El navegador instala las versiones nuevas solo, desde la Chrome Web Store.',
+  manual: ' En este navegador las versiones nuevas se instalan a mano.',
+}[DISTRIBUTION];
 
 type Result =
   | { kind: 'idle' }
@@ -43,7 +47,7 @@ export function UpdatesPanel() {
         Tenés la <b>v{current}</b>.{' '}
         <span className="muted">
           {last?.checkedAt ? `Última búsqueda: ${ago(last.checkedAt)}.` : 'Todavía no se buscaron actualizaciones.'}
-          {IS_FIREFOX ? ' Firefox instala las versiones nuevas solo.' : ' En este navegador las versiones nuevas se instalan a mano.'}
+          {AUTO_UPDATE_TEXT}
         </span>
       </p>
 

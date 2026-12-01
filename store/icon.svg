@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ícono de Backlog Manager: una pila de juegos pendientes con un tilde. Fuente de public/icon/*.png -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a475e"/>
+      <stop offset="1" stop-color="#171d25"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="24" y="26" width="64" height="18" rx="6" fill="#66c0f4"/>
+  <rect x="24" y="54" width="80" height="18" rx="6" fill="#c6d4df"/>
+  <rect x="24" y="82" width="46" height="18" rx="6" fill="#c6d4df" opacity="0.5"/>
+  <circle cx="94" cy="92" r="23" fill="#8bc53f" stroke="#171d25" stroke-width="6"/>
+  <path d="M83 92.5 l7.5 7.5 l14 -15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

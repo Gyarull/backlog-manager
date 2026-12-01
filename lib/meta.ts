@@ -21,3 +21,12 @@ export const LINKS = {
  * reemplazar por browser.i18n.getUILanguage() (las notas de versión ya vienen en inglés y español).
  */
 export const UI_LANG = 'es';
+
+/**
+ * Cómo se instaló esta copia: Firefox (.xpi firmado, se actualiza sola), Chrome Web Store (se actualiza sola,
+ * build de `npm run zip:cws`) o Chromium a mano (zip de GitHub, se actualiza a mano).
+ */
+export const DISTRIBUTION: 'firefox' | 'chrome-web-store' | 'manual' =
+  import.meta.env.FIREFOX ? 'firefox'
+  : import.meta.env.WXT_DISTRIBUTION === 'chrome-web-store' ? 'chrome-web-store'
+  : 'manual';
