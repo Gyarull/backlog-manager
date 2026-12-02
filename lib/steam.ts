@@ -23,42 +23,43 @@ export async function fetchOwnedAppIds(): Promise<number[]> {
 }
 export const parseOwnedAppIds = (j: any): number[] => (Array.isArray(j?.rgOwnedApps) ? j.rgOwnedApps : []);
 
-/** Token de Web API asociado a la sesión. null si no hay sesión. */
-// Fuentes del token, en orden. En dic. 2026 Steam dejó de devolver JSON en ajaxgetasyncconfig
-// (muestra el historial de puntos); el token del chat web de la comunidad sigue disponible.
-const TOKEN_SOURCES = [`${COMMUNITY}/chat/clientjstoken`, `${STORE}/pointssummary/ajaxgetasyncconfig`];
-
+/**
+ * Token de Web API de la sesión. null si no hay sesión.
+ *
+ * Desde dic. 2026 Steam ya no lo entrega por JSON (ajaxgetasyncconfig muestra el historial de puntos
+ * y la web usa /um/ con cookies). El token sigue dentro de la cookie de sesión steamLoginSecure
+ * ("<steamid>||<JWT>"), que la extensión lee con el permiso cookies. ajaxgetasyncconfig queda de respaldo.
+ */
 export async function fetchWebApiToken(): Promise<string | null> {
-  for (const url of TOKEN_SOURCES) {
-    const res = await fetch(url, { credentials: 'include' }).catch(() => null);
-    if (!res?.ok) continue;
-    const token = parseWebApiToken(await res.text());
+  for (const url of [STORE, COMMUNITY]) {
+    const c = await browser.cookies.get({ url, name: 'steamLoginSecure' }).catch(() => null);
+    const token = c ? parseLoginCookie(c.value) : null;
     if (token) return token;
   }
-  return null;
+  const res = await fetch(`${STORE}/pointssummary/ajaxgetasyncconfig`, { credentials: 'include' }).catch(() => null);
+  return res?.ok ? parseWebApiToken(await res.text()) : null;
 }
 
 const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
 
-/** Extrae el token de clientjstoken, de la respuesta JSON vieja de la tienda o de un HTML (atributos con &quot;). */
+/** Valor de steamLoginSecure ("<steamid>%7C%7C<JWT>") → el JWT, si coincide con el steamid. */
+export function parseLoginCookie(value: string): string | null {
+  let decoded: string;
+  try { decoded = decodeURIComponent(value); } catch { return null; }
+  const [steamid, token] = decoded.split('||');
+  if (!steamid || !token || !JWT.test(token)) return null;
+  return steamIdFromToken(token) === steamid ? token : null;
+}
+
+/** Respuesta JSON vieja de ajaxgetasyncconfig → token. null si no es JSON o no trae token. */
 export function parseWebApiToken(text: string): string | null {
   try {
     const j = JSON.parse(text);
-    if (j?.logged_in === true && typeof j.token === 'string' && JWT.test(j.token)) return j.token;
     const t = j?.data?.webapi_token;
-    if (j?.success === 1 && typeof t === 'string' && JWT.test(t)) return t;
+    return j?.success === 1 && typeof t === 'string' && JWT.test(t) ? t : null;
+  } catch {
     return null;
-  } catch { /* no es JSON: se busca en el HTML */ }
-  const patterns = [
-    /data-loyalty_webapi_token="&quot;([\w.-]+)&quot;"/,
-    /webapi_token&quot;:&quot;([\w.-]+)&quot;/,
-    /"webapi_token"\s*:\s*"([\w.-]+)"/,
-  ];
-  for (const re of patterns) {
-    const m = text.match(re);
-    if (m && JWT.test(m[1]!)) return m[1]!;
   }
-  return null;
 }
 
 /** El token es un JWT; `sub` es el SteamID64. */

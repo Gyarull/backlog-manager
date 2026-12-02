@@ -233,7 +233,6 @@ export const es = {
   'account.logout': 'Cerrar sesión de Steam',
   'account.unlink': 'Desvincular cuenta',
   'account.switchHint': 'Para usar otra cuenta: cerrá sesión, iniciá sesión con la otra en la tienda y sincronizá.',
-  'account.noCookiePermission': 'Sin el permiso de cookies no puedo cerrar la sesión. Podés cerrarla desde el menú de tu cuenta en Steam.',
   'account.loggedOut': 'Cerraste la sesión de Steam en este navegador. Iniciá sesión con otra cuenta y sincronizá.',
   'account.unlinked': 'Cuenta desvinculada. Tus estados, roles y notas se conservan.',
   'backup.title': 'Tus datos y el respaldo',

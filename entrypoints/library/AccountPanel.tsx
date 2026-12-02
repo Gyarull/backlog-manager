@@ -24,12 +24,6 @@ export function AccountPanel({ canExport, onExport, onImport, onStatus, onChange
   useEffect(() => { accountItem.getValue().then(setAccount); }, []);
 
   const logout = async () => {
-    // Permiso opcional: se pide solo al usarlo (tiene que ser dentro del click).
-    if (!(await browser.permissions.request({ permissions: ['cookies'] }))) {
-      setConfirm(null);
-      onStatus(t('account.noCookiePermission'));
-      return;
-    }
     const r = await send({ type: 'logout' });
     setConfirm(null);
     onStatus(r.ok ? t('account.loggedOut') : t('common.error', { error: errorMessage(i, r.error) }));

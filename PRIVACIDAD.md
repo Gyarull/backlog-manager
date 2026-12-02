@@ -37,7 +37,7 @@ Aparte de lo anterior, la extensión se conecta **únicamente con servidores de 
 - **storage**: guardar tu biblioteca y configuración localmente.
 - **alarms**: programar el respaldo automático poco después de tu último cambio.
 - **Acceso a sitios de Steam**: leer tu biblioteca con tu sesión, consultar datos públicos de la tienda y mostrar el panel en las páginas de juegos.
-- **cookies** (opcional, se pide solo si lo usás): cerrar tu sesión de Steam desde ⚙ Configuración → *Cerrar sesión de Steam*.
+- **cookies**: leer el token de acceso que viene dentro de la cookie de tu sesión de Steam (`steamLoginSecure`) para pedirle a la API de Steam tus horas jugadas y la biblioteca de tu grupo familiar, y cerrar tu sesión de Steam desde ⚙ Configuración → *Cerrar sesión de Steam*. El token se envía solo a Steam (`api.steampowered.com`) y nunca se guarda ni se exporta.
 
 ## Control de tus datos
 

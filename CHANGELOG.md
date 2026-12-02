@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.6] - 2026-12-02
+
+### English
+- Fixed: playtime, the Steam Family library and account linking work again. Steam changed how it provides the session token; the extension now reads it from your Steam session cookie, which is why it now uses the cookies permission (the token is only sent to Steam).
+
+### Español
+- Corregido: vuelven a funcionar las horas jugadas, la biblioteca familiar y la vinculación de la cuenta. Steam cambió cómo entrega el token de la sesión; ahora la extensión lo lee de la cookie de tu sesión de Steam, por eso usa el permiso de cookies (el token se envía solo a Steam).
+
 ## [0.2.5] - 2026-12-02
 
 ### English

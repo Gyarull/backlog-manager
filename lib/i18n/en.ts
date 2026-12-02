@@ -233,7 +233,6 @@ export const en: Record<keyof typeof es, string> = {
   'account.logout': 'Log out of Steam',
   'account.unlink': 'Unlink account',
   'account.switchHint': 'To use another account: log out, log in with the other one on the store and sync.',
-  'account.noCookiePermission': 'Without the cookies permission I can\'t log you out. You can log out from your account menu on Steam.',
   'account.loggedOut': 'You logged out of Steam in this browser. Log in with another account and sync.',
   'account.unlinked': 'Account unlinked. Your statuses, roles and notes are kept.',
   'backup.title': 'Your data and backup',

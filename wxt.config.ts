@@ -27,9 +27,8 @@ export default defineConfig({
     author: 'Guillermo Yarull',
     homepage_url: 'https://github.com/Gyarull/backlog-manager',
     // alarms: el respaldo se agenda con una alarma porque en Chrome el segundo plano se apaga solo.
-    permissions: ['storage', 'alarms'],
-    // Solo para "Cerrar sesión de Steam" en Configuración; se pide al usarlo.
-    optional_permissions: ['cookies'],
+    // cookies: leer el token de la sesión de Steam (steamLoginSecure) y cerrar sesión desde ⚙.
+    permissions: ['storage', 'alarms', 'cookies'],
     host_permissions: [
       'https://*.steampowered.com/*',
       'https://*.steamcommunity.com/*',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import items from '../../fixtures/steam/IStoreBrowseService-GetItems.json';
 import tagList from '../../fixtures/steam/IStoreService-GetTagList.json';
-import { parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseWebApiToken, steamIdFromToken } from '../steam';
+import { parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseLoginCookie, parseWebApiToken, steamIdFromToken } from '../steam';
 
 describe('parsers de Steam', () => {
   it('GetItems -> GameMeta con tags, reseñas y Deck', () => {
@@ -32,17 +32,21 @@ describe('parsers de Steam', () => {
     expect(steamIdFromToken('basura')).toBeNull();
   });
 
-  it('parseWebApiToken lee el token del JSON viejo o del HTML de la tienda', () => {
+  it('parseLoginCookie saca el token de steamLoginSecure', () => {
+    const sid = '76561198000000000';
+    const payload = btoa(JSON.stringify({ sub: sid, aud: ['web:store'] })).replace(/=+$/, '');
+    const tok = `eyJhbGciOiJFZERTQSJ9.${payload}.c2ln-_x`;
+    expect(parseLoginCookie(`${sid}%7C%7C${tok}`)).toBe(tok);
+    expect(parseLoginCookie(`${sid}||${tok}`)).toBe(tok);
+    expect(parseLoginCookie(`76561198000000001%7C%7C${tok}`)).toBeNull(); // otra cuenta
+    expect(parseLoginCookie('basura')).toBeNull();
+    expect(parseLoginCookie('%E0%A4%A')).toBeNull();
+  });
+
+  it('parseWebApiToken lee la respuesta JSON vieja de la tienda', () => {
     const tok = 'eyJhbGciOiJFZERTQSJ9.eyJzdWIiOiI3NjU2MTE5ODAwMDAwMDAwMCJ9.c2ln-_x';
-    expect(parseWebApiToken(JSON.stringify({ logged_in: true, steamid: '76561198000000000', token: tok }))).toBe(tok);
-    expect(parseWebApiToken(JSON.stringify({ logged_in: false }))).toBeNull();
     expect(parseWebApiToken(JSON.stringify({ success: 1, data: { webapi_token: tok } }))).toBe(tok);
-    expect(parseWebApiToken(`<div id="application_config" data-loyalty_webapi_token="&quot;${tok}&quot;"></div>`)).toBe(tok);
-    expect(parseWebApiToken(`<div data-store_user_config="{&quot;webapi_token&quot;:&quot;${tok}&quot;}">`)).toBe(tok);
-    expect(parseWebApiToken(`<script>var c = {"webapi_token": "${tok}"};</script>`)).toBe(tok);
-    // Sin sesión: la página no trae token, o trae uno vacío.
-    expect(parseWebApiToken('<html><body>Historial de puntos</body></html>')).toBeNull();
-    expect(parseWebApiToken('<div data-loyalty_webapi_token="&quot;&quot;"></div>')).toBeNull();
     expect(parseWebApiToken(JSON.stringify({ success: 1, data: {} }))).toBeNull();
+    expect(parseWebApiToken('<!DOCTYPE html><html>Historial de puntos</html>')).toBeNull();
   });
 });

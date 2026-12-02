@@ -37,7 +37,7 @@ We do **not** collect, sell or share data with third parties. There are **no** a
 - **storage**: keep your library and settings locally.
 - **alarms**: schedule the automatic backup shortly after your last change.
 - **Access to Steam sites**: read your library with your session, query public store data and show the panel on game pages.
-- **cookies** (optional, requested only if you use it): sign you out of Steam from ⚙ → **Log out of Steam**.
+- **cookies**: read the access token inside your Steam session cookie (`steamLoginSecure`) to request your playtime and Steam Family library from Steam's API, and sign you out of Steam from ⚙ → **Log out of Steam**. The token is only sent to Steam (`api.steampowered.com`) and is never stored or exported.
 
 ## Controlling your data
 
