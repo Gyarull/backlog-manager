@@ -4,6 +4,16 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.3] - 2026-12-02
+
+### English
+- Firefox: first version listed on Mozilla's add-ons store (addons.mozilla.org).
+- Privacy policy updated: how updates are installed and the alarms permission.
+
+### Español
+- Firefox: primera versión publicada en la tienda de complementos de Mozilla (addons.mozilla.org).
+- Política de privacidad actualizada: cómo se instalan las actualizaciones y el permiso alarms.
+
 ## [0.2.2] - 2026-12-02
 
 ### English

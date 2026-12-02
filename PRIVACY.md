@@ -2,7 +2,7 @@
 
 🌐 **English** · [Español](PRIVACIDAD.md)
 
-_Last updated: November 30, 2026_
+_Last updated: December 2, 2026_
 
 Backlog Manager is a browser extension created by Guillermo Yarull. This policy explains what data it uses and why. In short: **your data never leaves your browser, except for requests made directly to Steam.**
 
@@ -20,11 +20,11 @@ Backlog Manager is a browser extension created by Guillermo Yarull. This policy 
 
 ### Backup in your browser account
 
-Your statuses, roles, ratings, notes and settings (**never** the API key or the library) are backed up through the browser's own synced storage (`storage.sync`). If browser sync is enabled (Firefox Sync, a Google account in Chrome or a Microsoft account in Edge), **your browser** stores them in your account so they survive a reinstall and appear on your other devices. That service is provided by the browser vendor under its own privacy policy; Backlog Manager has no access to those servers. You can turn it off under ⚙ → *Cuenta y datos* (Account & data).
+Your statuses, roles, ratings, notes and settings (**never** the API key or the library) are backed up through the browser's own synced storage (`storage.sync`). If browser sync is enabled (Firefox Sync, a Google account in Chrome or a Microsoft account in Edge), **your browser** stores them in your account so they survive a reinstall and appear on your other devices. That service is provided by the browser vendor under its own privacy policy; Backlog Manager has no access to those servers. You can turn it off under ⚙ → **Account and data**.
 
 ### New version check
 
-At most once a day, when you open the library, the extension checks the latest published version through GitHub's public API (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). It's an anonymous request: **no data about you is sent**. In Firefox, the browser itself also checks `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` to install updates.
+At most once a day, when you open the library, the extension checks the latest published version through GitHub's public API (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). It's an anonymous request: **no data about you is sent**. Updates are installed by the browser from its store (addons.mozilla.org or the Chrome Web Store). Copies installed from GitHub before v0.2.2 may also check `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` once, to move to the store version.
 
 ### Other connections
 
@@ -35,13 +35,14 @@ We do **not** collect, sell or share data with third parties. There are **no** a
 ## Permissions
 
 - **storage**: keep your library and settings locally.
+- **alarms**: schedule the automatic backup shortly after your last change.
 - **Access to Steam sites**: read your library with your session, query public store data and show the panel on game pages.
-- **cookies** (optional, requested only if you use it): sign you out of Steam from ⚙ → *Cerrar sesión de Steam* (Sign out of Steam).
+- **cookies** (optional, requested only if you use it): sign you out of Steam from ⚙ → **Log out of Steam**.
 
 ## Controlling your data
 
-- **Export**: ⚙ → *Cuenta y datos* → *Exportar*.
-- **Delete the synced library**: ⚙ → *Desvincular cuenta* (Unlink account).
+- **Export**: ⚙ → **Account and data** → **Export**.
+- **Delete the synced library**: ⚙ → **Unlink account**.
 - **Delete everything**: uninstalling the extension removes its data from the browser. If the backup was enabled, turn it off first under ⚙ so it doesn't stay in your browser account either.
 
 ## Contact

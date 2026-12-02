@@ -2,7 +2,7 @@
 
 🌐 **Español** · [English](PRIVACY.md)
 
-_Última actualización: 30 de noviembre de 2026_
+_Última actualización: 2 de diciembre de 2026_
 
 Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta política explica qué datos usa y por qué. Resumen: **tus datos no salen de tu navegador, salvo los pedidos que se le hacen directamente a Steam.**
 
@@ -24,7 +24,7 @@ Tus estados, roles, notas y configuración (**nunca** la API key ni la bibliotec
 
 ### Aviso de versiones nuevas
 
-Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. En Firefox, el propio navegador consulta además `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para instalar actualizaciones.
+Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. Las actualizaciones las instala el navegador desde su tienda (addons.mozilla.org o la Chrome Web Store). Las copias instaladas desde GitHub antes de la v0.2.2 pueden consultar además, una vez, `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para pasar a la versión de la tienda.
 
 ### Conexiones
 
@@ -35,12 +35,13 @@ Aparte de lo anterior, la extensión se conecta **únicamente con servidores de 
 ## Permisos
 
 - **storage**: guardar tu biblioteca y configuración localmente.
+- **alarms**: programar el respaldo automático poco después de tu último cambio.
 - **Acceso a sitios de Steam**: leer tu biblioteca con tu sesión, consultar datos públicos de la tienda y mostrar el panel en las páginas de juegos.
 - **cookies** (opcional, se pide solo si lo usás): cerrar tu sesión de Steam desde ⚙ Configuración → *Cerrar sesión de Steam*.
 
 ## Control de tus datos
 
-- **Exportar**: ⚙ Configuración → Backup → Exportar.
+- **Exportar**: ⚙ Configuración → Cuenta y datos → Exportar.
 - **Borrar la biblioteca sincronizada**: ⚙ Configuración → Desvincular cuenta.
 - **Borrar todo**: desinstalar la extensión elimina sus datos del navegador. Si tenías el respaldo activado, desactivalo antes en ⚙ Configuración para que tampoco quede en tu cuenta del navegador.
 

@@ -1,6 +1,6 @@
 # Publicar en la tienda de Firefox (addons.mozilla.org)
 
-Desde la v0.2.2, la versión de Firefox se publica en la tienda de complementos de Mozilla (AMO) con el mismo ID (`backlog-manager@gyarull`). Quienes la instalaron desde GitHub no pierden datos: reciben la v0.2.2 por `updates.json` y desde ahí se actualizan desde la tienda.
+Desde la v0.2.3, la versión de Firefox se publica en la tienda de complementos de Mozilla (AMO) con el mismo ID (`backlog-manager@gyarull`). La v0.2.2 se firmó como no listada y ya no trae `update_url`: quienes la instalaron desde GitHub la reciben por `updates.json` (el `.xpi` está en la Release v0.2.2) y desde ahí Firefox los actualiza desde la tienda, sin perder datos.
 
 Una versión no puede estar a la vez en la tienda y "no listada" (cada número de versión se usa una sola vez). Por eso el workflow elige el canal con la variable del repo `AMO_CHANNEL`:
 
@@ -13,15 +13,14 @@ Una versión no puede estar a la vez en la tienda y "no listada" (cada número d
 ## Primera publicación (una sola vez)
 
 1. **Antes de la Release**: GitHub → el repo → **Settings** → **Secrets and variables** → **Actions** → pestaña **Variables** → `AMO_CHANNEL` = `manual`.
-2. Publicar la v0.2.2 (tag). La Release trae `backlog-manager-firefox.zip` y `backlog-manager-sources.zip`.
+2. Publicar la versión (tag; la primera listada fue la v0.2.3). La Release trae `backlog-manager-firefox.zip` y `backlog-manager-sources.zip`.
 3. Entrar a [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) → **Mis complementos** → Backlog Manager → **Subir nueva versión**.
-4. **¿Cómo distribuir?**: **En este sitio** (listado en addons.mozilla.org).
+4. **¿Cómo distribuir?**: **En este sitio** (listado en addons.mozilla.org). Si se elige "Por tu cuenta", queda no listada y ese número de versión ya no se puede usar en la tienda.
 5. Subir `backlog-manager-firefox.zip`.
 6. **¿Necesitás enviar el código fuente?**: **Sí** (el código está empaquetado con Vite). Subir `backlog-manager-sources.zip`.
 7. Completar la ficha con los textos de abajo y **Enviar versión**.
 8. Cuando Mozilla la apruebe (llega un mail):
    - Cambiar `AMO_CHANNEL` a `listed`. Desde ahí, cada Release la envía sola.
-   - Pasarle a Claude el link de descarga del archivo de la v0.2.2 (panel → **Administrar estado y versiones** → la versión → el archivo `.xpi`) para actualizar `updates.json`. Así les llega a quienes la instalaron desde GitHub.
    - Agregar el link de la tienda a README, README.es, INSTALL e INSTALAR.
 
 ## Versiones nuevas
