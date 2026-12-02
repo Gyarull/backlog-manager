@@ -27,9 +27,10 @@ The extension suggests; **you decide**. It never changes a status or role on its
 | Browser | Download | How |
 |---|---|---|
 | **Firefox** | [⬇ backlog-manager-firefox.xpi](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) | Open it with Firefox and click **Add**. Updates install automatically. |
-| **Chrome, Edge, Brave, Opera** | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Unzip it and load it in developer mode. |
+| **Chrome, Edge, Brave** | [Chrome Web Store](https://chromewebstore.google.com/detail/backlog-manager/mgiikfbjmajjjgkcjhedhinnppppfpla) | Click **Add to Chrome**. Updates install automatically. |
+| **Opera** or without the store | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Unzip it and load it in developer mode. |
 
-Step by step: **[INSTALL.md](INSTALL.md)** · [en español](INSTALAR.md). Official store listings are coming.
+Step by step: **[INSTALL.md](INSTALL.md)** · [en español](INSTALAR.md).
 
 ### From source
 

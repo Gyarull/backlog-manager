@@ -2,14 +2,23 @@
 
 🌐 **Español** · [English](INSTALL.md)
 
-Descargá el archivo de tu navegador desde la **[última versión](https://github.com/Gyarull/backlog-manager/releases/latest)** y seguí los pasos. Tarda menos de un minuto.
+Elegí tu navegador y seguí los pasos. Tarda menos de un minuto.
 
-| Navegador | Archivo |
+| Navegador | Dónde |
 |---|---|
+| Chrome, Edge, Brave | [Chrome Web Store](https://chromewebstore.google.com/detail/backlog-manager/mgiikfbjmajjjgkcjhedhinnppppfpla) |
 | Firefox | [`backlog-manager-firefox.xpi`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) |
-| Chrome, Edge, Brave, Opera | [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) |
+| Opera, o sin la tienda | [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) |
+
+La interfaz está en español e inglés: sigue el idioma del navegador y se puede cambiar en ⚙ → **Idioma**.
 
 ---
+
+## Chrome, Edge o Brave
+
+1. Abrí la [página de Backlog Manager en la Chrome Web Store](https://chromewebstore.google.com/detail/backlog-manager/mgiikfbjmajjjgkcjhedhinnppppfpla).
+2. Tocá **Agregar a Chrome** (en Edge: **Obtener**, después de permitir extensiones de otras tiendas si te lo pregunta).
+3. Listo: se actualiza sola. Fijá el ícono en la barra (ícono de pieza de rompecabezas → 📌).
 
 ## Firefox
 
@@ -19,9 +28,11 @@ Descargá el archivo de tu navegador desde la **[última versión](https://githu
 
 > ¿Firefox no lo abrió solo? Andá a `about:addons`, tocá el engranaje ⚙ → **Instalar complemento desde archivo…** y elegí el `.xpi` que descargaste.
 
-## Chrome, Edge, Brave u Opera
+## Opera, o sin la tienda (modo desarrollador)
 
-Estos navegadores solo instalan con un click lo que viene de su tienda. Mientras la extensión no esté publicada ahí, se instala así:
+Para Opera, o si preferís no usar la Chrome Web Store. Instalada así, no se actualiza sola.
+
+> Esta copia y la de la tienda son extensiones distintas: no comparten datos. Para pasar de una a otra, usá **Exportar** en la vieja e **Importar** en la nueva (⚙ → **Cuenta y datos**).
 
 1. Descargá [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) y **descomprimilo** (clic derecho → *Extraer todo…*). Guardá la carpeta en un lugar fijo, por ejemplo `Documentos\Backlog Manager`: **si la borrás o la movés, la extensión deja de funcionar**.
 2. Abrí la página de extensiones:
@@ -37,7 +48,7 @@ Estos navegadores solo instalan con un click lo que viene de su tienda. Mientras
 ## Primer uso
 
 1. Iniciá sesión en [la tienda de Steam](https://store.steampowered.com) en ese navegador.
-2. Tocá el ícono de Backlog Manager → **Sincronizar con Steam**.
+2. Tocá el ícono de Backlog Manager → **Sincronizar con Steam**, o **Sincronizar ahora** en el panel de cualquier página de la tienda.
 3. Entrá a la página de cualquier juego en la tienda: vas a ver el panel **¿Lo necesitás?** con los parecidos que ya tenés.
 
 ## Actualizar a una versión nueva
@@ -45,7 +56,8 @@ Estos navegadores solo instalan con un click lo que viene de su tienda. Mientras
 Cuando haya una versión nueva, la biblioteca de Backlog Manager te lo avisa con un cartel.
 
 - **Firefox**: se actualiza **solo** (desde la v0.1.3), normalmente dentro del día. Para hacerlo ya: `about:addons` → ⚙ → **Buscar actualizaciones**. Si tenés una versión anterior a la 0.1.3, instalá la última a mano una vez, abriendo el `.xpi` nuevo.
-- **Chrome y demás**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones. No la quites para actualizarla: quitarla borra sus datos de este navegador.
+- **Desde la Chrome Web Store**: se actualiza **sola**. Las versiones nuevas pueden tardar unos días en llegar, porque la tienda revisa cada una.
+- **Modo desarrollador (`.zip`)**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones. No la quites para actualizarla: quitarla borra sus datos de este navegador.
 
 Tus estados, roles y notas se conservan al actualizar. Igual, antes de **desinstalar**, hacé un **Exportar** en ⚙ → Cuenta y datos.
 

@@ -26,9 +26,10 @@ El sistema sugiere; **vos decidís**. Nunca cambia estados ni roles por su cuent
 | Navegador | Descarga | Cómo |
 |---|---|---|
 | **Firefox** | [⬇ backlog-manager-firefox.xpi](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-firefox.xpi) | Abrilo con Firefox y tocá **Agregar**. |
-| **Chrome, Edge, Brave, Opera** | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Descomprimí y cargalo en modo desarrollador. |
+| **Chrome, Edge, Brave** | [Chrome Web Store](https://chromewebstore.google.com/detail/backlog-manager/mgiikfbjmajjjgkcjhedhinnppppfpla) | Tocá **Agregar a Chrome**. Se actualiza sola. |
+| **Opera** o sin la tienda | [⬇ backlog-manager-chrome.zip](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) | Descomprimí y cargalo en modo desarrollador. |
 
-Paso a paso con todos los detalles: **[INSTALAR.md](INSTALAR.md)**. Próximamente también en las tiendas oficiales de cada navegador.
+Paso a paso con todos los detalles: **[INSTALAR.md](INSTALAR.md)**.
 
 ### Desde el código
 
