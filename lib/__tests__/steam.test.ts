@@ -10,6 +10,9 @@ describe('parsers de Steam', () => {
     expect(Object.keys(hades.tags)).toHaveLength(20);
     expect(hades.reviewCount).toBeGreaterThan(100_000);
     expect(hades.percentPositive).toBeGreaterThan(90);
+    expect(hades).toMatchObject({ descriptors: [], free: false });
+    expect(parseItems({ response: { store_items: [{ success: 1, appid: 9, content_descriptorids: [1, 2, 5], is_free: true }] } })[0])
+      .toMatchObject({ descriptors: [1, 2, 5], free: true });
   });
 
   it('GetTagList -> id a nombre', () => {

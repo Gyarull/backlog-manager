@@ -28,6 +28,8 @@ import { NoteCell } from './NoteCell';
 import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
 import { TaxonomyPanel } from './TaxonomyPanel';
+import { RecsPanel } from './RecsPanel';
+import { isAdult } from '@/lib/similarity';
 
 /** Al abrir la biblioteca se sincroniza solo si pasó más que esto desde la última vez. */
 const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;
@@ -68,6 +70,10 @@ export function App() {
   const [sort, setSort] = usePersistentState<Sort>('sort', 'horas');
   const [page, setPage] = useState(1);
   const [showUnknown, setShowUnknown] = usePersistentState('showUnknown', false);
+  // Editor de estados y roles, debajo de los filtros (ya no es configuración).
+  const [showTaxo, setShowTaxo] = useState(false);
+  const taxoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (showTaxo) taxoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [showTaxo]);
   /** SteamID de otra cuenta detectada al sincronizar (pide confirmación). */
   const [switchTo, setSwitchTo] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -326,6 +332,8 @@ export function App() {
                 {e || t('common.unclassified')} {counts[e] ?? 0}
               </button>
             ))}
+            <button className={`edit-taxo ${showTaxo ? 'on' : ''}`} onClick={() => setShowTaxo((v) => !v)} aria-expanded={showTaxo}
+              title={t('taxonomy.editHelp')}>✎ {t('taxonomy.edit')}</button>
           </nav>
           <div className="filters">
             <input placeholder={t('library.search')} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -373,12 +381,19 @@ export function App() {
       )}
       </div>
 
+      {showTaxo && total > 0 && tab === 'biblioteca' && (
+        <div ref={taxoRef} className="taxo-inline">
+          <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
+          <button className="ghost small" onClick={() => setShowTaxo(false)}>{t('common.close')}</button>
+        </div>
+      )}
+
       <ConfigDrawer open={panel === 'config'} onClose={closePanel}>
         <LanguagePanel />
         <section className="panel">
           <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} />
         </section>
-        <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
+        <RecsPanel />
         <ApiKeyPanel onSaved={setStatus} />
         <UpdatesPanel />
         <AboutPanel />
@@ -415,6 +430,7 @@ export function App() {
                   <td>
                     <a href={`https://store.steampowered.com/app/${r.appid}`} target="_blank">{r.name}</a>
                     {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{t(`library.badge.${r.origin}`)}</span>}
+                    {games[r.appid] && isAdult(games[r.appid]!) && <span className="badge adult" title={t('library.adultHelp')}>+18</span>}
                   </td>
                   <td className="num">{horas(r.minutes)}</td>
                   <td>{fecha(r.lastPlayed)}</td>

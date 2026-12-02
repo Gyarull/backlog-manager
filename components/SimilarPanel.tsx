@@ -96,6 +96,7 @@ export function SimilarPanel({ appid }: { appid: number }) {
             : tn('panel.pending', pendientes)}
           {' '}{syncButton}
         </p>
+        {!!state.data.hiddenAdult && <p className="muted">{tn('panel.hiddenAdult', state.data.hiddenAdult)}</p>}
       </>
     );
   }

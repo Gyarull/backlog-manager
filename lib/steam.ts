@@ -207,6 +207,8 @@ export function parseItems(j: any, now = Date.now()): GameMeta[] {
         percentPositive: r.percent_positive ?? 0,
         reviewLabel: r.review_score_label ?? '',
         deck: it.platforms?.steam_deck_compat_category ?? 0,
+        descriptors: Array.isArray(it.content_descriptorids) ? it.content_descriptorids : [],
+        free: !!it.is_free,
         fetchedAt: now,
       } satisfies GameMeta;
     });

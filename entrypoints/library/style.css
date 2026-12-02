@@ -162,3 +162,13 @@ button.link:hover { text-decoration: underline; }
 .empty button { margin-top: 8px; }
 
 @media (max-width: 480px) { .popover { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; } }
+/* ⚙: solo la rueda, sin marco. */
+button.icon.ghost { background: transparent; color: var(--text); font-size: 20px; }
+button.icon.ghost:hover { background: rgba(255,255,255,.08); }
+button.icon.ghost.on { background: transparent; color: var(--accent); }
+/* Estados y roles, debajo de los filtros. */
+.chips .edit-taxo { background: none; border: 1px dashed var(--line); color: var(--muted); }
+.chips .edit-taxo.on { border-style: solid; border-color: var(--accent); color: var(--accent); background: none; }
+.badge.adult { background: #5a2a2a; color: #f0b5b5; }
+.taxo-inline { margin: 12px 0; scroll-margin-top: calc(var(--sticky-h, 0px) + 8px); }
+.taxo-inline > .panel { margin-bottom: 6px; border-color: var(--accent); }

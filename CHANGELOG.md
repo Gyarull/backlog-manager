@@ -11,12 +11,18 @@ Cada versión publicada toma sus notas de esta página, en inglés y español. F
 - While syncing, a ring spins around your avatar. If no account is linked yet, it shows a dot.
 - Settings (⚙) now opens with "Your data and backup" near the top.
 - "Log out of Steam" was removed: signing you out of Steam in the whole browser was too invasive. "Unlink" only affects the extension. To sign out of Steam, do it on Steam.
+- Statuses and roles are edited from the library now: "✎ Statuses and roles" next to the status filters. The ⚙ button is just the gear.
+- Sturdier recommendations: only games (no DLC or soundtracks), no free games you never played (licenses Steam adds on its own), and tags with very few votes no longer count, so a joke tag can't drag in an unrelated game.
+- New "Recommendations" setting: adult games (explicit sexual content, per the official Steam store rating) are hidden from the store panel, on by default. They still show in your library, marked +18. The next sync refreshes store data to get this info.
 
 ### Español
 - Encabezado nuevo: el logo junto al nombre y tu avatar de Steam arriba a la derecha, al lado de ⚙. Tocándolo se abre el panel de la cuenta: iniciar sesión, vincular, sincronizar y desvincular, todo en un lugar.
 - Mientras sincroniza, gira un anillo alrededor de tu avatar. Si todavía no vinculaste una cuenta, muestra un punto.
 - En Configuración (⚙), "Tus datos y el respaldo" pasa más arriba.
 - Se quitó "Cerrar sesión de Steam": cerrarte Steam en todo el navegador era demasiado invasivo. "Desvincular" afecta solo a la extensión. Para salir de Steam, hacelo desde Steam.
+- Los estados y roles se editan desde la biblioteca: "✎ Estados y roles", al lado de los filtros de estado. El botón ⚙ queda solo con la rueda.
+- Recomendaciones más firmes: solo juegos (sin DLC ni bandas sonoras), sin juegos gratis que nunca jugaste (licencias que Steam suma solo), y los tags con muy pocos votos ya no cuentan, así un tag puesto en broma no trae un juego que no tiene nada que ver.
+- Nueva opción "Recomendaciones": los juegos para adultos (contenido sexual explícito, según la clasificación oficial de la tienda de Steam) se ocultan del panel de la tienda; viene activada. En tu biblioteca se siguen viendo, con la marca +18. La próxima sincronización actualiza los datos de la tienda para obtener esta información.
 
 ## [0.2.7] - 2026-12-02
 

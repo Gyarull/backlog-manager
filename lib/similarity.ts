@@ -1,13 +1,50 @@
 // Similitud por tags: coseno sobre pesos de tags ponderados por IDF,
 // para que tags ubicuos ("Indie", "Un jugador") no dominen.
-import type { GameMeta } from './types';
+import { APP_TYPE, type GameMeta, type LibraryEntry } from './types';
 
 export type Vector = Map<number, number>;
+
+/**
+ * Un tag cuenta solo si tiene al menos esta fracción de los votos del tag principal del juego.
+ * Los tags de la tienda los vota la comunidad: así uno puesto por pocos (o en broma) no suma.
+ */
+export const MIN_TAG_SHARE = 0.1;
+
+/** Tags con votos suficientes (ver MIN_TAG_SHARE). */
+export function strongTags(tags: Record<number, number>): [number, number][] {
+  const entries = Object.entries(tags).map(([t, w]) => [+t, w] as [number, number]);
+  const max = Math.max(0, ...entries.map(([, w]) => w));
+  return entries.filter(([, w]) => w > 0 && w >= max * MIN_TAG_SHARE);
+}
+
+/**
+ * +18: contenido sexual explícito según la clasificación oficial de la tienda (descriptores 3: solo adultos,
+ * 4: desnudez o sexo frecuente). El descriptor 1 ("algo de desnudez") no alcanza: lo tienen Cyberpunk 2077,
+ * Baldur's Gate 3 o The Witcher 3. Los tags (p.ej. "Hentai") no se usan: los pone la comunidad y hay muchos
+ * falsos positivos (Muse Dash, MiSide…).
+ */
+export const isAdult = (g: Pick<GameMeta, 'descriptors'>) => !!g.descriptors?.some((d) => d === 3 || d === 4);
+
+/**
+ * Juegos de la biblioteca que pueden recomendarse: propios o de la familia, que sean juegos (no DLC ni música)
+ * y que no sean gratis sin jugar (licencias que Steam suma solas, p.ej. free-to-play o promociones).
+ */
+export function recommendable(library: Record<number, LibraryEntry>, games: Record<number, GameMeta>): GameMeta[] {
+  const out: GameMeta[] = [];
+  for (const e of Object.values(library)) {
+    if (e.origin === 'otro') continue;
+    const g = games[e.appid];
+    if (!g || g.type !== APP_TYPE.game) continue;
+    if (g.free && !e.minutes) continue;
+    out.push(g);
+  }
+  return out;
+}
 
 /** IDF por tag calculado sobre un corpus (normalmente la biblioteca propia). */
 export function buildIdf(corpus: GameMeta[]): Map<number, number> {
   const df = new Map<number, number>();
-  for (const g of corpus) for (const t of Object.keys(g.tags)) df.set(+t, (df.get(+t) ?? 0) + 1);
+  for (const g of corpus) for (const [t] of strongTags(g.tags)) df.set(t, (df.get(t) ?? 0) + 1);
   const n = corpus.length;
   const idf = new Map<number, number>();
   for (const [t, d] of df) idf.set(t, Math.log((n + 1) / (d + 1)) + 1);
@@ -16,12 +53,12 @@ export function buildIdf(corpus: GameMeta[]): Map<number, number> {
 
 /** Vector normalizado: peso relativo dentro del juego × IDF. */
 export function toVector(game: GameMeta, idf: Map<number, number>): Vector {
-  const entries = Object.entries(game.tags);
+  const entries = strongTags(game.tags);
   const max = Math.max(1, ...entries.map(([, w]) => w));
   const v: Vector = new Map();
   // Tags desconocidos para el corpus pesan como los más raros.
   const maxIdf = Math.max(1, ...idf.values());
-  for (const [t, w] of entries) v.set(+t, (w / max) * (idf.get(+t) ?? maxIdf));
+  for (const [t, w] of entries) v.set(t, (w / max) * (idf.get(t) ?? maxIdf));
   const norm = Math.hypot(...v.values()) || 1;
   for (const [t, x] of v) v.set(t, x / norm);
   return v;

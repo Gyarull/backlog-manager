@@ -59,6 +59,8 @@ export const en: Record<keyof typeof es, string> = {
   'panel.inCommon': 'in common: {tags}',
   'panel.pending_one': 'You have {n} pending game. Your call.',
   'panel.pending_other': 'You have {n} pending games. Your call.',
+  'panel.hiddenAdult_one': '{n} adult game hidden (change it in ⚙ Settings).',
+  'panel.hiddenAdult_other': '{n} adult games hidden (change it in ⚙ Settings).',
   'panel.pendingAndUnclassified_one': 'You have {n} pending game and {unclassified} unclassified. Your call.',
   'panel.pendingAndUnclassified_other': 'You have {n} pending games and {unclassified} unclassified. Your call.',
 
@@ -80,7 +82,10 @@ export const en: Record<keyof typeof es, string> = {
   'tabs.library': 'Library',
   'tabs.mood': 'What should I play today?',
   'config.title': 'Settings',
-  'config.help': 'Settings: language, backup, statuses, roles, API key and updates',
+  'config.help': 'Settings: language, backup, recommendations, API key and updates',
+  'recs.title': 'Recommendations',
+  'recs.hideAdult': 'Hide adult games (sexual content) from recommendations',
+  'recs.hideAdultHelp': 'Uses the Steam store content descriptors (explicit sexual content). They still show in your library, marked +18.',
   'config.back': 'Back',
   'library.all': 'All',
   'library.search': 'Search…',
@@ -122,6 +127,7 @@ export const en: Record<keyof typeof es, string> = {
   'library.badge.propio': 'Owned',
   'library.badge.familia': 'Family',
   'library.badge.otro': 'Other',
+  'library.adultHelp': 'Sexual content according to the Steam store content descriptors. It isn\'t recommended on the store if that\'s turned on in ⚙ Settings.',
   'library.reviewsHelp_one': '{percent}% positive ({n} review)',
   'library.reviewsHelp_other': '{percent}% positive ({n} reviews)',
 
@@ -204,6 +210,8 @@ export const en: Record<keyof typeof es, string> = {
 
   // Settings: statuses and roles
   'taxonomy.title': 'Statuses and roles',
+  'taxonomy.edit': 'Statuses and roles',
+  'taxonomy.editHelp': 'Create, rename or remove statuses and roles',
   'taxonomy.explain': 'Renaming updates every game that uses it. <b>To play</b> marks the statuses that still count as pending: they feed the "What should I play today?" suggestions and the "You have N pending" line in the store panel.',
   'taxonomy.statuses': 'Statuses',
   'taxonomy.roles': 'Roles',

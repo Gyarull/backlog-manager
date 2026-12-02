@@ -72,6 +72,10 @@ export interface GameMeta {
   reviewLabel: string;
   /** 0 desconocido, 1 no soportado, 2 jugable, 3 verificado. */
   deck: number;
+  /** content_descriptorids de la tienda (3 y 4: contenido sexual). Falta en metadatos viejos: se vuelven a pedir. */
+  descriptors?: number[];
+  /** Gratis (free-to-play). */
+  free?: boolean;
   fetchedAt: number;
 }
 
@@ -114,6 +118,8 @@ export interface Settings {
   cloudBackup?: boolean;
   /** Idioma de la interfaz: automático (el del navegador) salvo que se elija uno. */
   language?: 'auto' | 'es' | 'en';
+  /** Ocultar juegos +18 (contenido sexual) en las recomendaciones. Activado salvo que sea false. */
+  hideAdult?: boolean;
 }
 
 export interface SimilarGame {
@@ -134,6 +140,8 @@ export interface SimilarResult {
   /** Juegos con un estado marcado "por jugar". */
   pendientes: number;
   sinClasificar: number;
+  /** Parecidos +18 que se ocultaron por la configuración. */
+  hiddenAdult?: number;
 }
 
 export interface SyncResult {

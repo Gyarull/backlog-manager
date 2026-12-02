@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import batch from '../../fixtures/steam/GetItems-batch50.json';
 import { parseItems } from '../steam';
-import { buildIdf, cosine, findSimilar, toVector } from '../similarity';
+import { buildIdf, cosine, findSimilar, isAdult, recommendable, strongTags, toVector } from '../similarity';
 import type { GameMeta } from '../types';
 
 const corpus = parseItems(batch);
@@ -40,5 +40,39 @@ describe('similitud por tags', () => {
     const rank = (id: number) => res.findIndex((m) => m.game.appid === id);
     expect(rank(588650)).toBeGreaterThanOrEqual(0);
     expect(rank(588650)).toBeLessThan(rank(413150));
+  });
+
+  it('un tag con pocos votos no cuenta (p.ej. un "Souls-like" puesto en broma)', () => {
+    expect(strongTags({ 1: 1000, 2: 99, 3: 100 }).map(([t]) => t)).toEqual([1, 3]);
+    const SOULS = 100, DIFICIL = 101, ACCION = 102, SIMULACION = 200, VIDA = 201, CASUAL = 202;
+    const darkSouls = game(1, { [SOULS]: 1100, [DIFICIL]: 900, [ACCION]: 700 });
+    const sims = game(2, { [SIMULACION]: 900, [VIDA]: 800, [CASUAL]: 600, [SOULS]: 40 });
+    const otroSouls = game(3, { [SOULS]: 800, [ACCION]: 500 });
+    const res = findSimilar(darkSouls, [sims, otroSouls], 2);
+    expect(res[0]!.game.appid).toBe(3);
+    expect(res.find((m) => m.game.appid === 2)!.score).toBe(0);
+  });
+});
+
+describe('qué se puede recomendar', () => {
+  const meta = (appid: number, extra: Partial<GameMeta> = {}) => ({ ...game(appid, { 1: 10 }), ...extra });
+  it('solo juegos propios o de la familia, sin DLC ni gratis sin jugar', () => {
+    const library = {
+      1: { appid: 1, origin: 'propio' as const, minutes: 0, lastPlayed: 0 },
+      2: { appid: 2, origin: 'familia' as const, minutes: 0, lastPlayed: 0 },
+      3: { appid: 3, origin: 'otro' as const, minutes: 50, lastPlayed: 0 },
+      4: { appid: 4, origin: 'propio' as const, minutes: 0, lastPlayed: 0 },
+      5: { appid: 5, origin: 'propio' as const, minutes: 0, lastPlayed: 0 },
+      6: { appid: 6, origin: 'propio' as const, minutes: 30, lastPlayed: 0 },
+      7: { appid: 7, origin: 'propio' as const, minutes: 0, lastPlayed: 0 },
+    };
+    const games = { 1: meta(1), 2: meta(2), 3: meta(3), 4: meta(4, { type: 4 }), 5: meta(5, { free: true }), 6: meta(6, { free: true }) };
+    expect(recommendable(library, games).map((g) => g.appid)).toEqual([1, 2, 6]);
+  });
+  it('+18: solo contenido sexual (descriptores 3 y 4)', () => {
+    expect(isAdult({ descriptors: [3] })).toBe(true);
+    expect(isAdult({ descriptors: [1, 4] })).toBe(true);
+    expect(isAdult({ descriptors: [1, 2, 5] })).toBe(false); // p.ej. Cyberpunk 2077
+    expect(isAdult({})).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import * as steam from './steam';
 import { AppError } from './errors';
 import { browserLanguage, resolveLang, steamLang } from './i18n';
 import { buildLibrary, countByOrigin, onlyGames } from './library';
-import { findSimilar } from './similarity';
+import { findSimilar, isAdult, recommendable } from './similarity';
 import { pendingSet } from './taxonomy';
 import {
   accountItem, gamesItem, lastSyncItem, libraryItem, metaLangItem, settingsItem, tagNamesItem, tagNamesLangItem, taxonomyItem,
@@ -36,7 +36,8 @@ export async function unlinkAccount(): Promise<void> {
 const META_TTL = 7 * 24 * 3600 * 1000;
 
 const unknownMeta = (appid: number): GameMeta => ({
-  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, fetchedAt: Date.now(),
+  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, descriptors: [], free: false,
+  fetchedAt: Date.now(),
 });
 
 /** Idioma de Steam ('spanish' / 'english') según el idioma elegido para la interfaz. */
@@ -138,14 +139,18 @@ async function refreshMetadata(appids: number[], lang: string): Promise<number> 
   const langChanged = (await metaLangItem.getValue()) !== lang;
   const stale = appids.filter((id) => {
     const g = games[id];
-    return langChanged || !g || g.type === undefined || Date.now() - g.fetchedAt > META_TTL;
+    return langChanged || !g || g.type === undefined || (!!g.name && g.descriptors === undefined) || Date.now() - g.fetchedAt > META_TTL;
   });
   if (!stale.length) return 0;
   const found = new Set<number>();
   for (const g of await steam.fetchItems(stale, lang)) { games[g.appid] = g; found.add(g.appid); }
   // Las que la tienda no devuelve (retiradas, bloqueadas por región) se guardan como "sin datos"
   // para no volver a pedirlas en cada sync.
-  for (const id of stale) if (!found.has(id) && !games[id]?.name) games[id] = unknownMeta(id);
+  for (const id of stale) {
+    if (found.has(id)) continue;
+    if (!games[id]?.name) games[id] = unknownMeta(id);
+    else games[id] = { descriptors: [], free: false, ...games[id], fetchedAt: Date.now() }; // conserva lo que había
+  }
   await gamesItem.setValue(games);
   if (langChanged) await metaLangItem.setValue(lang); // recién ahora: si falló la red, se reintenta
   return stale.length;
@@ -159,19 +164,22 @@ async function getMeta(appid: number): Promise<GameMeta | null> {
 }
 
 export async function similarTo(appid: number, n = 5): Promise<SimilarResult | null> {
-  const [library, games, tracking, tagNames, taxonomy] = await Promise.all([
+  const [library, games, tracking, tagNames, taxonomy, settings] = await Promise.all([
     libraryItem.getValue(), gamesItem.getValue(), trackingItem.getValue(), tagNamesItem.getValue(), taxonomyItem.getValue(),
+    settingsItem.getValue(),
   ]);
   if (!Object.keys(library).length) return null;
   const target = await getMeta(appid);
   if (!target) return null;
 
-  // Parecidos solo entre lo que podés jugar (propio o familia), no demos ni reembolsados.
-  const corpus = Object.values(library)
-    .filter((e) => e.origin !== 'otro')
-    .map((e) => games[e.appid])
-    .filter((g): g is GameMeta => !!g);
-  const similar = findSimilar(target, corpus, n).map((m) => ({
+  // Parecidos solo entre lo que podés jugar (ver recommendable). Los +18 se ocultan si así está configurado:
+  // se calcula el ranking completo y se cuentan los que habrían aparecido.
+  const corpus = recommendable(library, games);
+  const hideAdult = settings.hideAdult !== false;
+  const ranked = findSimilar(target, corpus, hideAdult ? corpus.length : n);
+  const top = hideAdult ? ranked.filter((m) => !isAdult(m.game)).slice(0, n) : ranked;
+  const hiddenAdult = hideAdult ? ranked.slice(0, n).filter((m) => isAdult(m.game)).length : 0;
+  const similar = top.map((m) => ({
     appid: m.game.appid,
     name: m.game.name,
     score: Math.round(m.score * 100),
@@ -196,6 +204,6 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
       appid, name: target.name, owned,
       ...(owned ? { origin: entry!.origin, minutes: entry!.minutes, estado: tracking[appid]?.estado ?? '' } : {}),
     },
-    similar, pendientes, sinClasificar,
+    similar, pendientes, sinClasificar, hiddenAdult,
   };
 }

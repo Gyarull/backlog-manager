@@ -59,6 +59,8 @@ export const es = {
   'panel.inCommon': 'en común: {tags}',
   'panel.pending_one': 'Tenés {n} juego pendiente. La decisión es tuya.',
   'panel.pending_other': 'Tenés {n} juegos pendientes. La decisión es tuya.',
+  'panel.hiddenAdult_one': '{n} juego +18 oculto (se cambia en ⚙ Configuración).',
+  'panel.hiddenAdult_other': '{n} juegos +18 ocultos (se cambia en ⚙ Configuración).',
   'panel.pendingAndUnclassified_one': 'Tenés {n} juego pendiente y {unclassified} sin clasificar. La decisión es tuya.',
   'panel.pendingAndUnclassified_other': 'Tenés {n} juegos pendientes y {unclassified} sin clasificar. La decisión es tuya.',
 
@@ -80,7 +82,10 @@ export const es = {
   'tabs.library': 'Biblioteca',
   'tabs.mood': '¿Qué juego hoy?',
   'config.title': 'Configuración',
-  'config.help': 'Configuración: idioma, respaldo, estados, roles, API key y actualizaciones',
+  'config.help': 'Configuración: idioma, respaldo, recomendaciones, API key y actualizaciones',
+  'recs.title': 'Recomendaciones',
+  'recs.hideAdult': 'Ocultar juegos para adultos (contenido sexual) en las recomendaciones',
+  'recs.hideAdultHelp': 'Usa la clasificación de contenido de la tienda de Steam (contenido sexual explícito). En tu biblioteca se siguen viendo, con la marca +18.',
   'config.back': 'Volver',
   'library.all': 'Todos',
   'library.search': 'Buscar…',
@@ -122,6 +127,7 @@ export const es = {
   'library.badge.propio': 'Propio',
   'library.badge.familia': 'Familia',
   'library.badge.otro': 'Otro',
+  'library.adultHelp': 'Contenido sexual según la clasificación de la tienda de Steam. No se recomienda en la tienda si está activado en ⚙ Configuración.',
   'library.reviewsHelp_one': '{percent}% positivas ({n} reseña)',
   'library.reviewsHelp_other': '{percent}% positivas ({n} reseñas)',
 
@@ -204,6 +210,8 @@ export const es = {
 
   // Configuración: estados y roles
   'taxonomy.title': 'Estados y roles',
+  'taxonomy.edit': 'Estados y roles',
+  'taxonomy.editHelp': 'Crear, renombrar o quitar estados y roles',
   'taxonomy.explain': 'Renombrar actualiza todos los juegos que lo usan. <b>Por jugar</b> marca los estados que todavía cuentan como pendientes: de ahí salen las sugerencias de "¿Qué juego hoy?" y el "Tenés N pendientes" del panel de la tienda.',
   'taxonomy.statuses': 'Estados',
   'taxonomy.roles': 'Roles',
