@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.9] - 2026-12-02
+
+### English
+- Notes are now an icon: hover it to read the whole note in a tooltip, click it to edit. The Notes column takes much less space.
+
+### Español
+- Las notas ahora son un ícono: pasá el mouse para leer la nota completa en un cartel, y hacé click para editarla. La columna de Notas ocupa mucho menos lugar.
+
 ## [0.2.8] - 2026-12-02
 
 ### English

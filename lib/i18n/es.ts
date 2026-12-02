@@ -145,6 +145,7 @@ export const es = {
 
   // Celdas
   'notes.add': 'Agregar nota…',
+  'notes.edit': 'Editar nota',
   'notes.placeholder': 'Escribí una nota… (Ctrl+Enter para guardar, Esc para cancelar)',
   'roles.remove': 'Quitar {name}',
   'roles.filter': 'Filtrar roles…',

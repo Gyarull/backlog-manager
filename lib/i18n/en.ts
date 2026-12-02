@@ -145,6 +145,7 @@ export const en: Record<keyof typeof es, string> = {
 
   // Cells
   'notes.add': 'Add a note…',
+  'notes.edit': 'Edit note',
   'notes.placeholder': 'Write a note… (Ctrl+Enter to save, Esc to cancel)',
   'roles.remove': 'Remove {name}',
   'roles.filter': 'Filter roles…',

@@ -25,6 +25,7 @@ td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .04); }
 tr:hover td { background: rgba(102, 192, 244, .05); }
 .num { text-align: right; white-space: nowrap; }
 .notes { width: 100%; min-width: 120px; }
+.note-col { width: 1%; text-align: center; }
 @media (max-width: 700px) {
   th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { display: none; }
 }
@@ -95,10 +96,17 @@ button.icon.spin .glyph { animation: bm-spin 1s linear infinite; }
 .role-pop .pills { display: flex; flex-wrap: wrap; gap: 5px; }
 .role-search { width: 100%; margin-bottom: 6px; font-size: 12px; padding: 3px 6px; }
 .footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; }
-.note-view { max-width: 220px; min-height: 26px; padding: 4px 8px; border: 1px solid transparent; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
-.note-view:hover { border-color: var(--line); background: #0e1a26; }
-.note-view.empty { color: var(--muted); opacity: .5; }
-.note-edit { width: 100%; min-width: 220px; resize: vertical; font: inherit; line-height: 1.4; }
+/* Nota: ícono con tooltip (estilo Bootstrap) y cuadro flotante para editar. */
+.note-cell { position: relative; display: inline-block; }
+button.note-btn { background: none; padding: 4px; color: var(--muted); opacity: .45; line-height: 0; border-radius: 3px; }
+button.note-btn:hover, button.note-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.08); }
+button.note-btn.has-note { color: var(--accent); opacity: 1; }
+.note-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 15; width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff; font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.note-tip::before { content: ''; position: absolute; bottom: 100%; right: 9px; border: 5px solid transparent; border-bottom-color: #000; }
+.note-tip.empty { color: #ccc; }
+.note-cell:hover .note-tip, .note-btn:focus-visible + .note-tip { opacity: 1; visibility: visible; }
+.note-pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 16; width: 300px; background: var(--panel); border: 1px solid var(--accent); border-radius: 3px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.note-edit { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; line-height: 1.4; }
 .notice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #e2b33c; padding: 8px 12px; margin-bottom: 12px; border-radius: 2px; }
 .notice span { flex: 1; min-width: 260px; }
 .notice.restore { border-left-color: var(--accent); }

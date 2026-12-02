@@ -417,7 +417,7 @@ export function App() {
                     onChange={togglePage} title={t('library.selectPageHelp')} />
                 </th>
                 <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th><th>{t('library.col.last')}</th><th>{t('library.col.reviews')}</th>
-                <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th>{t('library.col.notes')}</th></tr>
+                <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th className="note-col">{t('library.col.notes')}</th></tr>
             </thead>
             <tbody>
               {pageRows.map((r) => (
@@ -447,7 +447,7 @@ export function App() {
                   <td>
                     <StarRating value={r.score} onChange={(personalScore) => update(r.appid, { personalScore })} />
                   </td>
-                  <td>
+                  <td className="note-col">
                     <NoteCell value={r.notas} onSave={(notas) => update(r.appid, { notas })} />
                   </td>
                 </tr>
