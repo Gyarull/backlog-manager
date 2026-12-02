@@ -24,7 +24,7 @@ Tus estados, roles, notas y configuración (**nunca** la API key ni la bibliotec
 
 ### Aviso de versiones nuevas
 
-Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. Las actualizaciones las instala el navegador desde su tienda (addons.mozilla.org o la Chrome Web Store). Las copias instaladas desde GitHub antes de la v0.2.2 pueden consultar además, una vez, `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para pasar a la versión de la tienda.
+Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. En Chrome, las actualizaciones las instala el navegador desde la Chrome Web Store. En Firefox, el propio navegador consulta `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para instalar actualizaciones.
 
 ### Conexiones
 

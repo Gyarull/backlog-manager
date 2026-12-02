@@ -1,5 +1,7 @@
 # Publicar en la tienda de Firefox (addons.mozilla.org)
 
+> **En pausa (v0.2.4).** Se intentó en la v0.2.2 y la v0.2.3, pero las dos quedaron firmadas como **no listadas**: el panel no ofreció publicarlas en la tienda. Firefox volvió a distribuirse desde GitHub (`update_url` + `updates.json`, variable `AMO_CHANNEL` sin definir). La ficha cargada en AMO quedó oculta. Para retomarlo: averiguar en el panel cómo pasar el complemento a listado, quitar `update_url` en esa versión y seguir esta guía.
+
 Desde la v0.2.3, la versión de Firefox se publica en la tienda de complementos de Mozilla (AMO) con el mismo ID (`backlog-manager@gyarull`). La v0.2.2 se firmó como no listada y ya no trae `update_url`: quienes la instalaron desde GitHub la reciben por `updates.json` (el `.xpi` está en la Release v0.2.2) y desde ahí Firefox los actualiza desde la tienda, sin perder datos.
 
 Una versión no puede estar a la vez en la tienda y "no listada" (cada número de versión se usa una sola vez). Por eso el workflow elige el canal con la variable del repo `AMO_CHANNEL`:

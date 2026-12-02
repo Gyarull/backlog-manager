@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.4] - 2026-12-02
+
+### English
+- Firefox: back to updating from GitHub, as before. The Firefox download (backlog-manager-firefox.xpi) is in each release again.
+
+### Español
+- Firefox: vuelve a actualizarse desde GitHub, como antes. La descarga para Firefox (backlog-manager-firefox.xpi) vuelve a estar en cada versión.
+
 ## [0.2.3] - 2026-12-02
 
 ### English

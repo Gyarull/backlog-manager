@@ -24,7 +24,7 @@ Your statuses, roles, ratings, notes and settings (**never** the API key or the 
 
 ### New version check
 
-At most once a day, when you open the library, the extension checks the latest published version through GitHub's public API (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). It's an anonymous request: **no data about you is sent**. Updates are installed by the browser from its store (addons.mozilla.org or the Chrome Web Store). Copies installed from GitHub before v0.2.2 may also check `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` once, to move to the store version.
+At most once a day, when you open the library, the extension checks the latest published version through GitHub's public API (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). It's an anonymous request: **no data about you is sent**. In Chrome, updates are installed by the browser from the Chrome Web Store. In Firefox, the browser itself checks `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` to install updates.
 
 ### Other connections
 

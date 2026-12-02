@@ -24,15 +24,14 @@ if (!notes) {
 }
 
 const repo = 'https://github.com/Gyarull/backlog-manager';
-const amo = 'https://addons.mozilla.org/firefox/addon/backlog-manager/';
 const cws = 'https://chromewebstore.google.com/detail/backlog-manager/mgiikfbjmajjjgkcjhedhinnppppfpla';
 process.stdout.write(`${notes}
 
 ---
 
 ## Install · Cómo instalar
-- **Firefox**: [Firefox Add-ons](${amo}). Already installed? It updates itself. · Si ya la tenés, se actualiza sola.
+- **Firefox**: download \`backlog-manager-firefox.xpi\` and open it with Firefox ([guide](${repo}/blob/main/INSTALL.md#firefox)). Already installed? It updates itself. · Descargá \`backlog-manager-firefox.xpi\` y abrilo con Firefox ([guía](${repo}/blob/main/INSTALAR.md#firefox)). Si ya la tenés, se actualiza sola.
 - **Chrome, Edge, Brave**: [Chrome Web Store](${cws}). New versions arrive after Google's review. · Las versiones nuevas llegan después de la revisión de Google.
 - **Opera, or without the store · o sin la tienda**: download \`backlog-manager-chrome.zip\` and follow [the guide](${repo}/blob/main/INSTALL.md). · Descargá \`backlog-manager-chrome.zip\` y seguí [la guía](${repo}/blob/main/INSTALAR.md).
-- \`backlog-manager-chrome-cws.zip\`, \`backlog-manager-firefox.zip\` and \`backlog-manager-sources.zip\` are for uploading to the stores; don't install them. · Son para subir a las tiendas; no los instales.
+- \`backlog-manager-chrome-cws.zip\` and \`backlog-manager-sources.zip\` are for uploading to the stores; don't install them. · Son para subir a las tiendas; no los instales.
 `);
