@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.5] - 2026-12-02
+
+### English
+- Fixed: playtime and the Steam Family library weren't syncing anymore (Steam changed where it provides the session token).
+
+### Español
+- Corregido: las horas jugadas y la biblioteca familiar ya no se sincronizaban (Steam cambió dónde entrega el token de la sesión).
+
 ## [0.2.4] - 2026-12-02
 
 ### English

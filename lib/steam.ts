@@ -4,6 +4,7 @@ import { AppError } from './errors';
 import type { GameMeta, Playtime } from './types';
 
 const STORE = 'https://store.steampowered.com';
+const COMMUNITY = 'https://steamcommunity.com';
 const API = 'https://api.steampowered.com';
 export const ITEMS_BATCH = 50;
 
@@ -23,9 +24,41 @@ export async function fetchOwnedAppIds(): Promise<number[]> {
 export const parseOwnedAppIds = (j: any): number[] => (Array.isArray(j?.rgOwnedApps) ? j.rgOwnedApps : []);
 
 /** Token de Web API asociado a la sesión. null si no hay sesión. */
+// Fuentes del token, en orden. En dic. 2026 Steam dejó de devolver JSON en ajaxgetasyncconfig
+// (muestra el historial de puntos); el token del chat web de la comunidad sigue disponible.
+const TOKEN_SOURCES = [`${COMMUNITY}/chat/clientjstoken`, `${STORE}/pointssummary/ajaxgetasyncconfig`];
+
 export async function fetchWebApiToken(): Promise<string | null> {
-  const j = await getJson(`${STORE}/pointssummary/ajaxgetasyncconfig`, { credentials: 'include' });
-  return j?.success === 1 && typeof j.data?.webapi_token === 'string' ? j.data.webapi_token : null;
+  for (const url of TOKEN_SOURCES) {
+    const res = await fetch(url, { credentials: 'include' }).catch(() => null);
+    if (!res?.ok) continue;
+    const token = parseWebApiToken(await res.text());
+    if (token) return token;
+  }
+  return null;
+}
+
+const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
+
+/** Extrae el token de clientjstoken, de la respuesta JSON vieja de la tienda o de un HTML (atributos con &quot;). */
+export function parseWebApiToken(text: string): string | null {
+  try {
+    const j = JSON.parse(text);
+    if (j?.logged_in === true && typeof j.token === 'string' && JWT.test(j.token)) return j.token;
+    const t = j?.data?.webapi_token;
+    if (j?.success === 1 && typeof t === 'string' && JWT.test(t)) return t;
+    return null;
+  } catch { /* no es JSON: se busca en el HTML */ }
+  const patterns = [
+    /data-loyalty_webapi_token="&quot;([\w.-]+)&quot;"/,
+    /webapi_token&quot;:&quot;([\w.-]+)&quot;/,
+    /"webapi_token"\s*:\s*"([\w.-]+)"/,
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m && JWT.test(m[1]!)) return m[1]!;
+  }
+  return null;
 }
 
 /** El token es un JWT; `sub` es el SteamID64. */
