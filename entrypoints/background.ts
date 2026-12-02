@@ -1,4 +1,4 @@
-import { ensureTagNames, logoutSteam, sessionStatus, similarTo, sync, unlinkAccount } from '@/lib/service';
+import { ensureTagNames, sessionStatus, similarTo, sync, unlinkAccount } from '@/lib/service';
 import { toErrorInfo } from '@/lib/errors';
 import { browserLanguage, resolveLang } from '@/lib/i18n';
 import { DEFAULT_TAXONOMY_EN } from '@/lib/types';
@@ -17,7 +17,6 @@ export default defineBackground(() => {
       msg.type === 'sync' ? sync({ switchAccount: msg.switchAccount })
       : msg.type === 'similar' ? similarTo(msg.appid)
       : msg.type === 'openLibrary' ? openLibrary()
-      : msg.type === 'logout' ? logoutSteam()
       : msg.type === 'unlink' ? unlinkAccount()
       : msg.type === 'session' ? sessionStatus()
       : null;

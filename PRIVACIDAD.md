@@ -20,7 +20,7 @@ Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta
 
 ### Respaldo en tu cuenta del navegador
 
-Tus estados, roles, notas y configuración (**nunca** la API key ni la biblioteca) se respaldan con el almacenamiento sincronizado del propio navegador (`storage.sync`). Si tenés activada la sincronización (Firefox Sync, cuenta de Google en Chrome o cuenta Microsoft en Edge), **tu navegador** los guarda en tu cuenta para que no se pierdan al reinstalar y estén en tus otros dispositivos. Ese servicio lo provee el fabricante del navegador bajo su propia política de privacidad; Backlog Manager no tiene acceso a esos servidores. Podés desactivarlo en ⚙ Configuración → Cuenta y datos.
+Tus estados, roles, notas y configuración (**nunca** la API key ni la biblioteca) se respaldan con el almacenamiento sincronizado del propio navegador (`storage.sync`). Si tenés activada la sincronización (Firefox Sync, cuenta de Google en Chrome o cuenta Microsoft en Edge), **tu navegador** los guarda en tu cuenta para que no se pierdan al reinstalar y estén en tus otros dispositivos. Ese servicio lo provee el fabricante del navegador bajo su propia política de privacidad; Backlog Manager no tiene acceso a esos servidores. Podés desactivarlo en ⚙ Configuración → Tus datos y el respaldo.
 
 ### Aviso de versiones nuevas
 
@@ -37,11 +37,11 @@ Aparte de lo anterior, la extensión se conecta **únicamente con servidores de 
 - **storage**: guardar tu biblioteca y configuración localmente.
 - **alarms**: programar el respaldo automático poco después de tu último cambio.
 - **Acceso a sitios de Steam**: leer tu biblioteca con tu sesión, consultar datos públicos de la tienda y mostrar el panel en las páginas de juegos.
-- **cookies**: leer el token de acceso que viene dentro de la cookie de tu sesión de Steam (`steamLoginSecure`) para pedirle a la API de Steam tus horas jugadas y la biblioteca de tu grupo familiar, y cerrar tu sesión de Steam desde ⚙ Configuración → *Cerrar sesión de Steam*. El token se envía solo a Steam (`api.steampowered.com`) y nunca se guarda ni se exporta.
+- **cookies**: leer el token de acceso que viene dentro de la cookie de tu sesión de Steam (`steamLoginSecure`) para pedirle a la API de Steam tus horas jugadas y la biblioteca de tu grupo familiar. Las cookies solo se leen: nunca se modifican ni se borran. El token se envía solo a Steam (`api.steampowered.com`) y nunca se guarda ni se exporta.
 
 ## Control de tus datos
 
-- **Exportar**: ⚙ Configuración → Cuenta y datos → Exportar.
+- **Exportar**: ⚙ Configuración → Tus datos y el respaldo → Exportar.
 - **Borrar la biblioteca sincronizada**: ⚙ Configuración → Desvincular cuenta.
 - **Borrar todo**: desinstalar la extensión elimina sus datos del navegador. Si tenías el respaldo activado, desactivalo antes en ⚙ Configuración para que tampoco quede en tu cuenta del navegador.
 

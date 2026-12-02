@@ -69,7 +69,7 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
 
   return (
     <div>
-      <h3>{t('backup.title')}</h3>
+      <h2>{t('backup.title')}</h2>
       <p className="muted">{rich('backup.explain')}</p>
 
       <label className="check">

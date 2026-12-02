@@ -45,7 +45,7 @@ npm run build:firefox    # Firefox → .output/firefox-mv2
 - **Chrome**: `chrome://extensions` → Developer mode → *Load unpacked* → pick `.output/chrome-mv3`.
 - **Firefox**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `.output/firefox-mv2/manifest.json`.
 
-With your Steam session signed in on that browser, click the extension icon and then **Sincronizar con Steam** (*Sync with Steam*). If you'd rather not use your session, you can add a Steam Web API key under ⚙ (there's a short guide right there).
+With your Steam session signed in on that browser, click the extension icon, then your account (top right) and **Link this account**. If you'd rather not use your session, you can add a Steam Web API key under ⚙ (there's a short guide right there).
 
 ## Ideas, bugs and contributions
 

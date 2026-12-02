@@ -20,7 +20,7 @@ Cada Release de GitHub trae `backlog-manager-chrome-cws.zip`: es el que se sube 
 - **No lleva la clave del ID fijo** (`key`): la tienda no la acepta y le asigna su propio ID.
 - La interfaz avisa que las versiones nuevas llegan solas desde la tienda.
 
-> La tienda usa otro ID que el zip de GitHub. Quien pase del zip a la tienda tiene que exportar un backup (⚙ → Cuenta y datos → Exportar) e importarlo en la nueva.
+> La tienda usa otro ID que el zip de GitHub. Quien pase del zip a la tienda tiene que exportar un backup (⚙ → Tus datos y el respaldo → Exportar) e importarlo en la nueva.
 
 ## Primera publicación
 
@@ -100,7 +100,7 @@ Si la clave se filtra: borrarla en Google Cloud (Cuenta de servicio → Claves) 
 |---|---|
 | `storage` | Stores the user's synced library, statuses, roles, notes and ratings locally, and keeps an optional backup in the user's own browser account (storage.sync). Nothing is sent to the developer. |
 | `alarms` | Schedules the automatic backup a few seconds after the user's last change, so it still runs when the service worker is suspended. |
-| `cookies` | Reads the access token inside the user's own Steam session cookie (steamLoginSecure) to request their playtime and Steam Family library from Steam's official Web API (api.steampowered.com); Steam no longer exposes this token in any other way. Also used for "Log out of Steam" in the settings, to remove the Steam session cookies. The token is only sent to Steam, never stored or sent anywhere else. |
+| `cookies` | Reads the access token inside the user's own Steam session cookie (steamLoginSecure) to request their playtime and Steam Family library from Steam's official Web API (api.steampowered.com); Steam no longer exposes this token in any other way. The extension only reads this cookie; it never changes or removes cookies. The token is only sent to Steam, never stored or sent anywhere else. |
 | Acceso a `store.steampowered.com`, `*.steampowered.com`, `steamcommunity.com` | Reads the user's own library, playtime and Steam Family games from Steam using the session the user already has in the browser, and shows the "similar games you already own" panel on Steam store pages. The extension does not access any other site. |
 
 ### Descripción en inglés (principal)

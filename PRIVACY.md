@@ -20,7 +20,7 @@ Backlog Manager is a browser extension created by Guillermo Yarull. This policy 
 
 ### Backup in your browser account
 
-Your statuses, roles, ratings, notes and settings (**never** the API key or the library) are backed up through the browser's own synced storage (`storage.sync`). If browser sync is enabled (Firefox Sync, a Google account in Chrome or a Microsoft account in Edge), **your browser** stores them in your account so they survive a reinstall and appear on your other devices. That service is provided by the browser vendor under its own privacy policy; Backlog Manager has no access to those servers. You can turn it off under ⚙ → **Account and data**.
+Your statuses, roles, ratings, notes and settings (**never** the API key or the library) are backed up through the browser's own synced storage (`storage.sync`). If browser sync is enabled (Firefox Sync, a Google account in Chrome or a Microsoft account in Edge), **your browser** stores them in your account so they survive a reinstall and appear on your other devices. That service is provided by the browser vendor under its own privacy policy; Backlog Manager has no access to those servers. You can turn it off under ⚙ → **Your data and backup**.
 
 ### New version check
 
@@ -37,11 +37,11 @@ We do **not** collect, sell or share data with third parties. There are **no** a
 - **storage**: keep your library and settings locally.
 - **alarms**: schedule the automatic backup shortly after your last change.
 - **Access to Steam sites**: read your library with your session, query public store data and show the panel on game pages.
-- **cookies**: read the access token inside your Steam session cookie (`steamLoginSecure`) to request your playtime and Steam Family library from Steam's API, and sign you out of Steam from ⚙ → **Log out of Steam**. The token is only sent to Steam (`api.steampowered.com`) and is never stored or exported.
+- **cookies**: read the access token inside your Steam session cookie (`steamLoginSecure`) to request your playtime and Steam Family library from Steam's API. Cookies are only read, never changed or removed. The token is only sent to Steam (`api.steampowered.com`) and is never stored or exported.
 
 ## Controlling your data
 
-- **Export**: ⚙ → **Account and data** → **Export**.
+- **Export**: ⚙ → **Your data and backup** → **Export**.
 - **Delete the synced library**: ⚙ → **Unlink account**.
 - **Delete everything**: uninstalling the extension removes its data from the browser. If the backup was enabled, turn it off first under ⚙ so it doesn't stay in your browser account either.
 

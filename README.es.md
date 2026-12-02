@@ -44,7 +44,7 @@ npm run build:firefox    # Firefox → .output/firefox-mv2
 - **Chrome**: `chrome://extensions` → Modo desarrollador → *Cargar descomprimida* → elegí la carpeta `.output/chrome-mv3`.
 - **Firefox**: `about:debugging#/runtime/this-firefox` → *Cargar complemento temporal* → elegí `.output/firefox-mv2/manifest.json`.
 
-Con la sesión de Steam iniciada en ese navegador, tocá el ícono de la extensión y luego **Sincronizar con Steam**. Si preferís no usar tu sesión, podés cargar una API key de Steam en ⚙ Configuración (hay un tutorial ahí mismo).
+Con la sesión de Steam iniciada en ese navegador, tocá el ícono de la extensión, después tu cuenta (arriba a la derecha) y **Vincular esta cuenta**. Si preferís no usar tu sesión, podés cargar una API key de Steam en ⚙ Configuración (hay un tutorial ahí mismo).
 
 ## Ideas, errores y aportes
 

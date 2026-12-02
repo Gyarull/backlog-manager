@@ -32,7 +32,7 @@ The interface is in English and Spanish: it follows your browser's language, and
 
 For Opera, or if you'd rather not use the Chrome Web Store. Installed this way, it doesn't update itself.
 
-> This copy and the one from the store are separate extensions: they don't share data. To switch from one to the other, use **Export** in the old one and **Import** in the new one (⚙ → **Account and data**).
+> This copy and the one from the store are separate extensions: they don't share data. To switch from one to the other, use **Export** in the old one and **Import** in the new one (⚙ → **Your data and backup**).
 
 1. Download [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) and **unzip it** (right click → *Extract All…*). Keep the folder somewhere permanent, e.g. `Documents\Backlog Manager`: **if you delete or move it, the extension stops working**.
 2. Open the extensions page:
@@ -48,7 +48,7 @@ For Opera, or if you'd rather not use the Chrome Web Store. Installed this way, 
 ## First use
 
 1. Sign in to [the Steam store](https://store.steampowered.com) in that browser.
-2. Click the Backlog Manager icon → **Sync with Steam**, or **Sync now** in the panel on any store page.
+2. Click the Backlog Manager icon → your account (top right) → **Link this account**, or **Sync now** in the panel on any store page.
 3. Open any game page on the store: you'll see the **Do you really need it?** panel with similar games you already own.
 
 ## Updating to a new version
@@ -59,7 +59,7 @@ When a new version is out, the Backlog Manager library shows a notice, with the 
 - **From the Chrome Web Store**: updates **automatically**. New versions can take a few days to arrive, because the store reviews each one.
 - **Developer mode (`.zip`)**: download the new `.zip`, replace the contents of the same folder and click ↻ (*Reload*) on the extension's card in the extensions page. Don't remove the extension to update it: removing it deletes its data from this browser.
 
-Your statuses, roles, ratings and notes are kept when updating. Still, before **uninstalling**, use **Export** under ⚙ → **Account and data**.
+Your statuses, roles, ratings and notes are kept when updating. Still, before **uninstalling**, use **Export** under ⚙ → **Your data and backup**.
 
 ## Problems?
 

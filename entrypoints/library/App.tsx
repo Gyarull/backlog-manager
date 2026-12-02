@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/messages';
 import {
   exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, tagNamesItem, taxonomyItem, trackingItem,
@@ -12,7 +12,8 @@ import { applyBulk, type BulkOp } from '@/lib/bulk';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
 import { LanguagePanel } from './LanguagePanel';
-import { AccountPanel } from './AccountPanel';
+import { AccountMenu } from './AccountPanel';
+import { BackupSection } from './BackupSection';
 import { STEAM_LOGIN_URL } from '@/lib/account';
 import { BulkBar } from './BulkBar';
 import { ConfigDrawer } from './ConfigDrawer';
@@ -36,7 +37,7 @@ type Tab = 'biblioteca' | 'mood';
 const DEFAULT_FILTERS = { origin: 'mios' as const, estado: '*', rol: '*' };
 type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje';
 type OriginFilter = 'mios' | Origin | '*';
-type Panel = 'none' | 'config';
+type Panel = 'none' | 'config' | 'account';
 
 const horas = (min: number) => (min ? `${(min / 60).toFixed(1)} h` : '—');
 const ORIGIN_FILTERS: OriginFilter[] = ['mios', 'propio', 'familia', 'otro', '*'];
@@ -275,6 +276,7 @@ export function App() {
   };
 
   const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? 'none' : p));
+  const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
   const estadoNames = taxonomy.estados.map((e) => e.name);
   // Valores huérfanos (p.ej. importados) se siguen mostrando para no perderlos.
@@ -285,14 +287,11 @@ export function App() {
       {/* Bloque fijo: encabezado, pestañas y filtros quedan visibles al recorrer la tabla. */}
       <div className="sticky-top" ref={stickyRef}>
       <header className="top">
-        <h1>Backlog Manager</h1>
-        {lastSync && total ? (
-          <button className={`icon ${busy ? 'spin' : ''}`} onClick={() => doSync()} disabled={busy}
-            title={t('sync.refreshHelp', { when: new Date(lastSync).toLocaleString(locale) })} aria-label={t('sync.refresh')}><span className="glyph">↻</span></button>
-        ) : (
-          <button onClick={() => doSync()} disabled={busy}>{busy ? t('sync.syncing') : t('sync.button')}</button>
-        )}
+        <h1 className="brand"><img src="/icon/48.png" alt="" width={28} height={28} />Backlog Manager</h1>
         <span className="spacer" />
+        <AccountMenu open={panel === 'account'} onToggle={() => togglePanel('account')} onClose={closePanel}
+          onOpenConfig={() => setPanel('config')} lastSync={lastSync} busy={busy}
+          onSync={(switchAccount) => doSync(false, switchAccount)} onStatus={setStatus} onChanged={load} />
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
           title={t('config.help')} aria-label={t('config.title')}>⚙</button>
       </header>
@@ -374,11 +373,12 @@ export function App() {
       )}
       </div>
 
-      <ConfigDrawer open={panel === 'config'} onClose={() => setPanel('none')}>
+      <ConfigDrawer open={panel === 'config'} onClose={closePanel}>
         <LanguagePanel />
+        <section className="panel">
+          <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} />
+        </section>
         <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
-        <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0}
-          lastSync={lastSync} busy={busy} onSync={(switchAccount) => doSync(false, switchAccount)} />
         <ApiKeyPanel onSaved={setStatus} />
         <UpdatesPanel />
         <AboutPanel />
@@ -386,7 +386,8 @@ export function App() {
 
       {!total ? (
         <section className="empty">
-          <p>{rich('library.empty', undefined, { store: (c) => <a href="https://store.steampowered.com" target="_blank">{c}</a> })}</p>
+          <p>{rich('library.empty')}</p>
+          <button onClick={() => setPanel('account')}>{t('library.linkCta')}</button>
         </section>
       ) : tab === 'mood' ? (
         <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />

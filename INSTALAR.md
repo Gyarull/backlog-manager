@@ -32,7 +32,7 @@ La interfaz está en español e inglés: sigue el idioma del navegador y se pued
 
 Para Opera, o si preferís no usar la Chrome Web Store. Instalada así, no se actualiza sola.
 
-> Esta copia y la de la tienda son extensiones distintas: no comparten datos. Para pasar de una a otra, usá **Exportar** en la vieja e **Importar** en la nueva (⚙ → **Cuenta y datos**).
+> Esta copia y la de la tienda son extensiones distintas: no comparten datos. Para pasar de una a otra, usá **Exportar** en la vieja e **Importar** en la nueva (⚙ → **Tus datos y el respaldo**).
 
 1. Descargá [`backlog-manager-chrome.zip`](https://github.com/Gyarull/backlog-manager/releases/latest/download/backlog-manager-chrome.zip) y **descomprimilo** (clic derecho → *Extraer todo…*). Guardá la carpeta en un lugar fijo, por ejemplo `Documentos\Backlog Manager`: **si la borrás o la movés, la extensión deja de funcionar**.
 2. Abrí la página de extensiones:
@@ -48,7 +48,7 @@ Para Opera, o si preferís no usar la Chrome Web Store. Instalada así, no se ac
 ## Primer uso
 
 1. Iniciá sesión en [la tienda de Steam](https://store.steampowered.com) en ese navegador.
-2. Tocá el ícono de Backlog Manager → **Sincronizar con Steam**, o **Sincronizar ahora** en el panel de cualquier página de la tienda.
+2. Tocá el ícono de Backlog Manager → tu cuenta (arriba a la derecha) → **Vincular esta cuenta**, o **Sincronizar ahora** en el panel de cualquier página de la tienda.
 3. Entrá a la página de cualquier juego en la tienda: vas a ver el panel **¿Lo necesitás?** con los parecidos que ya tenés.
 
 ## Actualizar a una versión nueva
@@ -59,7 +59,7 @@ Cuando haya una versión nueva, la biblioteca de Backlog Manager te lo avisa con
 - **Desde la Chrome Web Store**: se actualiza **sola**. Las versiones nuevas pueden tardar unos días en llegar, porque la tienda revisa cada una.
 - **Modo desarrollador (`.zip`)**: descargá el `.zip` nuevo, reemplazá el contenido de la misma carpeta y tocá ↻ (*Recargar*) en la tarjeta de la extensión en la página de extensiones. No la quites para actualizarla: quitarla borra sus datos de este navegador.
 
-Tus estados, roles y notas se conservan al actualizar. Igual, antes de **desinstalar**, hacé un **Exportar** en ⚙ → Cuenta y datos.
+Tus estados, roles y notas se conservan al actualizar. Igual, antes de **desinstalar**, hacé un **Exportar** en ⚙ → Tus datos y el respaldo.
 
 ## ¿Problemas?
 

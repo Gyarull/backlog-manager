@@ -61,5 +61,5 @@ The output is .output/backlog-manager-firefox.zip (unpacked in .output/firefox-m
 The extension only talks to Steam (store.steampowered.com, *.steampowered.com, steamcommunity.com)
 using the user's existing session, to read their own library. No data is sent anywhere else and
 there are no remote scripts. To test it you need a Steam account: log in on store.steampowered.com,
-click the toolbar icon and press "Sync with Steam", then open any game page on the store.
+click the toolbar icon and click your account at the top right → "Link this account", then open any game page on the store.
 ```

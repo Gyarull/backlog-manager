@@ -12,21 +12,6 @@ import {
 import { APP_TYPE, type GameMeta, type Playtime, type SimilarResult, type SyncResult } from './types';
 import type { LinkedAccount, SessionInfo } from './account';
 
-const STEAM_COOKIE_DOMAINS = ['steampowered.com', 'steamcommunity.com'];
-
-/** Cierra la sesión de Steam en este navegador (borra sus cookies). No toca los datos locales. */
-export async function logoutSteam(): Promise<number> {
-  let removed = 0;
-  for (const domain of STEAM_COOKIE_DOMAINS) {
-    for (const c of await browser.cookies.getAll({ domain })) {
-      const host = c.domain.replace(/^\./, '');
-      await browser.cookies.remove({ url: `http${c.secure ? 's' : ''}://${host}${c.path}`, name: c.name, storeId: c.storeId });
-      removed++;
-    }
-  }
-  return removed;
-}
-
 // Perfil (nombre y avatar) de la sesión, mientras el background esté activo: evita pedirlo en cada vistazo al panel.
 const profileCache = new Map<string, steam.Profile | null>();
 

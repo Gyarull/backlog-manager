@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.8] - 2026-12-02
+
+### English
+- New header: the logo next to the name, and your Steam avatar at the top right, next to ⚙. Click it to open the account panel: sign in, link, sync and unlink, all in one place.
+- While syncing, a ring spins around your avatar. If no account is linked yet, it shows a dot.
+- Settings (⚙) now opens with "Your data and backup" near the top.
+- "Log out of Steam" was removed: signing you out of Steam in the whole browser was too invasive. "Unlink" only affects the extension. To sign out of Steam, do it on Steam.
+
+### Español
+- Encabezado nuevo: el logo junto al nombre y tu avatar de Steam arriba a la derecha, al lado de ⚙. Tocándolo se abre el panel de la cuenta: iniciar sesión, vincular, sincronizar y desvincular, todo en un lugar.
+- Mientras sincroniza, gira un anillo alrededor de tu avatar. Si todavía no vinculaste una cuenta, muestra un punto.
+- En Configuración (⚙), "Tus datos y el respaldo" pasa más arriba.
+- Se quitó "Cerrar sesión de Steam": cerrarte Steam en todo el navegador era demasiado invasivo. "Desvincular" afecta solo a la extensión. Para salir de Steam, hacelo desde Steam.
+
 ## [0.2.7] - 2026-12-02
 
 ### English
