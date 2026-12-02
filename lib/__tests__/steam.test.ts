@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import items from '../../fixtures/steam/IStoreBrowseService-GetItems.json';
 import tagList from '../../fixtures/steam/IStoreService-GetTagList.json';
-import { parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseLoginCookie, parseWebApiToken, steamIdFromToken } from '../steam';
+import { parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseLoginCookie, parseProfileXml, parseWebApiToken, steamIdFromToken } from '../steam';
 
 describe('parsers de Steam', () => {
   it('GetItems -> GameMeta con tags, reseñas y Deck', () => {
@@ -32,15 +32,30 @@ describe('parsers de Steam', () => {
     expect(steamIdFromToken('basura')).toBeNull();
   });
 
-  it('parseLoginCookie saca el token de steamLoginSecure', () => {
+  it('parseLoginCookie saca la sesión de steamLoginSecure', () => {
     const sid = '76561198000000000';
-    const payload = btoa(JSON.stringify({ sub: sid, aud: ['web:store'] })).replace(/=+$/, '');
-    const tok = `eyJhbGciOiJFZERTQSJ9.${payload}.c2ln-_x`;
-    expect(parseLoginCookie(`${sid}%7C%7C${tok}`)).toBe(tok);
-    expect(parseLoginCookie(`${sid}||${tok}`)).toBe(tok);
-    expect(parseLoginCookie(`76561198000000001%7C%7C${tok}`)).toBeNull(); // otra cuenta
-    expect(parseLoginCookie('basura')).toBeNull();
-    expect(parseLoginCookie('%E0%A4%A')).toBeNull();
+    const jwt = (claims: object) => `eyJhbGciOiJFZERTQSJ9.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.c2ln-_x`;
+    const tok = jwt({ sub: sid, aud: ['web:store'], exp: 2_000_000_000 });
+    const now = 1_800_000_000_000;
+    expect(parseLoginCookie(`${sid}%7C%7C${tok}`, now)).toEqual({ steamid: sid, token: tok });
+    expect(parseLoginCookie(`${sid}||${tok}`, now)).toEqual({ steamid: sid, token: tok });
+    expect(parseLoginCookie(`76561198000000001%7C%7C${tok}`, now)).toBeNull(); // otra cuenta
+    expect(parseLoginCookie(`${sid}%7C%7C${jwt({ sub: sid, exp: 1_700_000_000 })}`, now)).toBeNull(); // vencida
+    expect(parseLoginCookie('basura', now)).toBeNull();
+    expect(parseLoginCookie('%E0%A4%A', now)).toBeNull();
+  });
+
+  it('parseProfileXml lee nombre y avatar del perfil público', () => {
+    const xml = `<?xml version="1.0"?><profile>
+	<steamID64>76561198000000000</steamID64>
+	<steamID><![CDATA[Livier & co]]></steamID>
+	<privacyState>private</privacyState>
+	<avatarMedium><![CDATA[https://avatars.akamai.steamstatic.com/abc_medium.jpg]]></avatarMedium>
+</profile>`;
+    expect(parseProfileXml(xml)).toEqual({ name: 'Livier & co', avatar: 'https://avatars.akamai.steamstatic.com/abc_medium.jpg' });
+    expect(parseProfileXml('<profile><steamID>Sin avatar</steamID></profile>')).toEqual({ name: 'Sin avatar', avatar: '' });
+    expect(parseProfileXml('<response><error><![CDATA[The specified profile could not be found.]]></error></response>')).toBeNull();
+    expect(parseProfileXml('<!DOCTYPE html><html></html>')).toBeNull();
   });
 
   it('parseWebApiToken lee la respuesta JSON vieja de la tienda', () => {

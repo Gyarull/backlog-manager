@@ -1,3 +1,4 @@
+import type { LinkedAccount } from './account';
 import { storage } from '#imports';
 import { AppError } from './errors';
 import { migrateTaxonomy, migrateTracking } from './migrations';
@@ -28,7 +29,7 @@ export const noticeSeenItem = storage.defineItem<boolean>('local:noticeSeen', { 
 /** Fecha del respaldo remoto que el usuario decidió no restaurar. */
 export const restoreDismissedItem = storage.defineItem<number>('local:restoreDismissed', { fallback: 0 });
 /** Cuenta de Steam vinculada a esta biblioteca. */
-export const accountItem = storage.defineItem<{ steamid: string; linkedAt: number } | null>('local:account', { fallback: null });
+export const accountItem = storage.defineItem<LinkedAccount | null>('local:account', { fallback: null });
 /** appid -> epoch ms hasta cuando no se sugiere ("Hoy no"). */
 export const snoozedItem = storage.defineItem<Record<number, number>>('local:snoozed', { fallback: {} });
 /** Por mood: juegos descartados ("No para este mood") y elegidos ("Jugar"). */

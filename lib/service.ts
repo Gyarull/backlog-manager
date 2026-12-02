@@ -10,6 +10,7 @@ import {
   trackingItem,
 } from './storage';
 import { APP_TYPE, type GameMeta, type Playtime, type SimilarResult, type SyncResult } from './types';
+import type { LinkedAccount, SessionInfo } from './account';
 
 const STEAM_COOKIE_DOMAINS = ['steampowered.com', 'steamcommunity.com'];
 
@@ -24,6 +25,22 @@ export async function logoutSteam(): Promise<number> {
     }
   }
   return removed;
+}
+
+// Perfil (nombre y avatar) de la sesión, mientras el background esté activo: evita pedirlo en cada vistazo al panel.
+const profileCache = new Map<string, steam.Profile | null>();
+
+/** Sesión de Steam del navegador y cuenta vinculada, para el panel de Cuenta. No devuelve el token. */
+export async function sessionStatus(): Promise<{ session: SessionInfo | null; account: LinkedAccount | null }> {
+  const [s, account] = await Promise.all([steam.readSession(), accountItem.getValue()]);
+  if (!s) return { session: null, account };
+  let profile: steam.Profile | null | undefined =
+    account?.steamid === s.steamid && account.name ? { name: account.name, avatar: account.avatar ?? '' } : profileCache.get(s.steamid);
+  if (profile === undefined) {
+    profile = await steam.fetchProfile(s.steamid).catch(() => null);
+    profileCache.set(s.steamid, profile);
+  }
+  return { session: { steamid: s.steamid, name: profile?.name, avatar: profile?.avatar }, account };
 }
 
 /** Desvincula la cuenta: borra biblioteca y cuenta. Estados, roles y notas se conservan. */
@@ -71,7 +88,17 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
   const account = await accountItem.getValue();
   const switching = !!(steamid && account && account.steamid !== steamid);
   if (switching && !opts.switchAccount) throw new AppError('otherAccount', { steamid: steamid! });
-  if (steamid) await accountItem.setValue({ steamid, linkedAt: switching || !account ? Date.now() : account.linkedAt });
+  if (steamid) {
+    // Nombre y avatar del perfil público; si falla, se conservan los anteriores de esa cuenta.
+    const profile = await steam.fetchProfile(steamid).catch(() => null);
+    const same = account?.steamid === steamid ? account : null;
+    await accountItem.setValue({
+      steamid,
+      linkedAt: same ? same.linkedAt : Date.now(),
+      name: profile?.name ?? same?.name,
+      avatar: profile?.avatar ?? same?.avatar,
+    });
+  }
 
   // Horas: token de sesión → API key → sin horas.
   let playtimes: Playtime[] = [];

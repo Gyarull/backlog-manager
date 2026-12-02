@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.7] - 2026-12-02
+
+### English
+- Redesigned Steam account panel (⚙ → Account and data): it shows whether you're signed in to Steam in this browser, your Steam name and avatar, and whether the account is linked.
+- New buttons for each case: "Sign in to Steam", "Link this account" (also after unlinking), "Sync now", and "Use the X account" when the browser session belongs to another account.
+- When a sync fails because there's no Steam session, the message and the store panel include a "Sign in to Steam" link.
+
+### Español
+- Panel de la cuenta de Steam renovado (⚙ → Cuenta y datos): muestra si iniciaste sesión en Steam en este navegador, tu nombre y avatar de Steam, y si la cuenta está vinculada.
+- Botones nuevos según el caso: "Iniciar sesión en Steam", "Vincular esta cuenta" (también después de desvincular), "Sincronizar ahora" y "Usar la cuenta X" cuando la sesión del navegador es de otra cuenta.
+- Si una sincronización falla porque no hay sesión de Steam, el mensaje y el panel de la tienda muestran el link "Iniciar sesión en Steam".
+
 ## [0.2.6] - 2026-12-02
 
 ### English

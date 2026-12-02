@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
 import type { ErrorInfo } from '@/lib/errors';
 import type { SimilarResult } from '@/lib/types';
+import { STEAM_LOGIN_URL } from '@/lib/account';
 import { useI18n } from './i18n';
 import { errorMessage } from './errorMessage';
 
@@ -105,6 +106,11 @@ export function SimilarPanel({ appid }: { appid: number }) {
       <p className="muted">
         {t('panel.otherAccount')}{' '}
         <button onClick={() => void syncNow(true)} disabled={syncing}>{syncing ? t('sync.syncing') : t('sync.useThisAccount')}</button>
+      </p>
+    ) : syncError.code === 'noSession' ? (
+      <p className="muted">
+        {t('account.noSession')}{' '}
+        <a href={STEAM_LOGIN_URL}>{t('account.login')}</a>
       </p>
     ) : <p className="muted">{errorMessage(i, syncError)}</p>
   );

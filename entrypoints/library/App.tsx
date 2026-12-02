@@ -13,6 +13,7 @@ import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
 import { LanguagePanel } from './LanguagePanel';
 import { AccountPanel } from './AccountPanel';
+import { STEAM_LOGIN_URL } from '@/lib/account';
 import { BulkBar } from './BulkBar';
 import { ConfigDrawer } from './ConfigDrawer';
 import { UpdateBanner } from './UpdateBanner';
@@ -55,6 +56,9 @@ export function App() {
   const [lastSync, setLastSync] = useState(0);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  // El último error de sincronización fue "sin sesión": el mensaje ofrece iniciar sesión en Steam.
+  // Guarda el texto de ese mensaje: si después se muestra otro, el botón desaparece.
+  const [loginFor, setLoginFor] = useState('');
   const [panel, setPanel] = useState<Panel>('none');
   const [q, setQ] = useState('');
   const [fOrigin, setFOrigin] = usePersistentState<OriginFilter>('fOrigin', DEFAULT_FILTERS.origin);
@@ -117,7 +121,11 @@ export function App() {
           d.family === 'ok' ? '' : t(d.family === 'sin-grupo' ? 'sync.noFamily' : 'sync.familyUnavailable'),
         ].filter(Boolean).join(' '));
         await load();
-      } else setStatus(t('common.error', { error: errorMessage(i, r.error) }));
+      } else {
+        const msg = t('common.error', { error: errorMessage(i, r.error) });
+        setLoginFor(r.error.code === 'noSession' ? msg : '');
+        setStatus(msg);
+      }
     } catch (e) {
       setStatus(t('common.error', { error: errorMessage(i, e) }));
     }
@@ -291,6 +299,7 @@ export function App() {
       {status && (
         <p className="status confirm">
           <span className="grow">{status}</span>
+          {loginFor === status && <a className="btn small" href={STEAM_LOGIN_URL} target="_blank" rel="noreferrer">{t('account.login')}</a>}
           <button className="ghost small" onClick={() => setStatus('')} aria-label={t('common.close')}>✕</button>
         </p>
       )}
@@ -368,7 +377,8 @@ export function App() {
       <ConfigDrawer open={panel === 'config'} onClose={() => setPanel('none')}>
         <LanguagePanel />
         <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
-        <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0} />
+        <AccountPanel onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} canExport={total > 0}
+          lastSync={lastSync} busy={busy} onSync={(switchAccount) => doSync(false, switchAccount)} />
         <ApiKeyPanel onSaved={setStatus} />
         <UpdatesPanel />
         <AboutPanel />

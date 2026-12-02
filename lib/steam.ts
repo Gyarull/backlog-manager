@@ -31,24 +31,66 @@ export const parseOwnedAppIds = (j: any): number[] => (Array.isArray(j?.rgOwnedA
  * ("<steamid>||<JWT>"), que la extensión lee con el permiso cookies. ajaxgetasyncconfig queda de respaldo.
  */
 export async function fetchWebApiToken(): Promise<string | null> {
-  for (const url of [STORE, COMMUNITY]) {
-    const c = await browser.cookies.get({ url, name: 'steamLoginSecure' }).catch(() => null);
-    const token = c ? parseLoginCookie(c.value) : null;
-    if (token) return token;
-  }
+  const session = await readSession();
+  if (session) return session.token;
   const res = await fetch(`${STORE}/pointssummary/ajaxgetasyncconfig`, { credentials: 'include' }).catch(() => null);
   return res?.ok ? parseWebApiToken(await res.text()) : null;
 }
 
+export interface Session { steamid: string; token: string }
+
+/** Sesión de Steam de este navegador, leída de la cookie (sin red). null si no hay sesión o venció. */
+export async function readSession(): Promise<Session | null> {
+  for (const url of [STORE, COMMUNITY]) {
+    const c = await browser.cookies.get({ url, name: 'steamLoginSecure' }).catch(() => null);
+    const session = c ? parseLoginCookie(c.value) : null;
+    if (session) return session;
+  }
+  return null;
+}
+
 const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
 
-/** Valor de steamLoginSecure ("<steamid>%7C%7C<JWT>") → el JWT, si coincide con el steamid. */
-export function parseLoginCookie(value: string): string | null {
+/** Valor de steamLoginSecure ("<steamid>%7C%7C<JWT>") → sesión, si el JWT es de ese steamid y no venció. */
+export function parseLoginCookie(value: string, now = Date.now()): Session | null {
   let decoded: string;
   try { decoded = decodeURIComponent(value); } catch { return null; }
   const [steamid, token] = decoded.split('||');
   if (!steamid || !token || !JWT.test(token)) return null;
-  return steamIdFromToken(token) === steamid ? token : null;
+  const claims = tokenClaims(token);
+  if (claims?.sub !== steamid) return null;
+  if (typeof claims.exp === 'number' && claims.exp * 1000 < now) return null;
+  return { steamid, token };
+}
+
+function tokenClaims(token: string): { sub?: string; exp?: number } | null {
+  try {
+    const payload = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload));
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Perfil público (nombre y avatar; funciona aunque el perfil sea privado) ----------
+
+export interface Profile { name: string; avatar: string }
+
+export async function fetchProfile(steamid: string): Promise<Profile | null> {
+  const res = await fetch(`${COMMUNITY}/profiles/${steamid}/?xml=1`).catch(() => null);
+  return res?.ok ? parseProfileXml(await res.text()) : null;
+}
+
+/** XML de steamcommunity.com/profiles/<id>?xml=1 → nombre y avatar. null si es un error o no trae nombre. */
+export function parseProfileXml(xml: string): Profile | null {
+  const field = (tag: string) => {
+    const m = xml.match(new RegExp(`<${tag}>\\s*(?:<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|([^<]*))\\s*</${tag}>`));
+    return (m?.[1] ?? m?.[2] ?? '').trim();
+  };
+  const name = field('steamID');
+  if (!name || !xml.includes('<profile>')) return null;
+  const avatar = field('avatarMedium');
+  return { name, avatar: /^https:\/\//.test(avatar) ? avatar : '' };
 }
 
 /** Respuesta JSON vieja de ajaxgetasyncconfig → token. null si no es JSON o no trae token. */
@@ -64,12 +106,7 @@ export function parseWebApiToken(text: string): string | null {
 
 /** El token es un JWT; `sub` es el SteamID64. */
 export function steamIdFromToken(token: string): string | null {
-  try {
-    const payload = (token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(payload)).sub ?? null;
-  } catch {
-    return null;
-  }
+  return tokenClaims(token)?.sub ?? null;
 }
 
 // ---------- Perfil (modo API key, sin sesión) ----------
