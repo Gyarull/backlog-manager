@@ -3,10 +3,13 @@
 .bm-panel header { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
 .bm-panel header strong { color: #fff; font-size: 15px; }
 .bm-panel ul { list-style: none; margin: 0; padding: 0; }
-.bm-panel li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.bm-panel li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); display: flex; gap: 12px; align-items: flex-start; }
+.bm-panel li .main { flex: 1; min-width: 0; }
+.bm-panel li .side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.bm-panel li .mine { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .bm-panel a { color: #66c0f4; text-decoration: none; font-weight: bold; }
 .bm-panel a:hover { color: #fff; }
-.bm-panel .score { float: right; font-size: 12px; white-space: nowrap; cursor: help; }
+.bm-panel .score { font-size: 12px; white-space: nowrap; cursor: help; }
 .bm-panel .score.high { color: #a4d007; }
 .bm-panel .score.mid { color: #c9d06b; }
 .bm-panel .score.low { color: #8f98a0; }
@@ -24,9 +27,9 @@
 .bm-panel .my-score { color: #e8c547; cursor: help; }
 .bm-panel .note { position: relative; display: inline-block; vertical-align: -2px; color: #66c0f4; cursor: help; outline: none; }
 .bm-panel .note svg { display: block; }
-.bm-panel .note-tip { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); z-index: 10;
+.bm-panel .note-tip { position: absolute; top: calc(100% + 7px); right: -6px; z-index: 10;
   width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff;
   font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
   box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
-.bm-panel .note-tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: #000; }
+.bm-panel .note-tip::after { content: ''; position: absolute; bottom: 100%; right: 8px; border: 5px solid transparent; border-bottom-color: #000; }
 .bm-panel .note:hover .note-tip, .bm-panel .note:focus .note-tip { opacity: 1; visibility: visible; }

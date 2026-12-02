@@ -9,12 +9,14 @@ Cada versión publicada toma sus notas de esta página, en inglés y español. F
 ### English
 - Notes are now an icon: hover it to read the whole note in a tooltip, click it to edit. The Notes column takes much less space.
 - Notes have a 500-character limit (with a counter) and a "Clear" button while editing.
-- On store pages, each similar game also shows your rating (★) and your note (hover the icon to read it), if it has them.
+- On store pages, each similar game also shows your rating (★) and your note (hover the icon to read it) under the similarity percentage, if it has them.
+- The store panel only suggests games you still have to play: those whose status is marked "to play" in Statuses and roles, plus unclassified ones. Finished or dropped games no longer show up.
 
 ### Español
 - Las notas ahora son un ícono: pasá el mouse para leer la nota completa en un cartel, y hacé click para editarla. La columna de Notas ocupa mucho menos lugar.
 - Las notas tienen un límite de 500 caracteres (con contador) y un botón "Borrar" al editarlas.
-- En la tienda, cada juego parecido muestra también tu puntaje (★) y tu nota (pasá el mouse por el ícono para leerla), si los tiene.
+- En la tienda, cada juego parecido muestra también tu puntaje (★) y tu nota (pasá el mouse por el ícono para leerla) debajo del porcentaje de parecido, si los tiene.
+- El panel de la tienda solo sugiere juegos que te quedan por jugar: los que tienen un estado marcado "por jugar" en Estados y roles, y los sin clasificar. Los terminados o abandonados ya no aparecen.
 
 ## [0.2.8] - 2026-12-02
 

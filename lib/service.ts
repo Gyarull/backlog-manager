@@ -3,7 +3,7 @@ import * as steam from './steam';
 import { AppError } from './errors';
 import { browserLanguage, resolveLang, steamLang } from './i18n';
 import { buildLibrary, countByOrigin, onlyGames } from './library';
-import { findSimilar, isAdult, recommendable } from './similarity';
+import { buildIdf, findSimilar, isAdult, recommendable } from './similarity';
 import { pendingSet } from './taxonomy';
 import {
   accountItem, gamesItem, lastSyncItem, libraryItem, metaLangItem, settingsItem, tagNamesItem, tagNamesLangItem, taxonomyItem,
@@ -172,11 +172,15 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
   const target = await getMeta(appid);
   if (!target) return null;
 
-  // Parecidos solo entre lo que podés jugar (ver recommendable). Los +18 se ocultan si así está configurado:
+  // Parecidos solo entre lo que podés jugar y te queda por jugar (ver recommendable). Los +18 se ocultan si así está configurado:
   // se calcula el ranking completo y se cuentan los que habrían aparecido.
-  const corpus = recommendable(library, games);
+  // Solo lo que sigue "por jugar" (casilla de cada estado); sin clasificar también entra.
+  // El peso de cada tag (IDF) sale de toda la biblioteca: no cambia según cuántos juegos terminaste.
+  const pending = pendingSet(taxonomy);
+  const idf = buildIdf(recommendable(library, games));
+  const corpus = recommendable(library, games, (id) => pending.has(tracking[id]?.estado ?? ''));
   const hideAdult = settings.hideAdult !== false;
-  const ranked = findSimilar(target, corpus, hideAdult ? corpus.length : n);
+  const ranked = findSimilar(target, corpus, hideAdult ? corpus.length : n, idf);
   const top = hideAdult ? ranked.filter((m) => !isAdult(m.game)).slice(0, n) : ranked;
   const hiddenAdult = hideAdult ? ranked.slice(0, n).filter((m) => isAdult(m.game)).length : 0;
   const similar = top.map((m) => ({
@@ -191,7 +195,6 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
     ...(tracking[m.game.appid]?.notas ? { notas: tracking[m.game.appid]!.notas } : {}),
     origin: library[m.game.appid]?.origin ?? 'propio',
   }));
-  const pending = pendingSet(taxonomy);
   let pendientes = 0, sinClasificar = 0;
   for (const e of Object.values(library)) {
     if (e.origin === 'otro') continue;

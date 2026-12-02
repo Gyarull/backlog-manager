@@ -28,14 +28,18 @@ export const isAdult = (g: Pick<GameMeta, 'descriptors'>) => !!g.descriptors?.so
 /**
  * Juegos de la biblioteca que pueden recomendarse: propios o de la familia, que sean juegos (no DLC ni música)
  * y que no sean gratis sin jugar (licencias que Steam suma solas, p.ej. free-to-play o promociones).
+ * Con pending: solo los que siguen "por jugar" según su estado (ver pendingSet; sin clasificar cuenta como por jugar).
  */
-export function recommendable(library: Record<number, LibraryEntry>, games: Record<number, GameMeta>): GameMeta[] {
+export function recommendable(
+  library: Record<number, LibraryEntry>, games: Record<number, GameMeta>, pending?: (appid: number) => boolean,
+): GameMeta[] {
   const out: GameMeta[] = [];
   for (const e of Object.values(library)) {
     if (e.origin === 'otro') continue;
     const g = games[e.appid];
     if (!g || g.type !== APP_TYPE.game) continue;
     if (g.free && !e.minutes) continue;
+    if (pending && !pending(e.appid)) continue;
     out.push(g);
   }
   return out;

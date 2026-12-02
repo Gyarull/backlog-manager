@@ -77,22 +77,31 @@ export function SimilarPanel({ appid }: { appid: number }) {
           <ul>
             {similar.map((g) => (
               <li key={g.appid}>
-                <a href={`https://store.steampowered.com/app/${g.appid}`}>{g.name}</a>
-                {g.origin === 'familia' && (
-                  <span className="tag-family" title={t('panel.familyTagHelp')}>{t('panel.familyTag')}</span>
-                )}
-                <span className={`score ${level(g.score)}`} title={scoreHelp}>{t('panel.similarScore', { n: g.score })}</span>
-                <div className="meta">
-                  {t('panel.played', { time: hours(g.minutes) })} · {g.estado || t('common.unclassified')}
-                  {g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
-                  {g.personalScore ? <> · <span className="my-score" title={t('panel.myScore', { n: g.personalScore })}>★ {g.personalScore}</span></> : null}
-                  {g.notas ? (
-                    <> · <span className="note" tabIndex={0} aria-label={t('panel.noteHelp')}>
-                      <NoteIcon filled size={14} />
-                      <span className="note-tip" role="tooltip">{g.notas}</span>
-                    </span></>
-                  ) : null}
-                  {g.sharedTags.length > 0 && <> · {t('panel.inCommon', { tags: g.sharedTags.join(', ') })}</>}
+                <div className="main">
+                  <a href={`https://store.steampowered.com/app/${g.appid}`}>{g.name}</a>
+                  {g.origin === 'familia' && (
+                    <span className="tag-family" title={t('panel.familyTagHelp')}>{t('panel.familyTag')}</span>
+                  )}
+                  <div className="meta">
+                    {t('panel.played', { time: hours(g.minutes) })} · {g.estado || t('common.unclassified')}
+                    {g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
+                    {g.sharedTags.length > 0 && <> · {t('panel.inCommon', { tags: g.sharedTags.join(', ') })}</>}
+                  </div>
+                </div>
+                {/* Derecha: el parecido (automático) y, debajo, lo tuyo (puntaje y nota), siempre por separado. */}
+                <div className="side">
+                  <span className={`score ${level(g.score)}`} title={scoreHelp}>{t('panel.similarScore', { n: g.score })}</span>
+                  {(g.personalScore || g.notas) && (
+                    <div className="mine">
+                      {g.personalScore ? <span className="my-score" title={t('panel.myScore', { n: g.personalScore })}>★ {g.personalScore}</span> : null}
+                      {g.notas ? (
+                        <span className="note" tabIndex={0} aria-label={t('panel.noteHelp')}>
+                          <NoteIcon filled size={14} />
+                          <span className="note-tip" role="tooltip">{g.notas}</span>
+                        </span>
+                      ) : null}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}

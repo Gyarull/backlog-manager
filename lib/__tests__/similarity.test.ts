@@ -68,6 +68,8 @@ describe('qué se puede recomendar', () => {
     };
     const games = { 1: meta(1), 2: meta(2), 3: meta(3), 4: meta(4, { type: 4 }), 5: meta(5, { free: true }), 6: meta(6, { free: true }) };
     expect(recommendable(library, games).map((g) => g.appid)).toEqual([1, 2, 6]);
+    // Con estados: solo los que siguen "por jugar"
+    expect(recommendable(library, games, (id) => id !== 2).map((g) => g.appid)).toEqual([1, 6]);
   });
   it('+18: solo contenido sexual (descriptores 3 y 4)', () => {
     expect(isAdult({ descriptors: [3] })).toBe(true);
