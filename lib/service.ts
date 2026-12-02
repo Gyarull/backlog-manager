@@ -195,13 +195,6 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
     ...(tracking[m.game.appid]?.notas ? { notas: tracking[m.game.appid]!.notas } : {}),
     origin: library[m.game.appid]?.origin ?? 'propio',
   }));
-  let pendientes = 0, sinClasificar = 0;
-  for (const e of Object.values(library)) {
-    if (e.origin === 'otro') continue;
-    const estado = tracking[e.appid]?.estado ?? '';
-    if (!estado) sinClasificar++;
-    else if (pending.has(estado)) pendientes++;
-  }
   const entry = library[appid];
   const owned = !!entry && entry.origin !== 'otro';
   return {
@@ -209,6 +202,6 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
       appid, name: target.name, owned,
       ...(owned ? { origin: entry!.origin, minutes: entry!.minutes, estado: tracking[appid]?.estado ?? '' } : {}),
     },
-    similar, pendientes, sinClasificar, hiddenAdult,
+    similar, hiddenAdult,
   };
 }

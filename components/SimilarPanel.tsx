@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
 import type { ErrorInfo } from '@/lib/errors';
 import type { SimilarResult } from '@/lib/types';
-import { STEAM_LOGIN_URL } from '@/lib/account';
+import { accountState, STEAM_LOGIN_URL, type LinkedAccount, type SessionInfo } from '@/lib/account';
 import { useI18n } from './i18n';
 import { NoteIcon } from './NoteIcon';
 import { errorMessage } from './errorMessage';
@@ -55,13 +55,9 @@ export function SimilarPanel({ appid }: { appid: number }) {
   else if (state.error) body = (
     <p className="muted">{t('panel.error', { error: errorMessage(i, state.error) })} {syncButton}</p>
   );
-  else if (!state.data) body = (
-    <p className="muted">
-      {t('panel.notSynced')} {syncButton} <button onClick={openLibrary}>{t('panel.openApp')}</button>
-    </p>
-  );
+  else if (!state.data) body = <AccountBlock syncing={syncing} onSync={() => void syncNow()} />;
   else {
-    const { target, similar, pendientes, sinClasificar } = state.data;
+    const { target, similar } = state.data;
     body = (
       <>
         {target.owned && (
@@ -107,12 +103,6 @@ export function SimilarPanel({ appid }: { appid: number }) {
             ))}
           </ul>
         )}
-        <p className="muted">
-          {sinClasificar > 0
-            ? tn('panel.pendingAndUnclassified', pendientes, { unclassified: sinClasificar })
-            : tn('panel.pending', pendientes)}
-          {' '}{syncButton}
-        </p>
         {!!state.data.hiddenAdult && <p className="muted">{tn('panel.hiddenAdult', state.data.hiddenAdult)}</p>}
       </>
     );
@@ -144,4 +134,45 @@ export function SimilarPanel({ appid }: { appid: number }) {
       {syncNotice}
     </section>
   );
+}
+
+/**
+ * Cuenta y sincronización cuando todavía no hay biblioteca: lo mismo que el panel de cuenta de la extensión,
+ * para sincronizar desde la tienda sin abrirla (p.ej. en el navegador del cliente de Steam).
+ */
+function AccountBlock({ syncing, onSync }: { syncing: boolean; onSync: () => void }) {
+  const { t } = useI18n();
+  const [info, setInfo] = useState<{ session: SessionInfo | null; account: LinkedAccount | null } | null>(null);
+
+  useEffect(() => {
+    const refresh = () => send({ type: 'session' }).then((r) => r.ok && setInfo(r.data), () => undefined);
+    void refresh();
+    // Al volver de iniciar sesión en otra pestaña, se actualiza solo.
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
+
+  if (!info) return <p className="muted">{t('panel.loading')}</p>;
+  const state = accountState(info.session, info.account);
+  const shown = info.session ?? info.account;
+  const who = shown && (
+    <span className="steam-user">
+      {shown.avatar ? <img src={shown.avatar} alt="" width={24} height={24} /> : null}
+      <strong>{shown.name || shown.steamid}</strong>
+    </span>
+  );
+  const login = <a className="btn" href={STEAM_LOGIN_URL}>{t('account.login')}</a>;
+  const syncBtn = (label: string) => <button onClick={onSync} disabled={syncing}>{syncing ? t('sync.syncing') : label}</button>;
+
+  switch (state.kind) {
+    case 'none':
+      return <div className="account-block"><p>{t('account.noSession')}</p><p className="muted">{t('account.loginHelp')}</p>{login}</div>;
+    case 'session':
+      return <div className="account-block">{who}<p className="muted">{t('account.notLinkedYet')}</p>{syncBtn(t('account.linkThis'))}</div>;
+    case 'linkedNoSession':
+      return <div className="account-block">{who}<p className="muted">{t('account.linkedNoSession')}</p>{login}</div>;
+    default: // vinculada (o con sesión de otra cuenta) pero sin biblioteca todavía
+      return <div className="account-block">{who}<p className="muted">{t('panel.notSynced')}</p>{syncBtn(t('panel.sync'))}</div>;
+  }
 }

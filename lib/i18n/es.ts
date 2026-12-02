@@ -57,12 +57,8 @@ export const es = {
   'panel.familyTagHelp': 'Lo podés jugar porque está en la biblioteca de tu grupo familiar',
   'panel.similarScore': '{n}% parecido',
   'panel.inCommon': 'en común: {tags}',
-  'panel.pending_one': 'Tenés {n} juego pendiente. La decisión es tuya.',
-  'panel.pending_other': 'Tenés {n} juegos pendientes. La decisión es tuya.',
   'panel.hiddenAdult_one': '{n} juego +18 oculto (se cambia en ⚙ Configuración).',
   'panel.hiddenAdult_other': '{n} juegos +18 ocultos (se cambia en ⚙ Configuración).',
-  'panel.pendingAndUnclassified_one': 'Tenés {n} juego pendiente y {unclassified} sin clasificar. La decisión es tuya.',
-  'panel.pendingAndUnclassified_other': 'Tenés {n} juegos pendientes y {unclassified} sin clasificar. La decisión es tuya.',
 
   // Sincronización
   'sync.syncing': 'Sincronizando…',
@@ -217,7 +213,7 @@ export const es = {
   'taxonomy.title': 'Estados y roles',
   'taxonomy.edit': 'Estados y roles',
   'taxonomy.editHelp': 'Crear, renombrar o quitar estados y roles',
-  'taxonomy.explain': 'Renombrar actualiza todos los juegos que lo usan. <b>Por jugar</b> marca los estados que todavía cuentan como pendientes: de ahí salen las sugerencias de "¿Qué juego hoy?" y el "Tenés N pendientes" del panel de la tienda.',
+  'taxonomy.explain': 'Renombrar actualiza todos los juegos que lo usan. <b>Por jugar</b> marca los estados que todavía cuentan como pendientes: de ahí salen las sugerencias de "¿Qué juego hoy?" y los parecidos del panel de la tienda (los terminados o abandonados no se recomiendan).',
   'taxonomy.statuses': 'Estados',
   'taxonomy.roles': 'Roles',
   'taxonomy.toPlay': 'por jugar',

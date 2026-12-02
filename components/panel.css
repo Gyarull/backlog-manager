@@ -33,3 +33,9 @@
   box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
 .bm-panel .note-tip::after { content: ''; position: absolute; bottom: 100%; right: 8px; border: 5px solid transparent; border-bottom-color: #000; }
 .bm-panel .note:hover .note-tip, .bm-panel .note:focus .note-tip { opacity: 1; visibility: visible; }
+/* Sin biblioteca: cuenta y sincronización, como en la extensión. */
+.bm-panel .account-block p { margin: 4px 0 8px; }
+.bm-panel .steam-user { display: inline-flex; align-items: center; gap: 8px; color: #fff; }
+.bm-panel .steam-user img { border-radius: 2px; }
+.bm-panel a.btn { display: inline-block; background: linear-gradient(90deg, #06bfff, #2d73ff); color: #fff; font-weight: normal; padding: 4px 12px; border-radius: 2px; }
+.bm-panel a.btn:hover { filter: brightness(1.1); }

@@ -57,12 +57,8 @@ export const en: Record<keyof typeof es, string> = {
   'panel.familyTagHelp': 'You can play it because it\'s in your Steam Family library',
   'panel.similarScore': '{n}% similar',
   'panel.inCommon': 'in common: {tags}',
-  'panel.pending_one': 'You have {n} pending game. Your call.',
-  'panel.pending_other': 'You have {n} pending games. Your call.',
   'panel.hiddenAdult_one': '{n} adult game hidden (change it in ⚙ Settings).',
   'panel.hiddenAdult_other': '{n} adult games hidden (change it in ⚙ Settings).',
-  'panel.pendingAndUnclassified_one': 'You have {n} pending game and {unclassified} unclassified. Your call.',
-  'panel.pendingAndUnclassified_other': 'You have {n} pending games and {unclassified} unclassified. Your call.',
 
   // Sync
   'sync.syncing': 'Syncing…',
@@ -217,7 +213,7 @@ export const en: Record<keyof typeof es, string> = {
   'taxonomy.title': 'Statuses and roles',
   'taxonomy.edit': 'Statuses and roles',
   'taxonomy.editHelp': 'Create, rename or remove statuses and roles',
-  'taxonomy.explain': 'Renaming updates every game that uses it. <b>To play</b> marks the statuses that still count as pending: they feed the "What should I play today?" suggestions and the "You have N pending" line in the store panel.',
+  'taxonomy.explain': 'Renaming updates every game that uses it. <b>To play</b> marks the statuses that still count as pending: they feed the "What should I play today?" suggestions and the similar games in the store panel (finished or dropped games are not recommended).',
   'taxonomy.statuses': 'Statuses',
   'taxonomy.roles': 'Roles',
   'taxonomy.toPlay': 'to play',
