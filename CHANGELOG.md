@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.1] - 2026-12-02
+
+### English
+- New **Sync now** button in the store panel: update your library from Steam without leaving the store page. Useful where the extension's own page can't open, such as inside the Steam client.
+
+### Español
+- Nuevo botón **Sincronizar ahora** en el panel de la tienda: actualizá tu biblioteca desde Steam sin salir de la página. Sirve donde no se puede abrir la página de la extensión, como dentro del cliente de Steam.
+
 ## [0.2.0] - 2026-12-01
 
 ### English

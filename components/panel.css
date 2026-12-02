@@ -19,3 +19,4 @@
 .bm-panel .help { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #8f98a0; color: #8f98a0; font-size: 11px; cursor: help; }
 .bm-panel .owned.family { color: #c9b8ec; }
 .bm-panel .owned-meta { color: #8f98a0; font-weight: normal; font-size: 12px; }
+.bm-panel button:disabled { opacity: .6; cursor: default; }
