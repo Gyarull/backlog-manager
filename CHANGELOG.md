@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.2] - 2026-12-02
+
+### English
+- Firefox: Backlog Manager is moving to Mozilla's add-ons store (addons.mozilla.org). If you installed it from GitHub, it keeps updating itself and keeps your data; from this version on, updates come from the store.
+
+### Español
+- Firefox: Backlog Manager pasa a la tienda de complementos de Mozilla (addons.mozilla.org). Si la instalaste desde GitHub, se sigue actualizando sola y conserva tus datos; desde esta versión, las actualizaciones llegan desde la tienda.
+
 ## [0.2.1] - 2026-12-02
 
 ### English

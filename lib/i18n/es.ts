@@ -306,7 +306,7 @@ export const es = {
   'updates.hideNotes': 'Ocultar novedades',
   'updates.later': 'Más tarde',
   'updates.how.store': 'El navegador la instala solo desde la Chrome Web Store. Cada versión pasa por la revisión de Google, así que puede tardar unos días en llegar.',
-  'updates.how.firefox': 'Firefox la instala solo en las próximas horas. Para hacerlo ya: abrí <code>about:addons</code> → ⚙ → <b>Buscar actualizaciones</b>. También podés descargarla desde <release>la página de la versión</release> (tocá <code>backlog-manager-firefox.xpi</code> y aceptá).',
+  'updates.how.firefox': 'Firefox la instala sola desde la tienda de complementos de Mozilla. Cada versión pasa por su revisión, así que puede tardar unas horas en llegar. Para buscarla ya: abrí <code>about:addons</code> → ⚙ → <b>Buscar actualizaciones</b>.',
   'updates.how.manual': 'Descargá <code>backlog-manager-chrome.zip</code> desde <release>la página de la versión</release>, reemplazá el contenido de la carpeta de la extensión y tocá ↻ Recargar en la página de extensiones.',
 
   // Acerca de

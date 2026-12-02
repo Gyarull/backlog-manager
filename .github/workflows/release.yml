@@ -1,6 +1,11 @@
 # Publica una Release al subir un tag de versión (p.ej. v0.1.0):
-# compila, corre los tests, empaqueta para Chrome y Firefox y, si hay claves de Mozilla,
-# firma la versión de Firefox (.xpi instalable con doble click) y, si está configurada, sube la de Chrome a la Chrome Web Store.
+# compila, corre los tests, empaqueta para Chrome y Firefox, manda la de Firefox a Mozilla
+# y, si está configurada, sube la de Chrome a la Chrome Web Store.
+#
+# Firefox según la variable del repo AMO_CHANNEL:
+#   listed   → se envía a la tienda de complementos (addons.mozilla.org); se publica cuando Mozilla la aprueba.
+#   manual   → no se envía (la versión se sube a mano en el panel de Mozilla).
+#   (vacía)  → "unlisted": Mozilla firma el .xpi, que se publica en la Release junto con updates.json.
 name: Release
 
 on:
@@ -17,6 +22,7 @@ jobs:
     env:
       AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
       AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+      AMO_CHANNEL: ${{ vars.AMO_CHANNEL || 'unlisted' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -42,8 +48,14 @@ jobs:
         # zip:cws = paquete para subir a la Chrome Web Store (sin la clave del ID fijo).
         run: npm run zip && npm run zip:firefox && npm run zip:cws
 
+      - name: Enviar a la tienda de Firefox (addons.mozilla.org)
+        if: env.AMO_JWT_ISSUER != '' && env.AMO_CHANNEL == 'listed'
+        # No espera la aprobación: la versión se publica sola cuando Mozilla la revisa.
+        run: |
+          npx --yes web-ext@10 sign             --channel=listed             --approval-timeout=0             --source-dir .output/firefox-mv2             --upload-source-code .output/backlog-manager-sources.zip             --api-key "$AMO_JWT_ISSUER"             --api-secret "$AMO_JWT_SECRET"
+
       - name: Firmar para Firefox (distribución propia, sin ficha en la tienda)
-        if: env.AMO_JWT_ISSUER != ''
+        if: env.AMO_JWT_ISSUER != '' && env.AMO_CHANNEL == 'unlisted'
         run: |
           npx --yes web-ext@10 sign \
             --channel=unlisted \
@@ -71,11 +83,12 @@ jobs:
             .output/backlog-manager-chrome-cws.zip
             .output/backlog-manager-firefox.xpi
             .output/backlog-manager-firefox.zip
+            .output/backlog-manager-sources.zip
 
       # Firefox consulta updates.json (update_url del manifest) y se actualiza solo.
       # Se publica en main solo si hay un .xpi firmado para esta versión.
       - name: Publicar updates.json (actualización automática de Firefox)
-        if: startsWith(github.ref, 'refs/tags/v') && env.AMO_JWT_ISSUER != ''
+        if: startsWith(github.ref, 'refs/tags/v') && env.AMO_JWT_ISSUER != '' && env.AMO_CHANNEL == 'unlisted'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           git fetch origin main

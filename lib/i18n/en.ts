@@ -306,7 +306,7 @@ export const en: Record<keyof typeof es, string> = {
   'updates.hideNotes': 'Hide notes',
   'updates.later': 'Later',
   'updates.how.store': 'Your browser installs it automatically from the Chrome Web Store. Each version goes through Google\'s review, so it may take a few days to arrive.',
-  'updates.how.firefox': 'Firefox installs it automatically within a few hours. To do it now: open <code>about:addons</code> → ⚙ → <b>Check for Updates</b>. You can also download it from <release>the release page</release> (click <code>backlog-manager-firefox.xpi</code> and accept).',
+  'updates.how.firefox': 'Firefox installs it automatically from Mozilla\'s add-ons store. Each version goes through Mozilla\'s review, so it can take a few hours to arrive. To check now: open <code>about:addons</code> → ⚙ → <b>Check for Updates</b>.',
   'updates.how.manual': 'Download <code>backlog-manager-chrome.zip</code> from <release>the release page</release>, replace the contents of the extension folder and click ↻ Reload on the extensions page.',
 
   // About

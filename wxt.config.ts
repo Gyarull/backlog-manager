@@ -45,9 +45,8 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'backlog-manager@gyarull',
-          // Actualización automática fuera de la tienda: Firefox consulta este archivo (lo publica el workflow).
-          // Si algún día se publica como "listed" en Firefox Add-ons, quitar esta línea en esa versión.
-          update_url: 'https://raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json',
+          // Sin update_url: desde la v0.2.2 Firefox se actualiza desde la tienda de complementos (AMO).
+          // updates.json solo sigue sirviendo para llevar a la v0.2.2 a quienes instalaron desde GitHub.
           // Requisito de Firefox Add-ons: la extensión no recolecta ni envía datos.
           data_collection_permissions: { required: ['none'] },
         },
