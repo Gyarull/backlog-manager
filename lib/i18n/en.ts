@@ -146,6 +146,10 @@ export const en: Record<keyof typeof es, string> = {
   // Cells
   'notes.add': 'Add a note…',
   'notes.edit': 'Edit note',
+  'notes.clear': 'Clear',
+  'notes.count': '{n}/{max}',
+  'panel.myScore': 'Your rating: {n}/5',
+  'panel.noteHelp': 'Your note (edit it in the library)',
   'notes.placeholder': 'Write a note… (Ctrl+Enter to save, Esc to cancel)',
   'roles.remove': 'Remove {name}',
   'roles.filter': 'Filter roles…',

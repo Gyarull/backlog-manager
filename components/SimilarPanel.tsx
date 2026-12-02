@@ -4,6 +4,7 @@ import type { ErrorInfo } from '@/lib/errors';
 import type { SimilarResult } from '@/lib/types';
 import { STEAM_LOGIN_URL } from '@/lib/account';
 import { useI18n } from './i18n';
+import { NoteIcon } from './NoteIcon';
 import { errorMessage } from './errorMessage';
 
 const openLibrary = () => void send({ type: 'openLibrary' });
@@ -84,6 +85,13 @@ export function SimilarPanel({ appid }: { appid: number }) {
                 <div className="meta">
                   {t('panel.played', { time: hours(g.minutes) })} · {g.estado || t('common.unclassified')}
                   {g.roles.length ? ` · ${g.roles.join(', ')}` : ''}
+                  {g.personalScore ? <> · <span className="my-score" title={t('panel.myScore', { n: g.personalScore })}>★ {g.personalScore}</span></> : null}
+                  {g.notas ? (
+                    <> · <span className="note" tabIndex={0} aria-label={t('panel.noteHelp')}>
+                      <NoteIcon filled size={14} />
+                      <span className="note-tip" role="tooltip">{g.notas}</span>
+                    </span></>
+                  ) : null}
                   {g.sharedTags.length > 0 && <> · {t('panel.inCommon', { tags: g.sharedTags.join(', ') })}</>}
                 </div>
               </li>

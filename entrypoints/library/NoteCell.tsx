@@ -1,32 +1,37 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '@/components/i18n';
-
-/** Ícono de nota (hoja con renglones). currentColor: con nota usa el color de acento. */
-const NoteIcon = ({ filled }: { filled: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"
-    strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 3h9l4 4v14H6z" fill={filled ? 'currentColor' : 'none'} fillOpacity={filled ? 0.18 : 0} />
-    <path d="M15 3v4h4" />
-    {filled ? <path d="M9 12h7M9 15.5h7M9 19h4" /> : <path d="M12.5 11v7M9 14.5h7" />}
-  </svg>
-);
+import { NoteIcon } from '@/components/NoteIcon';
+import { NOTE_MAX } from '@/lib/types';
 
 /**
  * Nota como ícono: al pasar el mouse (o con foco) se lee completa en un tooltip;
- * click → cuadro flotante para editarla. Al salir se guarda; Escape cancela; Ctrl+Enter guarda.
+ * click → cuadro flotante para editarla, con contador y botón para borrar.
+ * Al salir se guarda; Escape cancela; Ctrl+Enter guarda.
  */
 export function NoteCell({ value, onSave }: { value: string; onSave: (v: string) => void }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
+  const [len, setLen] = useState(value.length);
+  const area = useRef<HTMLTextAreaElement>(null);
 
+  const open = () => { setLen(value.length); setEditing(true); };
   const finish = (v: string) => {
     setEditing(false);
-    if (v.trim() !== value) onSave(v.trim());
+    // El límite lo pone maxLength. Una nota vieja más larga no se recorta sola: se conserva hasta que la edites.
+    const clean = v.trim();
+    if (clean !== value) onSave(clean);
+  };
+  const clear = () => {
+    const a = area.current;
+    if (!a) return;
+    a.value = '';
+    setLen(0);
+    a.focus();
   };
 
   return (
     <div className="note-cell">
-      <button className={`note-btn ${value ? 'has-note' : ''}`} onClick={() => setEditing(true)}
+      <button className={`note-btn ${value ? 'has-note' : ''}`} onClick={open}
         aria-label={value ? t('notes.edit') : t('notes.add')}>
         <NoteIcon filled={!!value} />
       </button>
@@ -34,13 +39,17 @@ export function NoteCell({ value, onSave }: { value: string; onSave: (v: string)
         <div className={`note-tip ${value ? '' : 'empty'}`} role="tooltip">{value || t('notes.add')}</div>
       )}
       {editing && (
-        <div className="note-pop">
+        // Al tocar "Borrar" el foco no sale del cuadro (si saliera, se guardaría y se cerraría).
+        <div className="note-pop" onMouseDown={(e) => { if (e.target !== area.current) e.preventDefault(); }}>
           <textarea
+            ref={area}
             className="note-edit"
             autoFocus
             defaultValue={value}
+            maxLength={Math.max(NOTE_MAX, value.length)}
             rows={Math.min(10, Math.max(3, Math.ceil(value.length / 36)))}
-            onFocus={(e) => e.currentTarget.setSelectionRange(value.length, value.length)}
+            onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+            onInput={(e) => setLen(e.currentTarget.value.length)}
             onBlur={(e) => finish(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') setEditing(false);
@@ -48,6 +57,10 @@ export function NoteCell({ value, onSave }: { value: string; onSave: (v: string)
             }}
             placeholder={t('notes.placeholder')}
           />
+          <div className="note-bar">
+            <span className={`muted ${len > NOTE_MAX ? 'over' : ''}`}>{t('notes.count', { n: len, max: NOTE_MAX })}</span>
+            <button type="button" className="ghost small" onClick={clear} disabled={!len}>✕ {t('notes.clear')}</button>
+          </div>
         </div>
       )}
     </div>

@@ -8,9 +8,13 @@ Cada versión publicada toma sus notas de esta página, en inglés y español. F
 
 ### English
 - Notes are now an icon: hover it to read the whole note in a tooltip, click it to edit. The Notes column takes much less space.
+- Notes have a 500-character limit (with a counter) and a "Clear" button while editing.
+- On store pages, each similar game also shows your rating (★) and your note (hover the icon to read it), if it has them.
 
 ### Español
 - Las notas ahora son un ícono: pasá el mouse para leer la nota completa en un cartel, y hacé click para editarla. La columna de Notas ocupa mucho menos lugar.
+- Las notas tienen un límite de 500 caracteres (con contador) y un botón "Borrar" al editarlas.
+- En la tienda, cada juego parecido muestra también tu puntaje (★) y tu nota (pasá el mouse por el ícono para leerla), si los tiene.
 
 ## [0.2.8] - 2026-12-02
 

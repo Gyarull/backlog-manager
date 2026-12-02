@@ -100,6 +100,9 @@ export interface LibraryEntry extends Playtime {
 }
 
 /** Seguimiento: lo decide el usuario, nunca el sistema. */
+/** Largo máximo de una nota (el respaldo en la cuenta del navegador tiene un límite total de ~100 KB). */
+export const NOTE_MAX = 500;
+
 export interface Tracking {
   estado: Estado;
   /** Un juego puede tener varios roles (p.ej. Filler y Con Amigos). */
@@ -131,6 +134,9 @@ export interface SimilarGame {
   estado: Estado;
   roles: Rol[];
   origin: Origin;
+  /** Puntaje personal (1 a 5), si lo tiene. Nunca se mezcla con score (automático). */
+  personalScore?: number;
+  notas?: string;
 }
 
 export interface SimilarResult {

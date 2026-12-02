@@ -187,6 +187,8 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
     minutes: library[m.game.appid]?.minutes ?? 0,
     estado: tracking[m.game.appid]?.estado ?? '',
     roles: tracking[m.game.appid]?.roles ?? [],
+    ...(tracking[m.game.appid]?.personalScore ? { personalScore: tracking[m.game.appid]!.personalScore } : {}),
+    ...(tracking[m.game.appid]?.notas ? { notas: tracking[m.game.appid]!.notas } : {}),
     origin: library[m.game.appid]?.origin ?? 'propio',
   }));
   const pending = pendingSet(taxonomy);

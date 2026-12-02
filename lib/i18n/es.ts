@@ -146,6 +146,10 @@ export const es = {
   // Celdas
   'notes.add': 'Agregar nota…',
   'notes.edit': 'Editar nota',
+  'notes.clear': 'Borrar',
+  'notes.count': '{n}/{max}',
+  'panel.myScore': 'Tu puntaje: {n}/5',
+  'panel.noteHelp': 'Tu nota (se edita en la biblioteca)',
   'notes.placeholder': 'Escribí una nota… (Ctrl+Enter para guardar, Esc para cancelar)',
   'roles.remove': 'Quitar {name}',
   'roles.filter': 'Filtrar roles…',

@@ -20,3 +20,13 @@
 .bm-panel .owned.family { color: #c9b8ec; }
 .bm-panel .owned-meta { color: #8f98a0; font-weight: normal; font-size: 12px; }
 .bm-panel button:disabled { opacity: .6; cursor: default; }
+/* Puntaje personal y nota (con tooltip estilo Bootstrap) en cada parecido. */
+.bm-panel .my-score { color: #e8c547; cursor: help; }
+.bm-panel .note { position: relative; display: inline-block; vertical-align: -2px; color: #66c0f4; cursor: help; outline: none; }
+.bm-panel .note svg { display: block; }
+.bm-panel .note-tip { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); z-index: 10;
+  width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff;
+  font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.bm-panel .note-tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: #000; }
+.bm-panel .note:hover .note-tip, .bm-panel .note:focus .note-tip { opacity: 1; visibility: visible; }
