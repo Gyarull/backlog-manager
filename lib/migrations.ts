@@ -8,7 +8,7 @@ export function migrateTaxonomy(t: any): Taxonomy {
   if (!t?.estados || !Array.isArray(t.roles)) return DEFAULT_TAXONOMY;
   const roles: RolDef[] = t.roles.map((r: any) =>
     typeof r === 'string' ? { name: r, desc: defaultDesc(r) } : { name: String(r.name), desc: String(r.desc ?? '') });
-  return { estados: t.estados, roles };
+  return { estados: t.estados, roles, ...(t.sinClasificar ? { sinClasificar: t.sinClasificar } : {}) };
 }
 
 /** v1: `rol: string` → v2: `roles: string[]`. */

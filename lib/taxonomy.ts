@@ -1,6 +1,6 @@
 // Estados y roles personalizables. Funciones puras; el storage las aplica.
 import { AppError } from './errors';
-import type { Taxonomy, Tracking } from './types';
+import type { Taxonomy, Tracking, UnclassifiedDef } from './types';
 
 export type Kind = 'estado' | 'rol';
 type TrackingMap = Record<number, Tracking>;
@@ -37,9 +37,42 @@ export function removeEntry(t: Taxonomy, tr: TrackingMap, k: Kind, name: string,
   return [nt, reassign(tr, k, name, moveTo)];
 }
 
+/** "Recomendar". Un estado oculto no se recomienda: ahí no hace nada. */
 export function togglePendiente(t: Taxonomy, name: string): Taxonomy {
-  return { ...t, estados: t.estados.map((e) => (e.name === name ? { ...e, pendiente: !e.pendiente } : e)) };
+  return { ...t, estados: t.estados.map((e) => (e.name === name && !e.oculto ? { ...e, pendiente: !e.pendiente } : e)) };
 }
+
+/** "Ocultar". Ocultar implica dejar de recomendar. */
+export function toggleOculto(t: Taxonomy, name: string): Taxonomy {
+  return {
+    ...t,
+    estados: t.estados.map((e) => (e.name !== name ? e : e.oculto ? { ...e, oculto: false } : { ...e, oculto: true, pendiente: false })),
+  };
+}
+
+/** Opciones de "Sin clasificar" (con sus valores por defecto si nunca se tocaron). */
+export const unclassified = (t: Taxonomy): UnclassifiedDef => t.sinClasificar ?? { pendiente: true, oculto: false };
+
+/** Cambia las opciones de "Sin clasificar" con la misma regla: oculto ⇒ no se recomienda. */
+export function setUnclassified(t: Taxonomy, patch: Partial<UnclassifiedDef>): Taxonomy {
+  const u = { ...unclassified(t), ...patch };
+  if (u.oculto) u.pendiente = false;
+  return { ...t, sinClasificar: u };
+}
+
+/** Estados ocultos; '' si "Sin clasificar" está oculto. */
+export function hiddenSet(t: Taxonomy): Set<string> {
+  const s = new Set(t.estados.filter((e) => e.oculto).map((e) => e.name));
+  if (unclassified(t).oculto) s.add('');
+  return s;
+}
+
+/**
+ * Filtro de estados de la biblioteca. Sin selección ("Todos"): todo menos lo oculto.
+ * Con selección: solo los elegidos, aunque estén ocultos (es la forma de verlos).
+ */
+export const matchesEstados = (estado: string, selected: readonly string[], hidden: Set<string>) =>
+  selected.length ? selected.includes(estado) : !hidden.has(estado);
 
 export function setRolDesc(t: Taxonomy, name: string, desc: string): Taxonomy {
   return { ...t, roles: t.roles.map((r) => (r.name === name ? { ...r, desc: desc.trim() } : r)) };
@@ -49,9 +82,12 @@ export function usage(tr: TrackingMap, k: Kind, name: string): number {
   return Object.values(tr).filter((x) => (k === 'estado' ? x.estado === name : (x.roles ?? []).includes(name))).length;
 }
 
-/** Estados que cuentan como pendientes; '' (sin clasificar) también cuenta. */
+/** Estados que se recomiendan ("Recomendar" y no ocultos); '' (sin clasificar) según su opción, activa por defecto. */
 export function pendingSet(t: Taxonomy): Set<string> {
-  return new Set(['', ...t.estados.filter((e) => e.pendiente).map((e) => e.name)]);
+  const s = new Set(t.estados.filter((e) => e.pendiente && !e.oculto).map((e) => e.name));
+  const u = unclassified(t);
+  if (u.pendiente && !u.oculto) s.add('');
+  return s;
 }
 
 /** Agrega o quita un rol de un juego. */

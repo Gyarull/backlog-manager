@@ -16,6 +16,11 @@ button.ghost, .btn.ghost { background: #2a475e; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chips button { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
 .chips button.on { background: var(--accent); color: #0e1a26; }
+/* Estado oculto: chip apagado con ojo tachado (sigue siendo clickeable para ver esos juegos). */
+.chips button.is-hidden { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); border-style: dashed; }
+.chips button.is-hidden.on { color: #0e1a26; border-style: solid; }
+.chips .eye-off { flex: none; }
+select.estado-select.is-hidden { border-style: dashed; color: var(--muted); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 input, select { background: #0e1a26; color: var(--text); border: 1px solid var(--line); border-radius: 2px; padding: 5px 8px; font: inherit; }
 .filters input:not([type=checkbox]) { flex: 1; min-width: 180px; }
@@ -43,6 +48,9 @@ button.small { padding: 3px 8px; font-size: 12px; }
 .taxo li { display: flex; gap: 8px; align-items: center; }
 .taxo li input:not([type=checkbox]) { flex: 1; }
 .check { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); }
+.check.disabled { opacity: .45; }
+.taxo li.fixed { border-top: 1px dashed var(--line); padding-top: 6px; }
+.taxo .fixed-name { flex: 1; padding: 5px 8px; color: var(--muted); font-style: italic; }
 .add { display: flex; gap: 8px; margin-top: 8px; }
 .add input { flex: 1; }
 .form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 8px; }
@@ -101,6 +109,12 @@ button.icon.spin .glyph { animation: bm-spin 1s linear infinite; }
 button.note-btn { background: none; padding: 4px; color: var(--muted); opacity: .45; line-height: 0; border-radius: 3px; }
 button.note-btn:hover, button.note-btn:focus-visible { opacity: 1; background: rgba(255,255,255,.08); }
 button.note-btn.has-note { color: var(--accent); opacity: 1; }
+.tip-wrap { position: relative; display: inline-flex; }
+.tip-wrap .tip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 15; width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff; font-size: 12px; line-height: 1.4; white-space: normal; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.tip-wrap.right .tip { left: auto; right: 0; }
+.tip-wrap .tip::before { content: ''; position: absolute; bottom: 100%; left: 9px; border: 5px solid transparent; border-bottom-color: #000; }
+.tip-wrap.right .tip::before { left: auto; right: 9px; }
+.tip-wrap:hover .tip, .tip-wrap:focus-within .tip { opacity: 1; visibility: visible; }
 .note-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 15; width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff; font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
 .note-tip::before { content: ''; position: absolute; bottom: 100%; right: 9px; border: 5px solid transparent; border-bottom-color: #000; }
 .note-tip.empty { color: #ccc; }

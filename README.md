@@ -14,7 +14,7 @@ Created by **[Guillermo Yarull](https://github.com/Gyarull)** · [MIT](LICENSE) 
 
 - **Do you really need it?** — On every Steam store page, a panel lists the **similar games you already own**, with hours played, status, roles and shared tags. Before buying, you know whether you already have something just like it sitting unplayed.
 - **Your library, no spreadsheets** — Syncs games, hours, last played date and reviews using your own Steam session. Tells apart games you **own**, games from your **Steam Family**, and others (demos, refunds).
-- **Your own statuses and roles** — Backlog, In progress, Paused… and roles such as Main, Filler or With friends (a game can have several). All editable, with descriptions.
+- **Your own statuses and roles** — Backlog, In progress, Paused… and roles such as Main, Filler or With friends (a game can have several). All editable, with descriptions. Choose which statuses get recommended, and hide the ones you never want to see again (they stay one filter away).
 - **Personal rating** — Rate any game from 1 to 5 stars and keep your own notes.
 - **What should I play today?** — Pick a mood (Relaxed, Story, Adrenaline, Challenge, Think, With friends, Surprise me) and how much time you have; it suggests 3 games **from your own library** and explains why.
 - **Private by design** — No servers, no accounts, no analytics. Your data stays in your browser. See [PRIVACY.md](PRIVACY.md).

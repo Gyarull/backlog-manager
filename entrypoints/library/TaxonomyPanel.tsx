@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { addEntry, type Kind, names, removeEntry, renameEntry, setRolDesc, togglePendiente, usage } from '@/lib/taxonomy';
+import {
+  addEntry, type Kind, names, removeEntry, renameEntry, setRolDesc, setUnclassified, toggleOculto, togglePendiente, unclassified, usage,
+} from '@/lib/taxonomy';
+import { Tip } from '@/components/Tip';
 import { taxonomyItem, trackingItem } from '@/lib/storage';
 import type { Taxonomy, Tracking } from '@/lib/types';
 import { useI18n } from '@/components/i18n';
@@ -8,12 +11,15 @@ import { errorMessage } from '@/components/errorMessage';
 interface Props {
   taxonomy: Taxonomy;
   tracking: Record<number, Tracking>;
+  /** Juegos sin estado (incluye los que nunca se tocaron, que no están en `tracking`). */
+  unclassifiedCount: number;
   onChange: () => void;
 }
 
-export function TaxonomyPanel({ taxonomy, tracking, onChange }: Props) {
+export function TaxonomyPanel({ taxonomy, tracking, unclassifiedCount, onChange }: Props) {
   const i = useI18n();
   const { t, tn, rich } = i;
+  const uncl = unclassified(taxonomy);
   const [error, setError] = useState('');
 
   const run = async (fn: () => Promise<void>) => {
@@ -77,11 +83,24 @@ export function TaxonomyPanel({ taxonomy, tracking, onChange }: Props) {
           <h3>{t('taxonomy.statuses')}</h3>
           <ul className="taxo">
             {taxonomy.estados.map((e) => row('estado', e.name, (
-              <label className="check" title={t('taxonomy.toPlayHelp')}>
-                <input type="checkbox" checked={e.pendiente} onChange={() => run(async () => taxonomyItem.setValue(togglePendiente(taxonomy, e.name)))} />
-                {t('taxonomy.toPlay')}
-              </label>
+              <EstadoToggles
+                recommend={e.pendiente && !e.oculto}
+                hidden={!!e.oculto}
+                onRecommend={() => run(async () => taxonomyItem.setValue(togglePendiente(taxonomy, e.name)))}
+                onHide={() => run(async () => taxonomyItem.setValue(toggleOculto(taxonomy, e.name)))}
+              />
             )))}
+            {/* Sin clasificar: fila fija, sin renombrar ni borrar. */}
+            <li className="fixed">
+              <span className="fixed-name">{t('common.unclassified')}</span>
+              <EstadoToggles
+                recommend={uncl.pendiente && !uncl.oculto}
+                hidden={uncl.oculto}
+                onRecommend={() => run(async () => taxonomyItem.setValue(setUnclassified(taxonomy, { pendiente: !uncl.pendiente })))}
+                onHide={() => run(async () => taxonomyItem.setValue(setUnclassified(taxonomy, { oculto: !uncl.oculto })))}
+              />
+              <span className="muted">{tn('common.games', unclassifiedCount)}</span>
+            </li>
           </ul>
           <AddForm placeholder={t('taxonomy.newStatus')} onAdd={(n) => add('estado', n)} />
         </div>
@@ -103,6 +122,30 @@ export function TaxonomyPanel({ taxonomy, tracking, onChange }: Props) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** "Recomendar" y "Ocultar" de un estado, cada uno con un cartel que explica qué pasa al tocarlo. */
+function EstadoToggles({ recommend, hidden, onRecommend, onHide }: {
+  recommend: boolean; hidden: boolean; onRecommend: () => void; onHide: () => void;
+}) {
+  const { t } = useI18n();
+  const recTip = hidden ? t('taxonomy.hiddenForcesNoRec') : t(recommend ? 'taxonomy.recommendOnHelp' : 'taxonomy.recommendOffHelp');
+  return (
+    <>
+      <Tip text={recTip}>
+        <label className={`check ${hidden ? 'disabled' : ''}`}>
+          <input type="checkbox" checked={recommend} disabled={hidden} onChange={onRecommend} />
+          {t('taxonomy.recommend')}
+        </label>
+      </Tip>
+      <Tip text={t(hidden ? 'taxonomy.hideOnHelp' : 'taxonomy.hideOffHelp')}>
+        <label className="check">
+          <input type="checkbox" checked={hidden} onChange={onHide} />
+          {t('taxonomy.hide')}
+        </label>
+      </Tip>
+    </>
   );
 }
 

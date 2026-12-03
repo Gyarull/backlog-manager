@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.11] - 2026-12-03
+
+### English
+- Statuses: "to play" is now **Recommend**, and there is a new **Hide** option, your blacklist. Hidden games leave the All view and every recommendation (store panel and "What should I play today?"); you only see them by filtering by that status.
+- Each option has a tooltip explaining what happens if you check or uncheck it. Hiding a status also stops recommending it.
+- **Unclassified** now has its own row in Statuses and roles, so you can choose whether unclassified games are recommended (on by default) or hidden.
+- The status filters can be combined: click "In progress" and "Paused" to see both at once. "All" goes back to every game except hidden ones. Hidden statuses show a crossed-out eye.
+
+### Español
+- Estados: "por jugar" ahora se llama **Recomendar**, y hay una opción nueva, **Ocultar**: tu lista negra. Los juegos ocultos salen de la vista Todos y de todas las recomendaciones (panel de la tienda y "¿Qué juego hoy?"); solo los ves filtrando por ese estado.
+- Cada opción tiene un cartel que explica qué pasa si la marcás o la desmarcás. Ocultar un estado también deja de recomendarlo.
+- **Sin clasificar** tiene su propia fila en Estados y roles: elegís si esos juegos se recomiendan (activado por defecto) o se ocultan.
+- Los filtros de estado se pueden combinar: tocá "En curso" y "Pausado" para ver los dos a la vez. "Todos" vuelve a todos los juegos menos los ocultos. Los estados ocultos llevan un ojo tachado.
+
 ## [0.2.10] - 2026-12-03
 
 ### English

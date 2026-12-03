@@ -28,6 +28,7 @@ import { NoteCell } from './NoteCell';
 import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
 import { TaxonomyPanel } from './TaxonomyPanel';
+import { hiddenSet, matchesEstados } from '@/lib/taxonomy';
 import { RecsPanel } from './RecsPanel';
 import { isAdult } from '@/lib/similarity';
 
@@ -36,7 +37,14 @@ const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;
 
 type Tab = 'biblioteca' | 'mood';
 /** Filtros por defecto (el orden no cuenta como filtro: se recuerda aunque se reinicien). */
-const DEFAULT_FILTERS = { origin: 'mios' as const, estado: '*', rol: '*' };
+const DEFAULT_FILTERS = { origin: 'mios' as const, rol: '*' };
+/** Selección de estados guardada antes de que fuera múltiple (un solo valor, '*' = todos). */
+const legacyEstados = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem('bm:fEstado') ?? '"*"');
+    return typeof v === 'string' && v !== '*' ? [v] : [];
+  } catch { return []; }
+};
 type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje';
 type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config' | 'account';
@@ -65,7 +73,13 @@ export function App() {
   const [panel, setPanel] = useState<Panel>('none');
   const [q, setQ] = useState('');
   const [fOrigin, setFOrigin] = usePersistentState<OriginFilter>('fOrigin', DEFAULT_FILTERS.origin);
-  const [fEstado, setFEstado] = usePersistentState<string>('fEstado', DEFAULT_FILTERS.estado);
+  // Estados elegidos en los chips; vacío = "Todos" (sin los ocultos).
+  const [fEstadosRaw, setFEstados] = usePersistentState<string[]>('fEstados', legacyEstados());
+  const fEstados = Array.isArray(fEstadosRaw) ? fEstadosRaw : [];
+  const toggleEstado = (e: string) => setFEstados((cur) => {
+    const list = Array.isArray(cur) ? cur : [];
+    return list.includes(e) ? list.filter((x) => x !== e) : [...list, e];
+  });
   const [fRol, setFRol] = usePersistentState<string>('fRol', DEFAULT_FILTERS.rol);
   const [sort, setSort] = usePersistentState<Sort>('sort', 'horas');
   const [page, setPage] = useState(1);
@@ -150,6 +164,8 @@ export function App() {
 
   const base = useMemo(() => Object.values(library).filter((l) => inOrigin(l.origin ?? 'propio')), [library, fOrigin]);
 
+  const hidden = useMemo(() => hiddenSet(taxonomy), [taxonomy]);
+
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = base
@@ -167,7 +183,7 @@ export function App() {
       .filter((r) =>
         (showUnknown || r.known) &&
         (!needle || r.name.toLowerCase().includes(needle)) &&
-        (fEstado === '*' || r.estado === fEstado) &&
+        matchesEstados(r.estado, fEstados, hidden) &&
         (fRol === '*' || (fRol === '' ? !r.roles.length : r.roles.includes(fRol))));
     type Row = (typeof list)[number];
     const cmp: Record<Sort, (a: Row, b: Row) => number> = {
@@ -178,17 +194,17 @@ export function App() {
       puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
     };
     return list.sort(cmp[sort]);
-  }, [base, games, tracking, q, fEstado, fRol, sort, showUnknown, t]);
+  }, [base, games, tracking, q, fEstados, hidden, fRol, sort, showUnknown, t]);
 
   /** Juegos sin datos de la tienda ni nombre de respaldo (retirados, bloqueados por región…). */
   const unknownCount = useMemo(
     () => base.filter((l) => displayName(l, games[l.appid]) === null).length, [base, games]);
 
-  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstado, fRol, sort, fOrigin, showUnknown]);
+  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstados.join('|'), fRol, sort, fOrigin, showUnknown]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstado !== DEFAULT_FILTERS.estado || fRol !== DEFAULT_FILTERS.rol;
+  const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstados.length > 0 || fRol !== DEFAULT_FILTERS.rol;
   const resetFilters = () => {
-    setQ(''); setFOrigin(DEFAULT_FILTERS.origin); setFEstado(DEFAULT_FILTERS.estado); setFRol(DEFAULT_FILTERS.rol);
+    setQ(''); setFOrigin(DEFAULT_FILTERS.origin); setFEstados([]); setFRol(DEFAULT_FILTERS.rol);
   };
 
   // ---- Selección y cambios en lote ----
@@ -285,6 +301,8 @@ export function App() {
   const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
   const estadoNames = taxonomy.estados.map((e) => e.name);
+  /** "Todos": la biblioteca sin los estados ocultos. */
+  const visibleCount = base.length - [...hidden].reduce((n, e) => n + (counts[e] ?? 0), 0);
   // Valores huérfanos (p.ej. importados) se siguen mostrando para no perderlos.
   const options = (list: string[], current: string) => (current && !list.includes(current) ? [...list, current] : list);
 
@@ -326,10 +344,15 @@ export function App() {
       {total > 0 && tab === 'biblioteca' && (
         <>
           <nav className="chips">
-            <button className={fEstado === '*' ? 'on' : ''} onClick={() => setFEstado('*')}>{t('library.all')} {base.length}</button>
+            <button className={fEstados.length ? '' : 'on'} onClick={() => setFEstados([])} title={t('library.allHelp')}>
+              {t('library.all')} {visibleCount}
+            </button>
             {[...estadoNames, ''].map((e) => (
-              <button key={e || 'none'} className={fEstado === e ? 'on' : ''} onClick={() => setFEstado(e)}>
-                {e || t('common.unclassified')} {counts[e] ?? 0}
+              <button key={e || 'none'} aria-pressed={fEstados.includes(e)}
+                className={[fEstados.includes(e) ? 'on' : '', hidden.has(e) ? 'is-hidden' : ''].filter(Boolean).join(' ')}
+                title={hidden.has(e) ? t('library.hiddenChipHelp') : undefined}
+                onClick={() => toggleEstado(e)}>
+                {hidden.has(e) && <EyeOff />}{e || t('common.unclassified')} {counts[e] ?? 0}
               </button>
             ))}
             <button className={`edit-taxo ${showTaxo ? 'on' : ''}`} onClick={() => setShowTaxo((v) => !v)} aria-expanded={showTaxo}
@@ -383,7 +406,7 @@ export function App() {
 
       {showTaxo && total > 0 && tab === 'biblioteca' && (
         <div ref={taxoRef} className="taxo-inline">
-          <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} onChange={load} />
+          <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} unclassifiedCount={counts[''] ?? 0} onChange={load} />
           <button className="ghost small" onClick={() => setShowTaxo(false)}>{t('common.close')}</button>
         </div>
       )}
@@ -436,7 +459,8 @@ export function App() {
                   <td>{fecha(r.lastPlayed)}</td>
                   <td className="num" title={r.meta?.reviewCount ? tn('library.reviewsHelp', r.meta.reviewCount, { percent: r.meta.percentPositive }) : undefined}>{r.meta?.reviewCount ? `${r.meta.percentPositive}%` : '—'}</td>
                   <td>
-                    <select className="estado-select" value={r.estado} title={r.estado || undefined} onChange={(e) => update(r.appid, { estado: e.target.value })}>
+                    <select className={`estado-select ${hidden.has(r.estado) ? 'is-hidden' : ''}`} value={r.estado}
+                      title={hidden.has(r.estado) ? t('library.hiddenRowHelp', { estado: r.estado || t('common.unclassified') }) : r.estado || undefined} onChange={(e) => update(r.appid, { estado: e.target.value })}>
                       <option value="">—</option>
                       {options(estadoNames, r.estado).map((x) => <option key={x}>{x}</option>)}
                     </select>
@@ -459,5 +483,16 @@ export function App() {
       )}
       <Footer />
     </main>
+  );
+}
+
+/** Ojo tachado: marca de estado oculto en los chips. */
+function EyeOff() {
+  return (
+    <svg className="eye-off" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M3 3l18 18" />
+    </svg>
   );
 }

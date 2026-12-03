@@ -4,8 +4,16 @@ export type Rol = string;
 
 export interface EstadoDef {
   name: string;
-  /** Cuenta como pendiente (panel de compra, sugerencias por mood). */
+  /** "Recomendar": entra en las sugerencias por mood y en los parecidos del panel de la tienda. */
   pendiente: boolean;
+  /** "Ocultar": fuera de la vista Todos y de las recomendaciones; solo se ve filtrando por este estado. */
+  oculto?: boolean;
+}
+
+/** Opciones de los juegos sin estado ('' ). Por defecto se recomiendan y no se ocultan. */
+export interface UnclassifiedDef {
+  pendiente: boolean;
+  oculto: boolean;
 }
 
 export interface RolDef {
@@ -17,6 +25,8 @@ export interface RolDef {
 export interface Taxonomy {
   estados: EstadoDef[];
   roles: RolDef[];
+  /** Si falta: { pendiente: true, oculto: false }. */
+  sinClasificar?: UnclassifiedDef;
 }
 
 /**
