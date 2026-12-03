@@ -39,6 +39,7 @@ export const es = {
   'panel.subtitle': 'Parecidos que ya tenés',
   'panel.scoreHelp': 'Qué tanto se parece a este juego, según las etiquetas que la comunidad de Steam les puso a ambos (géneros, mecánicas, estilo). Las etiquetas muy comunes, como "Indie", pesan menos. 100% sería un juego con las mismas etiquetas y en la misma proporción.',
   'panel.openAppHelp': 'Abrir tu backlog en una pestaña nueva',
+  'panel.openAppExternalHelp': 'Abrir tu backlog en tu navegador predeterminado (necesita la extensión instalada ahí)',
   'panel.loading': 'Buscando en tu biblioteca…',
   'panel.error': 'No pude consultar tu biblioteca: {error}',
   'panel.notSynced': 'Todavía no sincronizaste tu biblioteca.',

@@ -39,6 +39,7 @@ export const en: Record<keyof typeof es, string> = {
   'panel.subtitle': 'Similar games you already own',
   'panel.scoreHelp': 'How similar it is to this game, based on the tags the Steam community gave both (genres, mechanics, style). Very common tags, like "Indie", count less. 100% would be a game with the same tags in the same proportion.',
   'panel.openAppHelp': 'Open your backlog in a new tab',
+  'panel.openAppExternalHelp': 'Open your backlog in your default browser (the extension must be installed there)',
   'panel.loading': 'Searching your library…',
   'panel.error': 'Couldn\'t check your library: {error}',
   'panel.notSynced': 'You haven\'t synced your library yet.',

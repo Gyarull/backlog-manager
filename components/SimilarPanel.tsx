@@ -6,8 +6,15 @@ import { accountState, STEAM_LOGIN_URL, type LinkedAccount, type SessionInfo } f
 import { useI18n } from './i18n';
 import { NoteIcon } from './NoteIcon';
 import { errorMessage } from './errorMessage';
+import { externalOpenUrl, isSteamClient } from '@/lib/steamClient';
 
-const openLibrary = () => void send({ type: 'openLibrary' });
+// En el cliente de Steam no se pueden abrir pestañas: se manda la página al navegador predeterminado,
+// donde la extensión (si está instalada) abre la biblioteca.
+const inSteamClient = isSteamClient(navigator.userAgent);
+const openLibrary = () => {
+  if (inSteamClient) location.href = externalOpenUrl(location.href);
+  else void send({ type: 'openLibrary' });
+};
 
 /** Más de 60% ya es muy parecido: la mayoría de los pares comparten solo algunas etiquetas. */
 const level = (score: number) => (score >= 60 ? 'high' : score >= 40 ? 'mid' : 'low');
@@ -128,7 +135,7 @@ export function SimilarPanel({ appid }: { appid: number }) {
       <header>
         <strong>{t('panel.title')}</strong> <span className="muted">{t('panel.subtitle')}</span>
         <span className="help" title={scoreHelp}>?</span>
-        <button className="link" onClick={openLibrary} title={t('panel.openAppHelp')}>Backlog Manager</button>
+        <button className="link" onClick={openLibrary} title={t(inSteamClient ? 'panel.openAppExternalHelp' : 'panel.openAppHelp')}>Backlog Manager</button>
       </header>
       {body}
       {syncNotice}

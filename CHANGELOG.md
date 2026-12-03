@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.10] - 2026-12-03
+
+### English
+- Inside the Steam client's browser, the "Backlog Manager" link in the store panel now opens your backlog in your default browser. The extension must be installed in that browser too; if it isn't, you just land on the same store page.
+
+### Español
+- Dentro del navegador del cliente de Steam, el link "Backlog Manager" del panel de la tienda ahora abre tu backlog en tu navegador predeterminado. La extensión tiene que estar instalada también en ese navegador; si no lo está, solo se abre la misma página de la tienda.
+
 ## [0.2.9] - 2026-12-02
 
 ### English
