@@ -4,6 +4,16 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.3.1] - 2026-12-03
+
+### English
+- Reminders now recognize **new games**: when you open something you just got and it has no status yet, the notice asks "Got something new? You opened Hades yesterday. Move it to Playing?". A game you bought long ago and only opened now still gets the usual question, so the two don't get mixed up.
+- The purchase date comes from Steam when you're in a Steam Family group; otherwise the extension notices games that show up in your library after installing it.
+
+### Español
+- Los recordatorios reconocen los **juegos nuevos**: si abrís algo que acabás de conseguir y todavía no tiene estado, el aviso pregunta "¿Te compraste algo nuevo? Abriste Hades ayer. ¿Lo pasamos a Jugando?". Un juego comprado hace mucho y abierto recién ahora sigue con la pregunta de siempre, así no se confunden.
+- La fecha de compra la da Steam si estás en un grupo familiar; si no, la extensión reconoce los juegos que aparecen en tu biblioteca después de instalarla.
+
 ## [0.3.0] - 2026-12-03
 
 Everything new since 0.2.9 (the 0.2.10–0.2.14 releases), in one place. · Todo lo nuevo desde la 0.2.9 (versiones 0.2.10 a 0.2.14), en un solo lugar.

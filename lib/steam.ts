@@ -144,16 +144,18 @@ export const parseFamilyGroupId = (j: any): string | null =>
 export async function fetchFamilyApps(token: string, familyGroupId: string, steamid: string): Promise<FamilyApp[]> {
   const q = new URLSearchParams({
     access_token: token, family_groupid: familyGroupId, steamid,
-    include_own: 'true', include_excluded: 'false', include_free: 'false', include_non_games: 'false',
+    include_own: 'true', include_excluded: 'false', include_non_games: 'false',
   });
   return parseFamilyApps(await getJson(`${API}/IFamilyGroupsService/GetSharedLibraryApps/v1/?${q}`));
 }
-export interface FamilyApp { appid: number; owners: string[]; name?: string }
+/** acquired: rt_time_acquired (epoch en segundos), cuándo entró a la biblioteca. */
+export interface FamilyApp { appid: number; owners: string[]; name?: string; acquired?: number }
 export const parseFamilyApps = (j: any): FamilyApp[] =>
   (j?.response?.apps ?? []).map((a: any) => ({
     appid: a.appid,
     owners: (a.owner_steamids ?? []).map(String),
     ...(a.name ? { name: String(a.name) } : {}),
+    ...(a.rt_time_acquired > 0 ? { acquired: Number(a.rt_time_acquired) } : {}),
   }));
 
 // ---------- Horas jugadas ----------

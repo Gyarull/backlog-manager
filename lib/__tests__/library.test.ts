@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLibrary, countByOrigin, displayName, neverOpened, onlyGames } from '../library';
+import { acquiredAt, buildLibrary, countByOrigin, displayName, neverOpened, onlyGames } from '../library';
 import { parseFamilyApps, parseFamilyGroupId, parseProfileInput } from '../steam';
 import type { GameMeta } from '../types';
 
@@ -34,6 +34,33 @@ describe('buildLibrary', () => {
   it('sin grupo familiar todo lo licenciado es propio', () => {
     const l = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: null, playtimes: [], prev: {} });
     expect(l[1]!.origin).toBe('propio');
+  });
+});
+
+describe('fecha de adquisición', () => {
+  const NOW = 1_800_000_000_000;
+  const old = { appid: 1, minutes: 0, lastPlayed: 0, origin: 'propio' as const };
+
+  it('primera sincronización: no marca firstSeen (no se sabe qué es nuevo)', () => {
+    const l = buildLibrary({ steamid: ME, ownedIds: [1, 2], familyApps: null, playtimes: [], prev: {}, now: NOW });
+    expect(l[1]!.firstSeen).toBeUndefined();
+    expect(acquiredAt(l[2]!)).toBeUndefined();
+  });
+
+  it('lo que aparece después queda marcado y se conserva', () => {
+    const l = buildLibrary({ steamid: ME, ownedIds: [1, 2], familyApps: null, playtimes: [], prev: { 1: old }, now: NOW });
+    expect(l[1]!.firstSeen).toBeUndefined();
+    expect(l[2]!.firstSeen).toBe(NOW);
+    const again = buildLibrary({ steamid: ME, ownedIds: [1, 2], familyApps: null, playtimes: [], prev: l, now: NOW + 1000 });
+    expect(again[2]!.firstSeen).toBe(NOW);
+  });
+
+  it('la fecha de Steam (familia) manda y se conserva si después no llega', () => {
+    const l = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: [{ appid: 1, owners: [ME], acquired: 1_700_000_000 }], playtimes: [], prev: { 1: old }, now: NOW });
+    expect(l[1]!.acquired).toBe(1_700_000_000);
+    expect(acquiredAt(l[1]!)).toBe(1_700_000_000_000);
+    const again = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: null, playtimes: [], prev: l, now: NOW });
+    expect(again[1]!.acquired).toBe(1_700_000_000);
   });
 });
 
@@ -75,6 +102,8 @@ describe('parsers de familia y perfil', () => {
     expect(parseFamilyGroupId({ response: { family_groupid: '123' } })).toBe('123');
     expect(parseFamilyGroupId({ response: { is_not_member_of_any_group: true } })).toBeNull();
     expect(parseFamilyApps({ response: { apps: [{ appid: 5, owner_steamids: [ME] }] } })).toEqual([{ appid: 5, owners: [ME] }]);
+    expect(parseFamilyApps({ response: { apps: [{ appid: 6, owner_steamids: [ME], rt_time_acquired: 1700000000 }] } }))
+      .toEqual([{ appid: 6, owners: [ME], acquired: 1700000000 }]);
   });
 
   it('perfil: SteamID64, URLs y vanity', () => {

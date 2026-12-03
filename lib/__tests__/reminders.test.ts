@@ -19,13 +19,15 @@ const taxonomy: Taxonomy = {
   roles: [],
 };
 
-function input(games: Array<{ appid: number; estado?: string; minutes?: number; daysAgo?: number; origin?: Origin; updatedDaysAgo?: number }>,
+function input(games: Array<{ appid: number; estado?: string; minutes?: number; daysAgo?: number; origin?: Origin; updatedDaysAgo?: number; acquiredDaysAgo?: number; firstSeenDaysAgo?: number }>,
   memory: ReminderMemory = EMPTY_MEMORY): ReminderInput {
   const library: Record<number, LibraryEntry> = {};
   const tracking: Record<number, Tracking> = {};
   const meta: Record<number, GameMeta> = {};
   for (const g of games) {
-    library[g.appid] = { appid: g.appid, origin: g.origin ?? 'propio', minutes: g.minutes ?? 0, lastPlayed: g.daysAgo === undefined ? 0 : sec(g.daysAgo * DAY) };
+    library[g.appid] = { appid: g.appid, origin: g.origin ?? 'propio', minutes: g.minutes ?? 0, lastPlayed: g.daysAgo === undefined ? 0 : sec(g.daysAgo * DAY),
+      ...(g.acquiredDaysAgo !== undefined ? { acquired: sec(g.acquiredDaysAgo * DAY) } : {}),
+      ...(g.firstSeenDaysAgo !== undefined ? { firstSeen: NOW - g.firstSeenDaysAgo * DAY } : {}) };
     if (g.estado) tracking[g.appid] = { estado: g.estado, roles: [], updatedAt: NOW - (g.updatedDaysAgo ?? 0) * DAY };
     meta[g.appid] = { appid: g.appid, name: `Juego ${g.appid}` } as GameMeta;
   }
@@ -52,6 +54,28 @@ describe('pendingReminders', () => {
       { appid: 7, minutes: 300, daysAgo: 1, origin: 'otro' },
     ]));
     expect(r).toEqual([{ appid: 2, kind: 'started', days: 0 }, { appid: 1, kind: 'started', days: 2 }]);
+  });
+
+  it('nuevo: sin estado y llegado hace poco; alcanza con 1 minuto y va primero', () => {
+    const r = pendingReminders(input([
+      { appid: 1, estado: 'Backlog', minutes: 60, daysAgo: 0 },
+      { appid: 2, minutes: 3, daysAgo: 1, acquiredDaysAgo: 3 }, // nuevo (fecha de Steam)
+      { appid: 3, minutes: 3, daysAgo: 1, firstSeenDaysAgo: 2 }, // nuevo (primera sincronización en que apareció)
+      { appid: 4, minutes: 30, daysAgo: 0, acquiredDaysAgo: 700 }, // comprado hace mucho, abierto hoy: mensaje común
+      { appid: 5, minutes: 3, daysAgo: 0, acquiredDaysAgo: 700 }, // viejo con pocos minutos: nada
+      { appid: 6, minutes: 3, daysAgo: 0 }, // sin fecha y pocos minutos: nada
+      { appid: 7, estado: 'Backlog', minutes: 30, daysAgo: 2, acquiredDaysAgo: 2 }, // con estado: no es "nuevo"
+      { appid: 8, minutes: 0, daysAgo: 0, acquiredDaysAgo: 1 }, // 0 minutos: nada
+      { appid: 9, minutes: 3, daysAgo: 0, acquiredDaysAgo: 1, origin: 'familia' }, // de la familia: no es una compra tuya
+    ]));
+    expect(r).toEqual([
+      { appid: 2, kind: 'started', days: 1, isNew: true },
+      { appid: 3, kind: 'started', days: 1, isNew: true },
+      { appid: 1, kind: 'started', days: 0 },
+      { appid: 4, kind: 'started', days: 0 },
+      { appid: 7, kind: 'started', days: 2 },
+    ]);
+    expect(r.find((x) => x.appid === 4)!.isNew).toBeUndefined();
   });
 
   it('B: en "jugando" sin abrirlo hace 30 días o más; si nunca lo abrió, desde que se marcó', () => {

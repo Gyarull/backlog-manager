@@ -11,10 +11,12 @@ export interface BuildInput {
   familyApps: FamilyApp[] | null;
   playtimes: Playtime[];
   prev: Record<number, LibraryEntry>;
+  /** Momento de la sincronización (epoch ms), para marcar lo que aparece por primera vez. */
+  now?: number;
 }
 
 /** Une las fuentes y clasifica el origen de cada app. */
-export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev }: BuildInput): Record<number, LibraryEntry> {
+export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev, now = Date.now() }: BuildInput): Record<number, LibraryEntry> {
   const origin = new Map<number, Origin>();
   for (const id of ownedIds) origin.set(id, 'propio');
   for (const a of familyApps ?? []) {
@@ -25,19 +27,32 @@ export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev }:
   for (const id of times.keys()) if (!origin.has(id)) origin.set(id, 'otro');
 
   const familyNames = new Map((familyApps ?? []).filter((a) => a.name).map((a) => [a.appid, a.name!]));
+  const familyAcquired = new Map((familyApps ?? []).filter((a) => a.acquired).map((a) => [a.appid, a.acquired!]));
+  // En la primera sincronización todo es "nuevo": no se marca, porque no se puede distinguir.
+  const firstSync = !Object.keys(prev).length;
   const library: Record<number, LibraryEntry> = {};
   for (const [appid, o] of origin) {
     const t = times.get(appid);
-    const name = t?.name ?? familyNames.get(appid) ?? prev[appid]?.name;
+    const p = prev[appid];
+    const name = t?.name ?? familyNames.get(appid) ?? p?.name;
+    const acquired = familyAcquired.get(appid) ?? p?.acquired;
+    const firstSeen = p ? p.firstSeen : firstSync ? undefined : now;
     library[appid] = {
       appid,
       origin: o,
-      minutes: t?.minutes ?? prev[appid]?.minutes ?? 0,
-      lastPlayed: t?.lastPlayed ?? prev[appid]?.lastPlayed ?? 0,
+      minutes: t?.minutes ?? p?.minutes ?? 0,
+      lastPlayed: t?.lastPlayed ?? p?.lastPlayed ?? 0,
       ...(name ? { name } : {}),
+      ...(acquired ? { acquired } : {}),
+      ...(firstSeen ? { firstSeen } : {}),
     };
   }
   return library;
+}
+
+/** Cuándo llegó a la biblioteca (epoch ms): la fecha de Steam o, si no hay, la de la primera sincronización. */
+export function acquiredAt(entry: LibraryEntry): number | undefined {
+  return entry.acquired ? entry.acquired * 1000 : entry.firstSeen;
 }
 
 /** Nombre a mostrar: tienda → nombre de respaldo → null (sin datos). */

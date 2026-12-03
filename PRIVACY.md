@@ -10,7 +10,7 @@ Backlog Manager is a browser extension created by Guillermo Yarull. This policy 
 
 | Data | Purpose | Where it's stored |
 |---|---|---|
-| Game list, playtime and last played date | Show your library and compute suggestions | Only in the extension's local storage in your browser |
+| Game list, playtime, last played date and when each game was added to your library | Show your library and compute suggestions | Only in the extension's local storage in your browser |
 | Statuses, roles, ratings, notes and settings you enter | Manage your backlog | Only in your browser |
 | Public store data (name, tags, reviews, Steam Deck compatibility) | Compare games and explain suggestions | Local cache in your browser |
 | Your Steam account ID (SteamID) | Know which account is linked and avoid mixing libraries | Only in your browser |

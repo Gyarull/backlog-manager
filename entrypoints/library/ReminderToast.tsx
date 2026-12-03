@@ -129,7 +129,7 @@ export function ReminderToast({ library, games, tracking, taxonomy, active, onUp
       <div className="toast-body">
         {r.kind === 'started' ? (
           <>
-            <p>{rich('reminders.started', { game: name(r.appid), when, estado: playing })}</p>
+            <p>{rich(r.isNew ? 'reminders.new' : 'reminders.started', { game: name(r.appid), when, estado: playing })}</p>
             <div className="toast-actions confirm-row">
               <button onClick={() => move(r, playing)}>{t('reminders.moveTo', { estado: playing })}</button>
               <button className="ghost" onClick={() => no(r)} title={t('reminders.noHelp')}>{t('common.no')}</button>

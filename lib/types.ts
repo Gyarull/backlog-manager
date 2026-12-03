@@ -109,6 +109,10 @@ export interface Playtime {
 /** Copia en la biblioteca del usuario (viene de Steam). */
 export interface LibraryEntry extends Playtime {
   origin: Origin;
+  /** Cuándo entró a la biblioteca según Steam (epoch en segundos). Solo llega con grupo familiar. */
+  acquired?: number;
+  /** Cuándo apareció por primera vez en una sincronización (epoch ms). Falta en lo que ya estaba al instalar. */
+  firstSeen?: number;
 }
 
 /** Seguimiento: lo decide el usuario, nunca el sistema. */
