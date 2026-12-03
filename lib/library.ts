@@ -46,6 +46,14 @@ export function displayName(entry: LibraryEntry, meta?: GameMeta): string | null
 }
 
 /**
+ * Comprado y nunca abierto: propio (lo de la familia no lo compraste), 0 minutos, con datos de la tienda
+ * y no gratis (Steam suma solo los free-to-play y las promociones).
+ */
+export function neverOpened(entry: LibraryEntry, meta?: GameMeta): boolean {
+  return entry.origin === 'propio' && !entry.minutes && !!meta?.name && !meta.free;
+}
+
+/**
  * Solo juegos: descarta DLC, bandas sonoras, herramientas, etc.
  * Si todavía no hay metadatos de la app, se conserva (se resuelve en el próximo sync).
  */

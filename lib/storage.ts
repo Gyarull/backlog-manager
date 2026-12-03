@@ -2,6 +2,7 @@ import type { LinkedAccount } from './account';
 import { storage } from '#imports';
 import { AppError } from './errors';
 import { migrateTaxonomy, migrateTracking } from './migrations';
+import { EMPTY_MEMORY, type ReminderMemory } from './reminders';
 import { DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Settings, type Taxonomy, type Tracking } from './types';
 
 export const gamesItem = storage.defineItem<Record<number, GameMeta>>('local:games', { fallback: {} });
@@ -62,3 +63,5 @@ export async function importBackup(b: Backup): Promise<number> {
   if (b.taxonomy?.estados && b.taxonomy.roles) await taxonomyItem.setValue(migrateTaxonomy(b.taxonomy));
   return Object.keys(b.tracking).length;
 }
+/** Recordatorios de estado: lo que ya se respondió y cuántos se mostraron hoy. */
+export const remindersItem = storage.defineItem<ReminderMemory>('local:reminders', { fallback: EMPTY_MEMORY });

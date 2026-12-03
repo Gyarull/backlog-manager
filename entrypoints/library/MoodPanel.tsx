@@ -3,7 +3,7 @@ import {
   candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type Mood, type Pick, type Reason, type TimeSlot,
 } from '@/lib/mood';
 import { moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
-import { inProgressName, pendingSet } from '@/lib/taxonomy';
+import { pendingSet, playingEstado } from '@/lib/taxonomy';
 import type { GameMeta, LibraryEntry, Taxonomy, Tracking } from '@/lib/types';
 import { useI18n, type I18n } from '@/components/i18n';
 import { Tip } from '@/components/Tip';
@@ -59,6 +59,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const [played, setPlayed] = useState<number | null>(null);
   // Minijuego de cartas: las sugerencias salen boca abajo y se revelan con un click.
   const [cardSetting, setCardSetting] = useState(true);
+  const [chosenPlaying, setChosenPlaying] = useState<string | undefined>();
   const reducedMotion = useReducedMotion();
   const cardGame = cardSetting && !reducedMotion;
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -68,8 +69,8 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const clearRevealTimers = () => { revealTimers.current.forEach((id) => window.clearTimeout(id)); revealTimers.current = []; };
 
   useEffect(() => {
-    settingsItem.getValue().then((s) => setCardSetting(s.cardGame !== false));
-    const off = settingsItem.watch((s) => setCardSetting(s?.cardGame !== false));
+    settingsItem.getValue().then((s) => { setCardSetting(s.cardGame !== false); setChosenPlaying(s.playingEstado); });
+    const off = settingsItem.watch((s) => { setCardSetting(s?.cardGame !== false); setChosenPlaying(s?.playingEstado); });
     return () => { off(); clearRevealTimers(); };
   }, []);
 
@@ -136,7 +137,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   };
 
   /** Estado "en curso" de esta taxonomía (En curso / In progress), si existe. */
-  const inProgress = inProgressName(taxonomy);
+  const inProgress = playingEstado(taxonomy, chosenPlaying);
   const played_ = (min: number) => (min ? t('mood.hoursPlayed', { n: (min / 60).toFixed(1) }) : t('mood.notStarted'));
 
   return (

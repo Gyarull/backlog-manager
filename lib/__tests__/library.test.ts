@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLibrary, countByOrigin, displayName, onlyGames } from '../library';
+import { buildLibrary, countByOrigin, displayName, neverOpened, onlyGames } from '../library';
 import { parseFamilyApps, parseFamilyGroupId, parseProfileInput } from '../steam';
 import type { GameMeta } from '../types';
 
@@ -47,6 +47,18 @@ describe('nombres de respaldo', () => {
     expect(displayName(lib[2]!)).toBe('Juego Retirado');
     expect(displayName(lib[2]!, { name: 'De la tienda' } as GameMeta)).toBe('De la tienda');
     expect(displayName({ appid: 3, minutes: 0, lastPlayed: 0, origin: 'propio' })).toBeNull();
+  });
+});
+
+describe('neverOpened', () => {
+  const g = (extra: Partial<GameMeta> = {}) => ({ appid: 1, name: 'Juego', ...extra }) as GameMeta;
+  const e = (origin: 'propio' | 'familia' | 'otro', minutes: number) => ({ appid: 1, origin, minutes, lastPlayed: 0 });
+  it('propio con 0 minutos sí; con horas, de la familia, gratis o sin datos no', () => {
+    expect(neverOpened(e('propio', 0), g())).toBe(true);
+    expect(neverOpened(e('propio', 30), g())).toBe(false);
+    expect(neverOpened(e('familia', 0), g())).toBe(false);
+    expect(neverOpened(e('propio', 0), g({ free: true }))).toBe(false);
+    expect(neverOpened(e('propio', 0))).toBe(false);
   });
 });
 

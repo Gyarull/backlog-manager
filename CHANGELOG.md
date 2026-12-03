@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.14] - 2026-12-03
+
+### English
+- New **Never opened** filter next to the search: games you bought and never launched (0 minutes), with a counter. Free and family games don't count. "Reset filters" turns it off.
+- **Status reminders**: a small notice in your library when a game seems to be in the wrong status. "You opened Hades yesterday and it isn't in Playing. Move it?" or "You haven't opened Celeste in 45 days and it's still in Playing. Did you finish it?". One click answers, and you can undo. At most 3 a day, never while syncing, and nothing changes without your click. Turn them off or pick your "playing" status in ⚙ Settings.
+- Statuses named "Playing", "Now playing", "Finished" or "Completed" are now recognized, so "What should I play today?" also offers to move the game you launch.
+- Keyboard shortcuts: press **/** anywhere to jump to the search, and **Esc** to clear it (or to close the statuses and roles editor).
+
+### Español
+- Nuevo filtro **Nunca abiertos** junto a la búsqueda: los juegos que compraste y nunca abriste (0 minutos), con su contador. No cuenta los gratis ni los de la familia. "Reiniciar filtros" lo apaga.
+- **Recordatorios de estado**: un aviso chico en la biblioteca cuando un juego parece estar en el estado equivocado. "Abriste Hades ayer y no está en Jugando ahora. ¿Lo pasamos?" o "Hace 45 días que no abrís Celeste y sigue en Jugando ahora. ¿Ya lo terminaste?". Se responde con un click y se puede deshacer. Como máximo 3 por día, nunca mientras sincroniza, y nada cambia sin tu click. Se apagan, o se elige tu estado de "jugando", en ⚙ Configuración.
+- Ahora se reconocen estados como "Jugando", "Jugando ahora", "Terminado" o "Completado", así "¿Qué juego hoy?" también ofrece pasar el juego que abrís.
+- Atajos de teclado: tocá **/** en cualquier parte para ir a la búsqueda, y **Esc** para borrarla (o para cerrar el editor de estados y roles).
+
 ## [0.2.13] - 2026-12-03
 
 ### English

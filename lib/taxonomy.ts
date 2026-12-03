@@ -114,9 +114,10 @@ function reassign(tr: TrackingMap, k: Kind, from: string, to: string): TrackingM
  * (los nombres son del usuario: si los renombra a otra cosa, simplemente dejan de tener ese efecto).
  */
 const SPECIAL_ESTADOS = {
-  inProgress: ['en curso', 'in progress'],
-  paused: ['pausado', 'paused'],
-  dropped: ['abandonado', 'dropped'],
+  inProgress: ['en curso', 'in progress', 'jugando', 'jugando ahora', 'playing', 'now playing', 'currently playing'],
+  paused: ['pausado', 'paused', 'en pausa', 'on hold'],
+  dropped: ['abandonado', 'dropped', 'abandoned'],
+  finished: ['terminado', 'completado', 'finished', 'completed', 'beaten', 'done'],
 } as const;
 export type SpecialEstado = keyof typeof SPECIAL_ESTADOS;
 
@@ -128,3 +129,14 @@ export function estadoKind(estado: string): SpecialEstado | null {
 
 /** Nombre del estado "en curso" de esta taxonomía (en el idioma en que esté), si existe. */
 export const inProgressName = (t: Taxonomy) => t.estados.find((e) => estadoKind(e.name) === 'inProgress')?.name ?? null;
+
+/** Estado "jugando": el elegido en ⚙ (si todavía existe) o el detectado por nombre. */
+export function playingEstado(t: Taxonomy, chosen?: string): string | null {
+  if (chosen && t.estados.some((e) => e.name === chosen)) return chosen;
+  return inProgressName(t);
+}
+
+/** Primer estado de cada tipo especial (para ofrecerlos como respuesta). */
+export function estadoOfKind(t: Taxonomy, kind: SpecialEstado): string | null {
+  return t.estados.find((e) => estadoKind(e.name) === kind)?.name ?? null;
+}

@@ -3,7 +3,7 @@ import { send } from '@/lib/messages';
 import {
   exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, tagNamesItem, taxonomyItem, trackingItem,
 } from '@/lib/storage';
-import { displayName } from '@/lib/library';
+import { displayName, neverOpened } from '@/lib/library';
 import {
   DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
@@ -33,6 +33,8 @@ import { iconUrl } from '@/lib/steam';
 import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
 import { MoodOptionsPanel } from './MoodOptionsPanel';
+import { RemindersPanel } from './RemindersPanel';
+import { ReminderToast } from './ReminderToast';
 import { isAdult } from '@/lib/similarity';
 
 /** Al abrir la biblioteca se sincroniza solo si pasó más que esto desde la última vez. */
@@ -85,6 +87,9 @@ export function App() {
   });
   const [fRol, setFRol] = usePersistentState<string>('fRol', DEFAULT_FILTERS.rol);
   const [sort, setSort] = usePersistentState<Sort>('sort', 'horas');
+  // Solo comprados y nunca abiertos (ver neverOpened).
+  const [fNever, setFNever] = usePersistentState('fNever', false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState(1);
   const [showUnknown, setShowUnknown] = usePersistentState('showUnknown', false);
   // Editor de estados y roles, debajo de los filtros (ya no es configuración).
@@ -173,7 +178,7 @@ export function App() {
 
   const hidden = useMemo(() => hiddenSet(taxonomy), [taxonomy]);
 
-  const rows = useMemo(() => {
+  const [rows, neverCount] = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = base
       .map((l) => ({
@@ -186,6 +191,7 @@ export function App() {
         roles: tracking[l.appid]?.roles ?? [],
         notas: tracking[l.appid]?.notas ?? '',
         score: tracking[l.appid]?.personalScore,
+        never: neverOpened({ ...l, origin: l.origin ?? 'propio' }, games[l.appid]),
       }))
       .filter((r) =>
         (showUnknown || r.known) &&
@@ -200,18 +206,22 @@ export function App() {
       // Sin puntuar al final; a igual puntaje, por nombre.
       puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
     };
-    return list.sort(cmp[sort]);
-  }, [base, games, tracking, q, fEstados, hidden, fRol, sort, showUnknown, t]);
+    // El contador del chip cuenta lo que verías al activarlo (con los demás filtros aplicados).
+    const never = list.filter((r) => r.never);
+    return [(fNever ? never : list).sort(cmp[sort]), never.length] as const;
+  }, [base, games, tracking, q, fEstados, hidden, fRol, sort, showUnknown, fNever, t]);
+  /** Sin horas (sincronizado sin token ni API key) todo daría 0 minutos: el chip no tendría sentido. */
+  const hasHours = useMemo(() => Object.values(library).some((l) => l.minutes > 0), [library]);
 
   /** Juegos sin datos de la tienda ni nombre de respaldo (retirados, bloqueados por región…). */
   const unknownCount = useMemo(
     () => base.filter((l) => displayName(l, games[l.appid]) === null).length, [base, games]);
 
-  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstados.join('|'), fRol, sort, fOrigin, showUnknown]);
+  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstados.join('|'), fRol, sort, fOrigin, showUnknown, fNever]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstados.length > 0 || fRol !== DEFAULT_FILTERS.rol;
+  const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstados.length > 0 || fRol !== DEFAULT_FILTERS.rol || fNever;
   const resetFilters = () => {
-    setQ(''); setFOrigin(DEFAULT_FILTERS.origin); setFEstados([]); setFRol(DEFAULT_FILTERS.rol);
+    setQ(''); setFOrigin(DEFAULT_FILTERS.origin); setFEstados([]); setFRol(DEFAULT_FILTERS.rol); setFNever(false);
   };
 
   // ---- Selección y cambios en lote ----
@@ -308,6 +318,32 @@ export function App() {
   const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
   const hasLibrary = loaded && total > 0;
+
+  // Atajos: "/" enfoca la búsqueda; Esc la borra (o le saca el foco) y si no, cierra el editor de estados.
+  // Los paneles que ya cierran con Esc (⚙, cuenta) tienen prioridad: con uno abierto no se hace nada acá.
+  useEffect(() => {
+    const editable = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+    const onKey = (e: KeyboardEvent) => {
+      if (panel !== 'none' || !hasLibrary || e.ctrlKey || e.altKey || e.metaKey) return;
+      const search = searchRef.current;
+      if (e.key === '/' && !editable(e.target)) {
+        e.preventDefault();
+        if (tab !== 'biblioteca') setTab('biblioteca');
+        // Si hubo que cambiar de pestaña, el input recién aparece en el próximo render.
+        window.setTimeout(() => { searchRef.current?.focus(); searchRef.current?.select(); }, 0);
+      } else if (e.key === 'Escape') {
+        if (search && e.target === search) {
+          e.preventDefault();
+          if (q) setQ(''); else search.blur();
+        } else if (!editable(e.target) && showTaxo) {
+          setShowTaxo(false);
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [panel, hasLibrary, tab, q, showTaxo]);
   useEffect(() => {
     if (!hasLibrary) return;
     const id = window.setTimeout(() => setRowsEnter(false), 1000);
@@ -373,7 +409,7 @@ export function App() {
               title={t('taxonomy.editHelp')}>✎ {t('taxonomy.edit')}</button>
           </nav>
           <div className="filters">
-            <input placeholder={t('library.search')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input ref={searchRef} type="search" placeholder={t('library.search')} title={t('library.searchHelp')} value={q} onChange={(e) => setQ(e.target.value)} />
             <select value={fOrigin} onChange={(e) => setFOrigin(e.target.value as OriginFilter)}>
               {ORIGIN_FILTERS.map((v) => <option key={v} value={v}>{t(originFilterKey(v))}</option>)}
             </select>
@@ -388,6 +424,12 @@ export function App() {
               <option value="nombre">{t('library.sort.name')}</option>
               <option value="puntaje">{t('library.sort.rating')}</option>
             </select>
+            {hasHours && (
+              <button className={`chip never-chip ${fNever ? 'on' : ''}`} aria-pressed={fNever} onClick={() => setFNever((v) => !v)}
+                title={t('library.neverOpenedHelp')}>
+                {t('library.neverOpened')} {neverCount}
+              </button>
+            )}
             <span className="muted">{tn('common.games', rows.length)}</span>
             {filtersActive && (
               <button className="ghost small reset" onClick={resetFilters} title={t('library.resetHelp')}>
@@ -426,6 +468,7 @@ export function App() {
         </section>
         <RecsPanel />
         <MoodOptionsPanel />
+        <RemindersPanel taxonomy={taxonomy} />
         <ApiKeyPanel onSaved={setStatus} />
         <UpdatesPanel />
         <AboutPanel />
@@ -504,6 +547,8 @@ export function App() {
           {preview.node}
         </div>
       )}
+      <ReminderToast library={library} games={games} tracking={tracking} taxonomy={taxonomy}
+        active={hasLibrary && !busy} onUpdate={update} />
       <Footer />
     </main>
   );

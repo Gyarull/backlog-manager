@@ -276,7 +276,26 @@ button.icon.ghost.on { background: transparent; color: var(--accent); }
 tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: calc(min(var(--i, 0), 25) * 18ms); }
 @keyframes bm-row { from { opacity: 0; transform: translateY(4px); } }
 
+/* Recordatorio de estado: abajo a la derecha, uno por vez, sin tapar la tabla ni robar el foco. */
+.toast { position: fixed; right: 16px; bottom: 16px; z-index: 35; width: min(400px, calc(100vw - 32px)); display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 8px; background: #22354b; color: #e6eef5; box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.45; animation: bm-toast .25s ease-out both; }
+@keyframes bm-toast { from { opacity: 0; transform: translateY(10px); } }
+.toast-icon { flex: none; width: 32px; height: 32px; border-radius: 4px; }
+.toast-body { flex: 1; min-width: 0; }
+.toast-body p { margin: 0 0 10px; padding-right: 18px; }
+/* Botones del toast: misma altura y ancho parejo, como en las cartas. */
+.toast-actions { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 6px; }
+.toast-actions > button, .toast-actions > select { min-width: 0; height: 30px; padding: 0 8px; font-size: 13px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast-actions .span-all { grid-column: 1 / -1; }
+.toast-actions.confirm-row { grid-template-columns: 1fr auto; }
+.toast-actions.confirm-row > .ghost { padding: 0 16px; }
+.toast-actions.single { grid-template-columns: auto; justify-content: start; }
+.toast button.ghost { background: #2f4a63; }
+.toast-close { position: absolute; top: 6px; right: 6px; background: none; color: var(--muted); padding: 2px 6px; font-size: 13px; }
+.toast-close:hover { color: #fff; }
+.reminders-playing { margin-top: 8px; gap: 8px; }
+
 @media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
   .spinner { animation-duration: 2.4s; }
   .game-preview { transition: none; transform: none; }
   .fade-in, .status, .bulk-bar, .taxo-inline, tbody.rows-enter tr, .cards.game > .card { animation: none; }

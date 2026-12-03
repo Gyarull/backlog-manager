@@ -3,7 +3,7 @@ import {
   addEntry, type Kind, names, removeEntry, renameEntry, setRolDesc, setUnclassified, toggleOculto, togglePendiente, unclassified, usage,
 } from '@/lib/taxonomy';
 import { Tip } from '@/components/Tip';
-import { taxonomyItem, trackingItem } from '@/lib/storage';
+import { settingsItem, taxonomyItem, trackingItem } from '@/lib/storage';
 import type { Taxonomy, Tracking } from '@/lib/types';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
@@ -30,6 +30,9 @@ export function TaxonomyPanel({ taxonomy, tracking, unclassifiedCount, onChange 
     const [nt, tr] = renameEntry(taxonomy, tracking, k, from, to);
     await taxonomyItem.setValue(nt);
     await trackingItem.setValue(tr);
+    // Si era el estado "jugando" elegido en ⚙, la elección sigue al nuevo nombre.
+    const s = await settingsItem.getValue();
+    if (k === 'estado' && s.playingEstado === from) await settingsItem.setValue({ ...s, playingEstado: to.trim().replace(/\s+/g, ' ') });
   });
   // Confirmación en línea (evita borrar por un misclick).
   const [pending, setPending] = useState<{ k: Kind; name: string; moveTo: string } | null>(null);

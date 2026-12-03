@@ -137,6 +137,10 @@ export interface Settings {
   hideAdult?: boolean;
   /** "¿Qué juego hoy?": cartas boca abajo para revelar. Activado salvo que sea false. */
   cardGame?: boolean;
+  /** Recordatorios de estado en la biblioteca. Activados salvo que sea false. */
+  reminders?: boolean;
+  /** Estado que significa "jugando" (si falta, se detecta por nombre). */
+  playingEstado?: string;
 }
 
 export interface SimilarGame {
