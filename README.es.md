@@ -15,7 +15,9 @@ Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](
 - **¿Lo necesitás?** — En cada página de juego de la tienda de Steam aparece un panel con los juegos **parecidos que ya tenés**: horas jugadas, estado, roles y tags en común. Antes de comprar, sabés si ya tenés algo igual sin empezar.
 - **Tu biblioteca, sin planillas** — Sincroniza juegos, horas, última vez jugado y reseñas usando tu propia sesión de Steam. Distingue juegos **propios**, de tu **grupo familiar** y otros (demos, reembolsados).
 - **Estados y roles a tu medida** — Backlog, En curso, Pausado… y roles como Principal, Filler o Con Amigos (un juego puede tener varios). Todo editable, con descripciones. Elegís qué estados se recomiendan y podés ocultar los que no querés ver más (quedan a un filtro de distancia).
-- **¿Qué juego hoy?** — Elegís mood (Relajado, Historia, Adrenalina, Desafío, Pensar, Con amigos, Sorprendeme) y tiempo disponible; te sugiere 3 juegos **de tu biblioteca** y explica por qué.
+- **¿Qué juego hoy?** — Elegís mood (Relajado, Historia, Adrenalina, Desafío, Pensar, Con amigos, Sorprendeme) y tiempo disponible; te reparte 3 juegos **de tu biblioteca** como cartas boca abajo para revelar (se puede apagar), cada una con su % de afinidad y el porqué.
+- **Recordatorios de estado** — Un aviso chico y opcional cuando un juego parece estar en el estado equivocado: "Abriste Hades ayer y no está en Jugando. ¿Lo pasamos?" o "Hace 45 días que no abrís Celeste. ¿Ya lo terminaste?". Se responde con un click; nada cambia solo.
+- **Puntaje personal** — Puntuá cualquier juego de 1 a 5 estrellas y guardá tus notas. Filtrá por estado, rol o por los juegos que compraste y **nunca abriste**.
 - **Privado por diseño** — Sin servidores, sin cuentas, sin analíticas. Tus datos quedan en tu navegador. Ver [PRIVACIDAD.md](PRIVACIDAD.md).
 - **Respaldo automático** — Estados, roles y notas se respaldan en tu cuenta del navegador (Firefox Sync, Google o Microsoft) si tenés la sincronización activada, y se ofrecen para restaurar al reinstalar. Sin sincronización, desinstalar la extensión los borra: usá **Exportar** de vez en cuando.
 

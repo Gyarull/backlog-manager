@@ -108,13 +108,15 @@ Si la clave se filtra: borrarla en Google Cloud (Cuenta de servicio → Claves) 
 ```
 Before buying a game on Steam, see which similar games you already own — and actually play them.
 
-Backlog Manager syncs your Steam library with the session you already have in the browser (no password, no account) and adds two things:
+Backlog Manager syncs your Steam library with the session you already have in the browser (no password, no account) and adds four things:
 
 • "Do you really need it?" panel on every Steam store page: the most similar games you already own, with your hours, status and the tags they share. It also tells you when the game is already in your Steam Family library.
 
-• A library page for your backlog: statuses (Backlog, In progress, Paused, Played…), roles (Main, Filler, With friends), notes and a personal 1–5 star rating, with filters, bulk editing and search.
+• A library page for your backlog: statuses (Backlog, In progress, Paused, Played…) that you can recommend or hide, roles (Main, Filler, With friends), notes and a personal 1–5 star rating, with filters (including "never opened"), bulk editing and search.
 
-• "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and get suggestions from your own library, each one with the reasons behind it.
+• "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and reveal three face-down cards from your own library, each one with its % match and the reasons behind it.
+
+• Status reminders: a small, optional notice when a game seems to be in the wrong status ("You opened it yesterday and it isn't in Playing. Move it?"). One click answers; nothing changes on its own.
 
 Private by design
 • Everything stays in your browser. No servers, no tracking, no ads.
@@ -133,13 +135,15 @@ Not affiliated with Valve or Steam.
 ```
 Antes de comprar un juego en Steam, mirá qué juegos parecidos ya tenés, y jugalos.
 
-Backlog Manager sincroniza tu biblioteca de Steam con la sesión que ya tenés abierta en el navegador (sin contraseña ni cuentas nuevas) y suma tres cosas:
+Backlog Manager sincroniza tu biblioteca de Steam con la sesión que ya tenés abierta en el navegador (sin contraseña ni cuentas nuevas) y suma cuatro cosas:
 
 • Panel "¿Lo necesitás?" en cada página de la tienda de Steam: los juegos más parecidos que ya tenés, con tus horas, tu estado y las etiquetas en común. También te avisa si el juego ya está en la biblioteca de tu grupo familiar.
 
-• Una biblioteca para tu backlog: estados (Backlog, En curso, Pausado, Jugado…), roles (Principal, Filler, Con Amigos), notas y puntaje personal de 1 a 5 estrellas, con filtros, edición en lote y búsqueda.
+• Una biblioteca para tu backlog: estados (Backlog, En curso, Pausado, Jugado…) que podés recomendar u ocultar, roles (Principal, Filler, Con Amigos), notas y puntaje personal de 1 a 5 estrellas, con filtros (incluido "nunca abiertos"), edición en lote y búsqueda.
 
-• "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y recibí sugerencias de tu propia biblioteca, cada una con su explicación.
+• "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y revelá tres cartas boca abajo de tu propia biblioteca, cada una con su % de afinidad y su explicación.
+
+• Recordatorios de estado: un aviso chico y opcional cuando un juego parece estar en el estado equivocado ("Lo abriste ayer y no está en Jugando. ¿Lo pasamos?"). Se responde con un click; nada cambia solo.
 
 Privada por diseño
 • Todo queda en tu navegador. Sin servidores, sin rastreo, sin publicidad.

@@ -4,6 +4,26 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.3.0] - 2026-12-03
+
+Everything new since 0.2.9 (the 0.2.10–0.2.14 releases), in one place. · Todo lo nuevo desde la 0.2.9 (versiones 0.2.10 a 0.2.14), en un solo lugar.
+
+### English
+- **Status reminders**: a small notice in your library when a game seems to be in the wrong status ("You opened Hades yesterday and it isn't in Playing. Move it?" or "You haven't opened Celeste in 45 days. Did you finish it?"). One click answers, with undo; at most 3 a day, and nothing changes without your click. Turn them off in ⚙ Settings.
+- **Recommend and Hide** for each status: "to play" is now **Recommend**, and **Hide** is your blacklist: hidden games leave the All view and every recommendation. Unclassified games get their own row, and status filters can be combined.
+- **"What should I play today?" is a little card game**: suggestions are dealt face down and revealed with a click, or all at once with "Reveal all". You can turn it off in ⚙. Cards now show a "% match" with an explanation, **Play** launches the game if it's installed, and the buttons are clearer: Swap, Snooze 7 days, Never in this mood.
+- **Library**: each game shows its Steam icon, rest the mouse on a name to see its cover, a new **Never opened** filter shows games you bought and never launched, and the keyboard shortcuts **/** (search) and **Esc** (clear) work.
+- **Look and feel**: tooltips with the page's light-blue style, a loading animation on first load, and smooth transitions (turned off if your system asks for reduced motion).
+- Inside the Steam client's browser, the "Backlog Manager" link opens your backlog in your default browser.
+
+### Español
+- **Recordatorios de estado**: un aviso chico en la biblioteca cuando un juego parece estar en el estado equivocado ("Abriste Hades ayer y no está en Jugando. ¿Lo pasamos?" o "Hace 45 días que no abrís Celeste. ¿Ya lo terminaste?"). Se responde con un click y se puede deshacer; como máximo 3 por día, y nada cambia sin tu click. Se apagan en ⚙ Configuración.
+- **Recomendar y Ocultar** en cada estado: "por jugar" ahora se llama **Recomendar**, y **Ocultar** es tu lista negra: los juegos ocultos salen de la vista Todos y de todas las recomendaciones. Sin clasificar tiene su propia fila, y los filtros de estado se pueden combinar.
+- **"¿Qué juego hoy?" es un pequeño juego de cartas**: las sugerencias salen boca abajo y se revelan con un click, o todas juntas con "Revelar todas". Se puede apagar en ⚙. Las cartas muestran el "% de afinidad" con su explicación, **Jugar** abre el juego si está instalado, y los botones son más claros: Cambiar, Posponer 7 días, Nunca en este mood.
+- **Biblioteca**: cada juego muestra su ícono de Steam, al dejar el mouse sobre el nombre ves su portada, el nuevo filtro **Nunca abiertos** muestra lo que compraste y nunca abriste, y funcionan los atajos **/** (buscar) y **Esc** (borrar).
+- **Aspecto**: carteles con el estilo celeste de la página, animación de carga la primera vez y transiciones suaves (se apagan si el sistema pide reducir movimiento).
+- Dentro del navegador del cliente de Steam, el link "Backlog Manager" abre tu backlog en tu navegador predeterminado.
+
 ## [0.2.14] - 2026-12-03
 
 ### English
