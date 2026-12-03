@@ -4,6 +4,22 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.12] - 2026-12-03
+
+### English
+- Each game in the library now shows its Steam icon next to the name. Icons are fetched on the next sync.
+- Rest the mouse on a game's name to see its cover image.
+- Tooltips (notes, Recommend and Hide) have larger text and a light-blue border that matches the page. The note tooltip in the store panel looks the same.
+- The "N games without store data are hidden" notice moved to the bottom of the table.
+- While your library loads for the first time, the table shows a loading animation instead of an empty page.
+
+### Español
+- Cada juego de la biblioteca muestra su ícono de Steam junto al nombre. Los íconos se traen en la próxima sincronización.
+- Dejá el mouse sobre el nombre de un juego para ver su imagen de portada.
+- Los carteles (notas, Recomendar y Ocultar) tienen letra más grande y un borde celeste acorde a la página. El cartel de notas del panel de la tienda se ve igual.
+- El aviso "N juegos sin datos de la tienda están ocultos" pasó al pie de la tabla.
+- Mientras tu biblioteca se carga por primera vez, la tabla muestra una animación de carga en vez de una página vacía.
+
 ## [0.2.11] - 2026-12-03
 
 ### English

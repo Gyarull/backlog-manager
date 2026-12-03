@@ -185,7 +185,7 @@ export async function fetchItems(appids: number[], lang = 'spanish', cc = 'AR'):
     const body = {
       ids: appids.slice(i, i + ITEMS_BATCH).map((appid) => ({ appid })),
       context: { language: lang, country_code: cc },
-      data_request: { include_tag_count: 20, include_reviews: true, include_platforms: true },
+      data_request: { include_tag_count: 20, include_reviews: true, include_platforms: true, include_assets: true },
     };
     const j = await getJson(`${API}/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(body))}`);
     out.push(...parseItems(j));
@@ -209,10 +209,18 @@ export function parseItems(j: any, now = Date.now()): GameMeta[] {
         deck: it.platforms?.steam_deck_compat_category ?? 0,
         descriptors: Array.isArray(it.content_descriptorids) ? it.content_descriptorids : [],
         free: !!it.is_free,
+        icon: typeof it.assets?.community_icon === 'string' ? it.assets.community_icon : '',
         fetchedAt: now,
       } satisfies GameMeta;
     });
 }
+
+/** Ícono de 32×32 del juego (el hash viene de GetItems). */
+export const iconUrl = (appid: number, hash: string) =>
+  `https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/${appid}/${hash}.jpg`;
+
+/** Imagen de cabecera del juego (460×215); no necesita metadatos. */
+export const headerUrl = (appid: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
 
 export async function fetchTagNames(lang = 'spanish'): Promise<Record<number, string>> {
   return parseTagNames(await getJson(`${API}/IStoreService/GetTagList/v1/?language=${lang}`));

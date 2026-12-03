@@ -85,6 +85,8 @@ export const es = {
   'recs.hideAdultHelp': 'Usa la clasificación de contenido de la tienda de Steam (contenido sexual explícito). En tu biblioteca se siguen viendo, con la marca +18.',
   'config.back': 'Volver',
   'library.all': 'Todos',
+  'library.loading': 'Cargando tu biblioteca…',
+  'library.previewAlt': 'Imagen de {name}',
   'library.allHelp': 'Todos los juegos, sin los estados ocultos. Tocá los estados para combinarlos.',
   'library.hiddenChipHelp': 'Estado oculto: sus juegos no aparecen en Todos ni se recomiendan. Tocalo para verlos.',
   'library.hiddenRowHelp': '{estado} está oculto: este juego no aparece en Todos ni se recomienda.',

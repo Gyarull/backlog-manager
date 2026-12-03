@@ -29,6 +29,8 @@ import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
 import { TaxonomyPanel } from './TaxonomyPanel';
 import { hiddenSet, matchesEstados } from '@/lib/taxonomy';
+import { iconUrl } from '@/lib/steam';
+import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
 import { isAdult } from '@/lib/similarity';
 
@@ -102,6 +104,8 @@ export function App() {
     return () => ro.disconnect();
   }, []);
   const [undo, setUndo] = useState<{ prev: Record<number, Tracking>; label: string } | null>(null);
+  // Hasta leer el almacenamiento por primera vez no se sabe si hay biblioteca: se muestra la carga, no el cartel de vincular.
+  const [loaded, setLoaded] = useState(false);
 
   // Al cambiar de idioma se borran los avisos en pantalla (quedaron escritos en el idioma anterior).
   const firstLang = useRef(true);
@@ -122,7 +126,7 @@ export function App() {
     return last;
   };
   useEffect(() => {
-    load().then((last) => { if (Date.now() - last > AUTO_SYNC_AFTER_MS) doSync(true); });
+    load().then((last) => { setLoaded(true); if (Date.now() - last > AUTO_SYNC_AFTER_MS) doSync(true); });
   }, []);
 
   const doSync = async (auto = false, switchAccount = false) => {
@@ -301,6 +305,7 @@ export function App() {
   const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
   const estadoNames = taxonomy.estados.map((e) => e.name);
+  const preview = useGamePreview((appid) => t('library.previewAlt', { name: games[appid]?.name ?? String(appid) }));
   /** "Todos": la biblioteca sin los estados ocultos. */
   const visibleCount = base.length - [...hidden].reduce((n, e) => n + (counts[e] ?? 0), 0);
   // Valores huérfanos (p.ej. importados) se siguen mostrando para no perderlos.
@@ -381,12 +386,6 @@ export function App() {
               </button>
             )}
           </div>
-          {unknownCount > 0 && (
-            <p className="muted hint">
-              {tn(showUnknown ? 'library.unknownShown' : 'library.unknownHidden', unknownCount)}{' '}
-              <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? t('library.hideThem') : t('library.showThem')}</button>
-            </p>
-          )}
           {undo && (
             <div className="status confirm">
               ✓ {undo.label}.
@@ -422,7 +421,9 @@ export function App() {
         <AboutPanel />
       </ConfigDrawer>
 
-      {!total ? (
+      {!loaded || (!total && busy) ? (
+        <LoadingTable label={t('library.loading')} />
+      ) : !total ? (
         <section className="empty">
           <p>{rich('library.empty')}</p>
           <button onClick={() => setPanel('account')}>{t('library.linkCta')}</button>
@@ -451,7 +452,10 @@ export function App() {
                     <input type="checkbox" checked={selected.has(r.appid)} onChange={() => toggleOne(r.appid)} aria-label={t('library.selectGame', { name: r.name })} />
                   </td>
                   <td>
-                    <a href={`https://store.steampowered.com/app/${r.appid}`} target="_blank">{r.name}</a>
+                    <span className="game-name">
+                      <GameIcon appid={r.appid} hash={r.meta?.icon} />
+                      <a href={`https://store.steampowered.com/app/${r.appid}`} target="_blank" {...preview.bind(r.appid)}>{r.name}</a>
+                    </span>
                     {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{t(`library.badge.${r.origin}`)}</span>}
                     {games[r.appid] && isAdult(games[r.appid]!) && <span className="badge adult" title={t('library.adultHelp')}>+18</span>}
                   </td>
@@ -479,6 +483,13 @@ export function App() {
             </tbody>
           </table>
           <Pager page={page} total={rows.length} onPage={(p) => { setPage(p); window.scrollTo({ top: 0 }); }} />
+          {unknownCount > 0 && (
+            <p className="muted hint unknown-foot">
+              {tn(showUnknown ? 'library.unknownShown' : 'library.unknownHidden', unknownCount)}{' '}
+              <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? t('library.hideThem') : t('library.showThem')}</button>
+            </p>
+          )}
+          {preview.node}
         </>
       )}
       <Footer />
@@ -494,5 +505,32 @@ function EyeOff() {
       <circle cx="12" cy="12" r="3" />
       <path d="M3 3l18 18" />
     </svg>
+  );
+}
+
+/** Ícono del juego; si no hay o no carga, el mismo espacio vacío (los nombres quedan alineados). */
+function GameIcon({ appid, hash }: { appid: number; hash?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!hash || failed) return <span className="game-icon no-icon" aria-hidden="true" />;
+  return <img className="game-icon" src={iconUrl(appid, hash)} alt="" width={20} height={20} loading="lazy" onError={() => setFailed(true)} />;
+}
+
+/** Primera carga: una tabla de mentira desenfocada con un spinner encima. */
+function LoadingTable({ label }: { label: string }) {
+  return (
+    <div className="loading-table" role="status" aria-live="polite">
+      <div className="skeleton" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="sk-row">
+            <span className="sk sk-icon" /><span className="sk sk-name" style={{ width: `${30 + ((i * 17) % 25)}%` }} />
+            <span className="sk sk-num" /><span className="sk sk-num" /><span className="sk sk-sel" /><span className="sk sk-stars" />
+          </div>
+        ))}
+      </div>
+      <div className="loading-over">
+        <span className="spinner" aria-hidden="true" />
+        <span>{label}</span>
+      </div>
+    </div>
   );
 }

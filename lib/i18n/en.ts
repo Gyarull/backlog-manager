@@ -85,6 +85,8 @@ export const en: Record<keyof typeof es, string> = {
   'recs.hideAdultHelp': 'Uses the Steam store content descriptors (explicit sexual content). They still show in your library, marked +18.',
   'config.back': 'Back',
   'library.all': 'All',
+  'library.loading': 'Loading your library…',
+  'library.previewAlt': '{name} header image',
   'library.allHelp': 'Every game except hidden statuses. Click statuses to combine them.',
   'library.hiddenChipHelp': 'Hidden status: its games are not in All and are not recommended. Click it to see them.',
   'library.hiddenRowHelp': '{estado} is hidden: this game is not in All and is not recommended.',

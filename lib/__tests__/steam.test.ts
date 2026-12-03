@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import items from '../../fixtures/steam/IStoreBrowseService-GetItems.json';
 import tagList from '../../fixtures/steam/IStoreService-GetTagList.json';
-import { parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseLoginCookie, parseProfileXml, parseWebApiToken, steamIdFromToken } from '../steam';
+import { headerUrl, iconUrl, parseItems, parseOwnedAppIds, parsePlaytimes, parseTagNames, parseLoginCookie, parseProfileXml, parseWebApiToken, steamIdFromToken } from '../steam';
 
 describe('parsers de Steam', () => {
   it('GetItems -> GameMeta con tags, reseñas y Deck', () => {
@@ -13,6 +13,17 @@ describe('parsers de Steam', () => {
     expect(hades).toMatchObject({ descriptors: [], free: false });
     expect(parseItems({ response: { store_items: [{ success: 1, appid: 9, content_descriptorids: [1, 2, 5], is_free: true }] } })[0])
       .toMatchObject({ descriptors: [1, 2, 5], free: true });
+  });
+
+  it('GetItems -> ícono (assets.community_icon) y URLs de imágenes', () => {
+    const [con, sin] = parseItems({ response: { store_items: [
+      { success: 1, appid: 374320, assets: { community_icon: '7abe1a33' } },
+      { success: 1, appid: 9 },
+    ] } });
+    expect(con!.icon).toBe('7abe1a33');
+    expect(sin!.icon).toBe('');
+    expect(iconUrl(374320, '7abe1a33')).toBe('https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/374320/7abe1a33.jpg');
+    expect(headerUrl(374320)).toBe('https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg');
   });
 
   it('GetTagList -> id a nombre', () => {

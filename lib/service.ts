@@ -36,7 +36,7 @@ export async function unlinkAccount(): Promise<void> {
 const META_TTL = 7 * 24 * 3600 * 1000;
 
 const unknownMeta = (appid: number): GameMeta => ({
-  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, descriptors: [], free: false,
+  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, descriptors: [], free: false, icon: '',
   fetchedAt: Date.now(),
 });
 
@@ -139,7 +139,7 @@ async function refreshMetadata(appids: number[], lang: string): Promise<number> 
   const langChanged = (await metaLangItem.getValue()) !== lang;
   const stale = appids.filter((id) => {
     const g = games[id];
-    return langChanged || !g || g.type === undefined || (!!g.name && g.descriptors === undefined) || Date.now() - g.fetchedAt > META_TTL;
+    return langChanged || !g || g.type === undefined || (!!g.name && (g.descriptors === undefined || g.icon === undefined)) || Date.now() - g.fetchedAt > META_TTL;
   });
   if (!stale.length) return 0;
   const found = new Set<number>();
@@ -149,7 +149,7 @@ async function refreshMetadata(appids: number[], lang: string): Promise<number> 
   for (const id of stale) {
     if (found.has(id)) continue;
     if (!games[id]?.name) games[id] = unknownMeta(id);
-    else games[id] = { descriptors: [], free: false, ...games[id], fetchedAt: Date.now() }; // conserva lo que había
+    else games[id] = { descriptors: [], free: false, icon: '', ...games[id], fetchedAt: Date.now() }; // conserva lo que había
   }
   await gamesItem.setValue(games);
   if (langChanged) await metaLangItem.setValue(lang); // recién ahora: si falló la red, se reintenta

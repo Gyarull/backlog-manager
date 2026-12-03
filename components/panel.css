@@ -27,11 +27,14 @@
 .bm-panel .my-score { color: #e8c547; cursor: help; }
 .bm-panel .note { position: relative; display: inline-block; vertical-align: -2px; color: #66c0f4; cursor: help; outline: none; }
 .bm-panel .note svg { display: block; }
-.bm-panel .note-tip { position: absolute; top: calc(100% + 7px); right: -6px; z-index: 10;
-  width: max-content; max-width: 280px; padding: 6px 10px; border-radius: 4px; background: #000; color: #fff;
-  font-size: 12px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
-  box-shadow: 0 2px 8px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
-.bm-panel .note-tip::after { content: ''; position: absolute; bottom: 100%; right: 8px; border: 5px solid transparent; border-bottom-color: #000; }
+/* Mismo estilo que los tooltips de la extensión: fondo del tema, borde celeste y flecha con borde. */
+.bm-panel .note-tip { position: absolute; top: calc(100% + 9px); right: -6px; z-index: 10;
+  width: max-content; max-width: 300px; padding: 8px 12px; border-radius: 6px; background: #0f1923; color: #e6eef5;
+  border: 1px solid #66c0f4; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+  box-shadow: 0 0 0 3px rgba(102,192,244,.12), 0 8px 22px rgba(0,0,0,.55); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.bm-panel .note-tip::before, .bm-panel .note-tip::after { content: ''; position: absolute; bottom: 100%; border: solid transparent; }
+.bm-panel .note-tip::before { right: 8px; border-width: 7px; border-bottom-color: #66c0f4; }
+.bm-panel .note-tip::after { right: 9px; border-width: 6px; border-bottom-color: #0f1923; }
 .bm-panel .note:hover .note-tip, .bm-panel .note:focus .note-tip { opacity: 1; visibility: visible; }
 /* Sin biblioteca: cuenta y sincronización, como en la extensión. */
 .bm-panel .account-block p { margin: 4px 0 8px; }

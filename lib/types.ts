@@ -86,6 +86,8 @@ export interface GameMeta {
   descriptors?: number[];
   /** Gratis (free-to-play). */
   free?: boolean;
+  /** Hash del ícono de la comunidad ('' si no tiene). Falta en metadatos viejos: se vuelven a pedir. */
+  icon?: string;
   fetchedAt: number;
 }
 
