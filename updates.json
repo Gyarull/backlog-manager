@@ -3,8 +3,8 @@
     "backlog-manager@gyarull": {
       "updates": [
         {
-          "version": "0.2.14",
-          "update_link": "https://github.com/Gyarull/backlog-manager/releases/download/v0.2.14/backlog-manager-firefox.xpi"
+          "version": "0.3.0",
+          "update_link": "https://github.com/Gyarull/backlog-manager/releases/download/v0.3.0/backlog-manager-firefox.xpi"
         }
       ]
     }
