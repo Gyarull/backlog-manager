@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.2.13] - 2026-12-03
+
+### English
+- "What should I play today?" is now a little card game: suggestions are dealt face down and you reveal each one with a click. Impatient? "Reveal all" flips them at once. A card you ask to swap ("Another") arrives already face up.
+- Don't like it? Turn it off in ⚙ Settings › What should I play today?. With your system's "reduce motion" setting on, cards always come face up and animations are turned off.
+- Clearer cards: the green number now reads "69% match", with a tooltip explaining what it combines. **Play** launches the game if it's installed (otherwise Steam offers to install it). The other buttons are now **Swap**, **Snooze 7 days** and **Never in this mood**, laid out in two tidy rows.
+- Smoother transitions: switching tabs fades, library rows slide in the first time the table appears, and panels and notices fade in.
+
+### Español
+- "¿Qué juego hoy?" ahora es un pequeño juego de cartas: las sugerencias salen boca abajo y revelás cada una con un click. ¿Impaciente? "Revelar todas" las da vuelta de una. La carta que pedís cambiar ("Otro") llega ya revelada.
+- ¿No te gusta? Se apaga en ⚙ Configuración › ¿Qué juego hoy?. Con "reducir movimiento" activado en el sistema, las cartas siempre salen reveladas y no hay animaciones.
+- Cartas más claras: el número verde ahora dice "69 % afinidad", con un cartel que explica qué combina. **Jugar** abre el juego si está instalado (si no, Steam te ofrece instalarlo). Los demás botones ahora son **Cambiar**, **Posponer 7 días** y **Nunca en este mood**, ordenados en dos filas prolijas.
+- Transiciones más suaves: el cambio de pestaña hace un fundido, las filas de la biblioteca entran escalonadas la primera vez que aparece la tabla, y los paneles y avisos aparecen suavemente.
+
 ## [0.2.12] - 2026-12-03
 
 ### English

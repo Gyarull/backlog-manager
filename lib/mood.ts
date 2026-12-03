@@ -205,5 +205,6 @@ export function pickVaried(list: Pick[], n = 3, k = 10, rand = Math.random): Pic
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
 /** Links: biblioteca del cliente de Steam y tienda. */
-export const steamLibraryUrl = (appid: number) => `steam://nav/games/details/${appid}`;
+/** Lanza el juego si está instalado; si no, Steam ofrece instalarlo. */
+export const steamRunUrl = (appid: number) => `steam://run/${appid}`;
 export const storeUrl = (appid: number) => `https://store.steampowered.com/app/${appid}`;

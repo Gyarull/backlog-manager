@@ -135,6 +135,8 @@ export interface Settings {
   language?: 'auto' | 'es' | 'en';
   /** Ocultar juegos +18 (contenido sexual) en las recomendaciones. Activado salvo que sea false. */
   hideAdult?: boolean;
+  /** "¿Qué juego hoy?": cartas boca abajo para revelar. Activado salvo que sea false. */
+  cardGame?: boolean;
 }
 
 export interface SimilarGame {

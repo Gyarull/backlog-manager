@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  candidates, DEFAULT_MOODS, pickVaried, steamLibraryUrl, storeUrl, type Mood, type Pick, type Reason, type TimeSlot,
+  candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type Mood, type Pick, type Reason, type TimeSlot,
 } from '@/lib/mood';
-import { moodFeedbackItem, snoozedItem } from '@/lib/storage';
+import { moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
 import { inProgressName, pendingSet } from '@/lib/taxonomy';
 import type { GameMeta, LibraryEntry, Taxonomy, Tracking } from '@/lib/types';
 import { useI18n, type I18n } from '@/components/i18n';
+import { Tip } from '@/components/Tip';
 
 interface Props {
   library: Record<number, LibraryEntry>;
@@ -18,6 +19,19 @@ interface Props {
 
 const TIMES: TimeSlot[] = ['corto', 'sesion', 'largo'];
 const SNOOZE_DAYS = 7;
+
+/** "Reducir movimiento" del sistema: con eso activo, las cartas salen ya reveladas. */
+function useReducedMotion(): boolean {
+  const query = '(prefers-reduced-motion: reduce)';
+  const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return reduced;
+}
 
 /** Texto de una razón de sugerencia en el idioma de la interfaz. */
 function reasonText({ t, locale }: I18n, r: Reason): string {
@@ -43,6 +57,21 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [rest, setRest] = useState<Pick[]>([]);
   const [played, setPlayed] = useState<number | null>(null);
+  // Minijuego de cartas: las sugerencias salen boca abajo y se revelan con un click.
+  const [cardSetting, setCardSetting] = useState(true);
+  const reducedMotion = useReducedMotion();
+  const cardGame = cardSetting && !reducedMotion;
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const [deal, setDeal] = useState(0);
+  const revealTimers = useRef<number[]>([]);
+  const cardRefs = useRef(new Map<number, HTMLElement>());
+  const clearRevealTimers = () => { revealTimers.current.forEach((id) => window.clearTimeout(id)); revealTimers.current = []; };
+
+  useEffect(() => {
+    settingsItem.getValue().then((s) => setCardSetting(s.cardGame !== false));
+    const off = settingsItem.watch((s) => setCardSetting(s?.cardGame !== false));
+    return () => { off(); clearRevealTimers(); };
+  }, []);
 
   // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
   useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily]);
@@ -58,16 +87,39 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
     );
     const chosen = pickVaried(list, 3, m.id === 'sorpresa' ? 30 : 10);
     const ids = new Set(chosen.map((p) => p.appid));
+    clearRevealTimers();
+    setRevealed(new Set());
+    setDeal((d) => d + 1);
     setPicks(chosen);
     setRest(list.filter((p) => !ids.has(p.appid)));
     setPlayed(null);
   };
 
-  /** Reemplaza una tarjeta por otra del resto (variada). */
+  /** Reemplaza una tarjeta por otra del resto (variada). La nueva llega ya revelada. */
   const replace = (appid: number) => {
     const [next] = pickVaried(rest, 1, 10);
     setPicks((cur) => (cur ?? []).flatMap((p) => (p.appid !== appid ? [p] : next ? [next] : [])));
-    if (next) setRest((r) => r.filter((p) => p.appid !== next.appid));
+    if (next) {
+      setRest((r) => r.filter((p) => p.appid !== next.appid));
+      setRevealed((s) => new Set(s).add(next.appid));
+    }
+  };
+
+  const isRevealed = (appid: number) => !cardGame || revealed.has(appid);
+  const hiddenCards = (picks ?? []).filter((p) => !isRevealed(p.appid));
+
+  /** Da vuelta una carta y lleva el foco a su botón Jugar (para seguir con el teclado). */
+  const reveal = (appid: number, focus = false) => {
+    setRevealed((s) => new Set(s).add(appid));
+    if (focus) window.setTimeout(() => cardRefs.current.get(appid)?.querySelector<HTMLElement>('.card-front .actions .btn')?.focus(), 60);
+  };
+
+  /** Para los impacientes: da vuelta las que faltan, una tras otra. */
+  const revealAll = () => {
+    clearRevealTimers();
+    hiddenCards.forEach((p, n) => {
+      revealTimers.current.push(window.setTimeout(() => reveal(p.appid), n * 120));
+    });
   };
 
   const feedback = async (appid: number, kind: 'blocked' | 'liked') => {
@@ -111,17 +163,37 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         <button className={`chip ${includeFamily ? 'on' : ''}`} aria-pressed={includeFamily} onClick={() => setIncludeFamily((v) => !v)}
           title={t('mood.familyHelp')}>{t('mood.family')}</button>
         <span className="spacer" />
+        {hiddenCards.length > 0 && (
+          <button className="ghost reveal-all" onClick={revealAll}>✨ {t('mood.revealAll')}</button>
+        )}
         <button className="ghost" onClick={() => suggest()} title={t('mood.othersHelp')}>🎲 {t('mood.others')}</button>
       </div>
 
       {picks && !picks.length && <p className="status">{rich('mood.empty')}</p>}
 
-      <div className="cards">
-        {picks?.map((p) => (
-          <article key={p.appid} className="card">
-            <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${p.appid}/header.jpg`} alt="" loading="lazy" />
+      <div className={`cards ${cardGame ? 'game' : ''}`} key={deal}>
+        {picks?.map((p, n) => {
+          const open = isRevealed(p.appid);
+          return (
+          <article key={p.appid} ref={(el) => { if (el) cardRefs.current.set(p.appid, el); else cardRefs.current.delete(p.appid); }}
+            className={`card ${cardGame ? 'flip' : ''} ${open ? 'open' : ''}`} style={{ '--i': n } as React.CSSProperties}>
+            {cardGame && (
+              <button className="card-back" onClick={() => reveal(p.appid, true)} aria-label={t('mood.revealCard', { n: n + 1 })}
+                tabIndex={open ? -1 : 0} aria-hidden={open || undefined}>
+                <span className="card-back-emoji" aria-hidden="true">{mood.emoji}</span>
+                <span className="card-back-q" aria-hidden="true">?</span>
+                <span className="card-back-hint">{t('mood.cardBack')}</span>
+              </button>
+            )}
+            <div className="card-front" inert={!open || undefined} aria-hidden={!open || undefined}>
+            <img src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${p.appid}/header.jpg`} alt="" />
             <div className="card-body">
-              <h3>{p.name} <span className="score">{p.score}</span></h3>
+              <h3>
+                <span className="card-title">{p.name}</span>
+                <Tip text={t('mood.affinityHelp')} align="right">
+                  <span className="score" tabIndex={0}>{t('mood.affinity', { n: Math.min(100, p.score) })}</span>
+                </Tip>
+              </h3>
               <p className="muted">{played_(p.minutes)} · {p.estado || t('common.unclassified')}</p>
               <ul>{p.reasons.map((r) => { const s = reasonText(i, r); return <li key={s}>{s}</li>; })}</ul>
               {played === p.appid && inProgress && p.estado !== inProgress ? (
@@ -132,17 +204,23 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
                 </div>
               ) : (
                 <div className="actions">
-                  <a className="btn" href={steamLibraryUrl(p.appid)} title={t('mood.playHelp')}
-                    onClick={() => { feedback(p.appid, 'liked'); setPlayed(p.appid); }}>{t('mood.play')}</a>
-                  <a className="btn ghost" href={storeUrl(p.appid)} target="_blank">{t('mood.store')}</a>
-                  <button className="ghost small" onClick={() => replace(p.appid)}>{t('mood.another')}</button>
-                  <button className="ghost small" onClick={() => snooze(p.appid)} title={t('mood.snoozeHelp', { n: SNOOZE_DAYS })}>{t('mood.snooze')}</button>
-                  <button className="ghost small" onClick={() => { feedback(p.appid, 'blocked'); replace(p.appid); }} title={t('mood.blockHelp')}>{t('mood.block')}</button>
+                  <div className="actions-main">
+                    <a className="btn" href={steamRunUrl(p.appid)} title={t('mood.playHelp')}
+                      onClick={() => { feedback(p.appid, 'liked'); setPlayed(p.appid); }}>▶ {t('mood.play')}</a>
+                    <a className="btn ghost" href={storeUrl(p.appid)} target="_blank">{t('mood.store')}</a>
+                  </div>
+                  <div className="actions-more">
+                    <button className="ghost small" onClick={() => replace(p.appid)} title={t('mood.anotherHelp')}>{t('mood.another')}</button>
+                    <button className="ghost small" onClick={() => snooze(p.appid)} title={t('mood.snoozeHelp', { n: SNOOZE_DAYS })}>{t('mood.snooze', { n: SNOOZE_DAYS })}</button>
+                    <button className="ghost small" onClick={() => { feedback(p.appid, 'blocked'); replace(p.appid); }} title={t('mood.blockHelp')}>{t('mood.block')}</button>
+                  </div>
                 </div>
               )}
             </div>
+            </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

@@ -32,6 +32,7 @@ import { hiddenSet, matchesEstados } from '@/lib/taxonomy';
 import { iconUrl } from '@/lib/steam';
 import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
+import { MoodOptionsPanel } from './MoodOptionsPanel';
 import { isAdult } from '@/lib/similarity';
 
 /** Al abrir la biblioteca se sincroniza solo si pasó más que esto desde la última vez. */
@@ -106,6 +107,8 @@ export function App() {
   const [undo, setUndo] = useState<{ prev: Record<number, Tracking>; label: string } | null>(null);
   // Hasta leer el almacenamiento por primera vez no se sabe si hay biblioteca: se muestra la carga, no el cartel de vincular.
   const [loaded, setLoaded] = useState(false);
+  // Entrada escalonada de filas: solo la primera vez que se ve la tabla (paginar o filtrar no anima).
+  const [rowsEnter, setRowsEnter] = useState(true);
 
   // Al cambiar de idioma se borran los avisos en pantalla (quedaron escritos en el idioma anterior).
   const firstLang = useRef(true);
@@ -304,6 +307,12 @@ export function App() {
   const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? 'none' : p));
   const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
+  const hasLibrary = loaded && total > 0;
+  useEffect(() => {
+    if (!hasLibrary) return;
+    const id = window.setTimeout(() => setRowsEnter(false), 1000);
+    return () => window.clearTimeout(id);
+  }, [hasLibrary]);
   const estadoNames = taxonomy.estados.map((e) => e.name);
   const preview = useGamePreview((appid) => t('library.previewAlt', { name: games[appid]?.name ?? String(appid) }));
   /** "Todos": la biblioteca sin los estados ocultos. */
@@ -416,6 +425,7 @@ export function App() {
           <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} />
         </section>
         <RecsPanel />
+        <MoodOptionsPanel />
         <ApiKeyPanel onSaved={setStatus} />
         <UpdatesPanel />
         <AboutPanel />
@@ -429,9 +439,11 @@ export function App() {
           <button onClick={() => setPanel('account')}>{t('library.linkCta')}</button>
         </section>
       ) : tab === 'mood' ? (
-        <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
+        <div key="mood" className="fade-in">
+          <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
+        </div>
       ) : (
-        <>
+        <div key="lib" className="fade-in">
           <table>
             <thead>
               <tr>
@@ -443,9 +455,9 @@ export function App() {
                 <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th><th>{t('library.col.last')}</th><th>{t('library.col.reviews')}</th>
                 <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th className="note-col">{t('library.col.notes')}</th></tr>
             </thead>
-            <tbody>
-              {pageRows.map((r) => (
-                <tr key={r.appid} className={selected.has(r.appid) ? 'selected' : ''}>
+            <tbody className={rowsEnter ? 'rows-enter' : undefined}>
+              {pageRows.map((r, idx) => (
+                <tr key={r.appid} className={selected.has(r.appid) ? 'selected' : ''} style={{ '--i': idx } as React.CSSProperties}>
                   <td className="sel" onMouseDown={(e) => onSelDown(e, r.appid)} onMouseEnter={() => onSelEnter(r.appid)}
                     title={t('library.selectHelp')}>
                     {/* El mouse lo maneja la celda; la casilla queda para el teclado (Espacio). */}
@@ -490,7 +502,7 @@ export function App() {
             </p>
           )}
           {preview.node}
-        </>
+        </div>
       )}
       <Footer />
     </main>
