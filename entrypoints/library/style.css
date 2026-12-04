@@ -286,8 +286,31 @@ button.icon.ghost.on { background: transparent; color: var(--accent); }
 tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: calc(min(var(--i, 0), 25) * 18ms); }
 @keyframes bm-row { from { opacity: 0; transform: translateY(4px); } }
 
-/* Recordatorio de estado: abajo a la derecha, uno por vez, sin tapar la tabla ni robar el foco. */
-.toast { position: fixed; right: 16px; bottom: 16px; z-index: 35; width: min(400px, calc(100vw - 32px)); display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 8px; background: #22354b; color: #e6eef5; box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.45; animation: bm-toast .25s ease-out both; }
+/* Notificaciones: campanita abajo a la derecha; el aviso nuevo salta arriba de ella y la pila se abre ahí mismo. */
+.notif { position: fixed; right: 16px; bottom: 16px; z-index: 60; /* arriba del panel de configuración: los avisos de respaldo salen desde ahí */ display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.notif > * { pointer-events: auto; }
+.notif-bell { position: relative; width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: #22354b; color: var(--muted); box-shadow: 0 6px 18px rgba(0,0,0,.5); opacity: .75; transition: opacity .15s, color .15s; }
+.notif-bell:hover, .notif-bell:focus-visible, .notif-bell.on, .notif-bell.unread { opacity: 1; color: #e6eef5; }
+.notif-bell.unread { color: var(--accent); }
+.notif-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent); color: #0f1923; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+/* Sincronizando: un anillo que gira alrededor de la campanita. */
+.notif-bell.busy::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--accent); animation: bm-spin 1s linear infinite; }
+.notif-pop { width: min(400px, calc(100vw - 32px)); }
+/* Pila abierta: globitos sueltos, sin panel que los una. Si no entran, se desplaza (el más nuevo queda abajo). */
+.notif-stack { width: min(400px, calc(100vw - 32px)); max-height: min(72vh, 640px); overflow-y: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 28px 6px 4px; margin: -28px -6px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px); }
+.notif-stack::-webkit-scrollbar { display: none; }
+.notif-stack > .toast { flex: none; animation: bm-toast .2s ease-out both; }
+.notif-clear { flex: none; padding: 4px 12px; border-radius: 14px; font-size: 12px; background: #22354b; color: var(--muted); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+.notif-clear:hover { color: #fff; }
+.toast.msg { align-items: flex-start; }
+.toast.msg .toast-body p { margin-bottom: 0; }
+.toast.msg .toast-body .btn { margin-top: 8px; display: inline-block; }
+.msg-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: italic 700 12px Georgia, serif; background: rgba(102,192,244,.18); color: var(--accent); margin-top: 1px; }
+.toast.msg.error { box-shadow: inset 3px 0 #e57373, 0 12px 32px rgba(0,0,0,.55); }
+.toast.msg.error .msg-mark { background: rgba(229,115,115,.18); color: #e57373; font-style: normal; font-family: inherit; }
+
+/* Tarjeta de notificación (sugerencia de estado o aviso). */
+.toast { position: relative; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 8px; background: #22354b; color: #e6eef5; box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.45; animation: bm-toast .25s ease-out both; }
 @keyframes bm-toast { from { opacity: 0; transform: translateY(10px); } }
 .toast-icon { flex: none; width: 32px; height: 32px; border-radius: 4px; }
 .toast-body { flex: 1; min-width: 0; }
@@ -305,7 +328,8 @@ tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: cal
 .reminders-playing { margin-top: 8px; gap: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast { animation: none; }
+  .toast, .notif-stack > .toast { animation: none; }
+  .notif-bell.busy::after { animation-duration: 3s; }
   .spinner { animation-duration: 2.4s; }
   .game-preview { transition: none; transform: none; }
   .fade-in, .status, .bulk-bar, .taxo-inline, tbody.rows-enter tr, .cards.game > .card { animation: none; }

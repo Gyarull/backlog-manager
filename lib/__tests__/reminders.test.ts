@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  countShown, DAILY_MAX, EMPTY_MEMORY, pendingReminders, remainingToday, type ReminderInput, type ReminderMemory,
+  EMPTY_MEMORY, markSeen, pendingReminders, unseenReminders, type ReminderInput, type ReminderMemory,
 } from '../reminders';
 import { playingEstado } from '../taxonomy';
 import type { GameMeta, LibraryEntry, Origin, Taxonomy, Tracking } from '../types';
@@ -116,12 +116,26 @@ describe('pendingReminders', () => {
   });
 });
 
-describe('tope diario', () => {
-  it('cuenta los mostrados del día y se reinicia al cambiar de día', () => {
-    let m = EMPTY_MEMORY;
-    expect(remainingToday(m, NOW)).toBe(DAILY_MAX);
-    m = countShown(countShown(m, NOW), NOW);
-    expect(remainingToday(m, NOW)).toBe(DAILY_MAX - 2);
-    expect(remainingToday(m, NOW + DAY)).toBe(DAILY_MAX);
+describe('vistas en la pila de notificaciones', () => {
+  it('una sugerencia vista deja de contar como sin leer hasta que haya actividad nueva', () => {
+    const base = input([
+      { appid: 1, estado: 'Backlog', minutes: 60, daysAgo: 2 },
+      { appid: 2, estado: 'Backlog', minutes: 60, daysAgo: 3 },
+    ]);
+    const list = pendingReminders(base);
+    expect(unseenReminders(list, EMPTY_MEMORY, base.library).map((r) => r.appid)).toEqual([1, 2]);
+    const seen = markSeen(EMPTY_MEMORY, list, base.library);
+    expect(unseenReminders(list, seen, base.library)).toEqual([]);
+    // Lo volvió a abrir: vuelve a contar como sin leer (y sigue pendiente).
+    const again = input([{ appid: 1, estado: 'Backlog', minutes: 90, daysAgo: 0 }, { appid: 2, estado: 'Backlog', minutes: 60, daysAgo: 3 }], seen);
+    expect(unseenReminders(pendingReminders(again), seen, again.library).map((r) => r.appid)).toEqual([1]);
+  });
+
+  it('memorias de versiones anteriores (sin seen ni tope diario) siguen funcionando', () => {
+    const old = { answered: {}, until: {}, day: '2026-12-01', shown: 3 } as unknown as ReminderMemory;
+    const base = input([{ appid: 1, estado: 'Backlog', minutes: 60, daysAgo: 2 }], old);
+    const list = pendingReminders(base);
+    expect(list.map((r) => r.appid)).toEqual([1]);
+    expect(unseenReminders(list, old, base.library)).toHaveLength(1);
   });
 });

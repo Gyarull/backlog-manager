@@ -13,8 +13,8 @@ export const NEW_DAYS = 14;
 export const NEW_MIN_MINUTES = 1;
 /** B: días sin abrirlo estando en "jugando". */
 export const IDLE_DAYS = 30;
-/** Máximo de recordatorios que se muestran por día. */
-export const DAILY_MAX = 3;
+/** Máximo de sugerencias en la pila de notificaciones. */
+export const REMINDERS_MAX = 10;
 
 const DAY = 86400_000;
 
@@ -28,26 +28,24 @@ export interface ReminderMemory {
   answered: Record<string, number>;
   /** `${appid}` -> epoch ms hasta cuando no se pregunta "¿lo dejaste?" ("Sigo jugando"). */
   until: Record<string, number>;
-  /** Día (YYYY-MM-DD local) y cuántos se mostraron ese día. */
-  day: string;
-  shown: number;
+  /**
+   * reminderKey -> lastPlayed (s) cuando se vio en la pila de notificaciones: ya no cuenta como sin leer
+   * (vuelve a contar si hay actividad nueva). Falta en memorias de versiones anteriores.
+   */
+  seen?: Record<string, number>;
 }
-export const EMPTY_MEMORY: ReminderMemory = { answered: {}, until: {}, day: '', shown: 0 };
+export const EMPTY_MEMORY: ReminderMemory = { answered: {}, until: {}, seen: {} };
 
 export const reminderKey = (r: { appid: number; kind: ReminderKind }) => `${r.appid}:${r.kind}`;
-export const dayKey = (now: number) => {
-  const d = new Date(now);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+/** Sugerencias que todavía no se vieron en la pila (nuevas, o con actividad nueva desde que se vieron). */
+export function unseenReminders(list: Reminder[], memory: ReminderMemory, library: Record<number, LibraryEntry>): Reminder[] {
+  return list.filter((r) => memory.seen?.[reminderKey(r)] !== (library[r.appid]?.lastPlayed ?? 0));
+}
 
-/** Cuántos quedan por mostrar hoy. */
-export const remainingToday = (m: ReminderMemory, now: number) => Math.max(0, DAILY_MAX - (m.day === dayKey(now) ? m.shown : 0));
-
-/** Memoria con un recordatorio más mostrado hoy. */
-export const countShown = (m: ReminderMemory, now: number): ReminderMemory => {
-  const day = dayKey(now);
-  return { ...m, day, shown: (m.day === day ? m.shown : 0) + 1 };
-};
+/** Memoria con estas sugerencias marcadas como vistas. Solo guarda las pendientes: las viejas se descartan. */
+export function markSeen(memory: ReminderMemory, list: Reminder[], library: Record<number, LibraryEntry>): ReminderMemory {
+  return { ...memory, seen: Object.fromEntries(list.map((r) => [reminderKey(r), library[r.appid]?.lastPlayed ?? 0])) };
+}
 
 export interface ReminderInput {
   library: Record<number, LibraryEntry>;

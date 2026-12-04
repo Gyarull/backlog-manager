@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DAILY_MAX, IDLE_DAYS, STARTED_DAYS } from '@/lib/reminders';
+import { IDLE_DAYS, STARTED_DAYS } from '@/lib/reminders';
 import { settingsItem } from '@/lib/storage';
 import { inProgressName, playingEstado } from '@/lib/taxonomy';
 import type { Settings, Taxonomy } from '@/lib/types';
@@ -30,7 +30,7 @@ export function RemindersPanel({ taxonomy }: { taxonomy: Taxonomy }) {
         <input type="checkbox" checked={enabled} onChange={() => save({ reminders: !enabled })} />
         {t('reminders.enable')}
       </label>
-      <p className="muted small-text">{t('reminders.help', { started: STARTED_DAYS, idle: IDLE_DAYS, max: DAILY_MAX })}</p>
+      <p className="muted small-text">{t('reminders.help', { started: STARTED_DAYS, idle: IDLE_DAYS })}</p>
       <label className="check reminders-playing">
         {t('reminders.playingLabel')}
         <select value={value} onChange={(e) => save({ playingEstado: e.target.value || undefined })} disabled={!enabled}>

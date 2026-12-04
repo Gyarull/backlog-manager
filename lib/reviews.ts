@@ -26,7 +26,7 @@ export function parseReviewList(html: string): ReviewRef[] {
  */
 export function parseReviewText(html: string): string | null {
   const raw = html.match(/<textarea[^>]*id="ReviewEditTextArea"[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
-  if (raw !== undefined && raw.trim()) return clip(decodeEntities(raw).trim());
+  if (raw !== undefined && raw.trim()) return clip(decodeEntities(raw).replace(/\r\n?/g, '\n').trim());
   const shown = html.match(/<div id="ReviewText">([\s\S]*?)<\/div>\s*<div id="ReviewEdit"/)?.[1]
     ?? html.match(/<div id="ReviewText">([\s\S]*?)<\/div>/)?.[1];
   if (shown === undefined) return null;

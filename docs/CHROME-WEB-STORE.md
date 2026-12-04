@@ -116,7 +116,7 @@ Backlog Manager syncs your Steam library with the session you already have in th
 
 • "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and reveal three face-down cards from your own library, each one with its % match and the reasons behind it.
 
-• Status reminders: a small, optional notice when a game seems to be in the wrong status ("You opened it yesterday and it isn't in Playing. Move it?"). One click answers; nothing changes on its own.
+• Status reminders in a notification bell: optional suggestions when a game seems to be in the wrong status ("You opened it yesterday and it isn't in Playing. Move it?"). One click answers; nothing changes on its own.
 
 Private by design
 • Everything stays in your browser. No servers, no tracking, no ads.
@@ -143,7 +143,7 @@ Backlog Manager sincroniza tu biblioteca de Steam con la sesión que ya tenés a
 
 • "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y revelá tres cartas boca abajo de tu propia biblioteca, cada una con su % de afinidad y su explicación.
 
-• Recordatorios de estado: un aviso chico y opcional cuando un juego parece estar en el estado equivocado ("Lo abriste ayer y no está en Jugando. ¿Lo pasamos?"). Se responde con un click; nada cambia solo.
+• Recordatorios de estado en una campanita de notificaciones: sugerencias opcionales cuando un juego parece estar en el estado equivocado ("Lo abriste ayer y no está en Jugando. ¿Lo pasamos?"). Se responde con un click; nada cambia solo.
 
 Privada por diseño
 • Todo queda en tu navegador. Sin servidores, sin rastreo, sin publicidad.

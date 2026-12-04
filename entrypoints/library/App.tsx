@@ -35,7 +35,7 @@ import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
 import { MoodOptionsPanel } from './MoodOptionsPanel';
 import { RemindersPanel } from './RemindersPanel';
-import { ReminderToast } from './ReminderToast';
+import { NotificationCenter, useNotify } from './Notifications';
 import { isAdult } from '@/lib/similarity';
 import { Tip } from '@/components/Tip';
 
@@ -75,11 +75,9 @@ export function App() {
   useEffect(() => { void reviewsItem.getValue().then(setReviews); return reviewsItem.watch(setReviews); }, []);
   const [tab, setTab] = useState<Tab>('biblioteca');
   const [lastSync, setLastSync] = useState(0);
-  const [status, setStatus] = useState('');
+  /** Avisos (sincronización, respaldo, errores): van a la pila de notificaciones de abajo a la derecha. */
+  const notify = useNotify();
   const [busy, setBusy] = useState(false);
-  // El último error de sincronización fue "sin sesión": el mensaje ofrece iniciar sesión en Steam.
-  // Guarda el texto de ese mensaje: si después se muestra otro, el botón desaparece.
-  const [loginFor, setLoginFor] = useState('');
   const [panel, setPanel] = useState<Panel>('none');
   const [q, setQ] = useState('');
   const [fOrigin, setFOrigin] = usePersistentState<OriginFilter>('fOrigin', DEFAULT_FILTERS.origin);
@@ -124,7 +122,6 @@ export function App() {
   const firstLang = useRef(true);
   useEffect(() => {
     if (firstLang.current) { firstLang.current = false; return; }
-    setStatus('');
     setUndo(null);
   }, [i.lang]);
 
@@ -145,15 +142,13 @@ export function App() {
   const doSync = async (auto = false, switchAccount = false) => {
     setBusy(true);
     setSwitchTo(null);
-    setStatus(auto ? t('sync.auto') : t('sync.running'));
     try {
       const r = await send({ type: 'sync', switchAccount });
       if (!r.ok && r.error.code === 'otherAccount') {
         setSwitchTo(String(r.error.params?.steamid ?? ''));
-        setStatus('');
       } else if (r.ok) {
         const d = r.data;
-        setStatus([
+        notify([
           t('sync.done', { total: d.total, own: d.byOrigin.propio, family: d.byOrigin.familia, other: d.byOrigin.otro, new: d.newGames }),
           t('sync.hours', { source: t(`sync.source.${d.playtimeSource}`) }),
           d.family === 'ok' ? '' : t(d.family === 'sin-grupo' ? 'sync.noFamily' : 'sync.familyUnavailable'),
@@ -161,11 +156,10 @@ export function App() {
         await load();
       } else {
         const msg = t('common.error', { error: errorMessage(i, r.error) });
-        setLoginFor(r.error.code === 'noSession' ? msg : '');
-        setStatus(msg);
+        notify(msg, { error: true, ...(r.error.code === 'noSession' ? { action: { label: t('account.login'), href: STEAM_LOGIN_URL } } : {}) });
       }
     } catch (e) {
-      setStatus(t('common.error', { error: errorMessage(i, e) }));
+      notify(t('common.error', { error: errorMessage(i, e) }), { error: true });
     }
     setBusy(false);
   };
@@ -315,10 +309,10 @@ export function App() {
   const doImport = async (file?: File) => {
     if (!file) return;
     try {
-      setStatus(tn('backup.imported', await importBackup(JSON.parse(await file.text()))));
+      notify(tn('backup.imported', await importBackup(JSON.parse(await file.text()))));
       await load();
     } catch (e) {
-      setStatus(t('backup.importError', { error: errorMessage(i, e) }));
+      notify(t('backup.importError', { error: errorMessage(i, e) }), { error: true });
     }
   };
 
@@ -373,19 +367,12 @@ export function App() {
         <span className="spacer" />
         <AccountMenu open={panel === 'account'} onToggle={() => togglePanel('account')} onClose={closePanel}
           onOpenConfig={() => setPanel('config')} lastSync={lastSync} busy={busy}
-          onSync={(switchAccount) => doSync(false, switchAccount)} onStatus={setStatus} onChanged={load} />
+          onSync={(switchAccount) => doSync(false, switchAccount)} onStatus={notify} onChanged={load} />
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
           title={t('config.help')} aria-label={t('config.title')}>⚙</button>
       </header>
-      {status && (
-        <p className="status confirm">
-          <span className="grow">{status}</span>
-          {loginFor === status && <a className="btn small" href={STEAM_LOGIN_URL} target="_blank" rel="noreferrer">{t('account.login')}</a>}
-          <button className="ghost small" onClick={() => setStatus('')} aria-label={t('common.close')}>✕</button>
-        </p>
-      )}
       <UpdateBanner />
-      <DataNotices onRestored={(m) => { setStatus(m); load(); }} onOpenConfig={() => setPanel('config')} />
+      <DataNotices onRestored={(m) => { notify(m); load(); }} onOpenConfig={() => setPanel('config')} />
       {switchTo && (
         <div className="status confirm">
           {rich('sync.otherAccount')}
@@ -473,12 +460,12 @@ export function App() {
       <ConfigDrawer open={panel === 'config'} onClose={closePanel}>
         <LanguagePanel />
         <section className="panel">
-          <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={setStatus} onChanged={load} />
+          <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={notify} onChanged={load} />
         </section>
         <RecsPanel />
         <MoodOptionsPanel />
         <RemindersPanel taxonomy={taxonomy} />
-        <ApiKeyPanel onSaved={setStatus} />
+        <ApiKeyPanel onSaved={notify} />
         <UpdatesPanel />
         <AboutPanel />
       </ConfigDrawer>
@@ -566,8 +553,8 @@ export function App() {
           {preview.node}
         </div>
       )}
-      <ReminderToast library={library} games={games} tracking={tracking} taxonomy={taxonomy}
-        active={hasLibrary && !busy} onUpdate={update} />
+      <NotificationCenter library={library} games={games} tracking={tracking} taxonomy={taxonomy}
+        active={hasLibrary && !busy} busy={busy} onUpdate={update} />
       <Footer />
     </main>
   );

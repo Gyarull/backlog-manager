@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Notify } from './Notifications';
 import { send } from '@/lib/messages';
 import { accountItem } from '@/lib/storage';
 import { accountState, profileUrl, STEAM_LOGIN_URL, type LinkedAccount, type SessionInfo } from '@/lib/account';
@@ -13,7 +14,7 @@ interface Props {
   lastSync: number;
   busy: boolean;
   onSync: (switchAccount?: boolean) => Promise<void>;
-  onStatus: (msg: string) => void;
+  onStatus: Notify;
   onChanged: () => void;
 }
 
@@ -63,7 +64,7 @@ export function AccountMenu({ open, onToggle, onClose, onOpenConfig, lastSync, b
   const unlink = async () => {
     const r = await send({ type: 'unlink' });
     setConfirmUnlink(false);
-    onStatus(r.ok ? t('account.unlinked') : t('common.error', { error: errorMessage(i, r.error) }));
+    onStatus(r.ok ? t('account.unlinked') : t('common.error', { error: errorMessage(i, r.error) }), { error: !r.ok });
     onChanged();
     await refresh();
   };

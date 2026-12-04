@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.1] - 2026-12-04
+
+### English
+- **Notifications bell**: a bell at the bottom right of the library gathers the sync result, backup and import messages, errors and status suggestions. Each new one pops up for a few seconds and then waits there; the bell shows how many you haven't read. Click it to see them all stacked.
+- The line of messages at the top of the library is gone, for a cleaner view. While syncing, a ring spins around the bell.
+- Status suggestions no longer come one at a time with a daily limit: all pending ones (up to 10) wait in the bell, and the ones you've already seen don't pop up again until you play that game again.
+
+### Español
+- **Campanita de notificaciones**: abajo a la derecha de la biblioteca se juntan el resultado de la sincronización, los avisos del respaldo e importar, los errores y las sugerencias de estado. Cada una nueva salta unos segundos y después queda guardada; la campanita marca cuántas no leíste. Con un click las ves todas apiladas.
+- Se fue la línea de avisos de arriba de la biblioteca, así la vista queda más limpia. Mientras sincroniza, gira un anillo alrededor de la campanita.
+- Las sugerencias de estado ya no salen de a una con tope diario: todas las pendientes (hasta 10) esperan en la campanita, y las que ya viste no vuelven a saltar hasta que juegues de nuevo ese juego.
+
 ## [0.4.0] - 2026-12-04
 
 ### English

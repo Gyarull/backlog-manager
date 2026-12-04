@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Notify } from './Notifications';
 import { readRemoteMeta, restoreBackup, SYNC_LIMIT_BYTES, writeBackup } from '@/lib/cloudBackup';
 import { backupStatusItem, settingsItem, type BackupStatus } from '@/lib/storage';
 import type { Translator } from '@/lib/i18n';
@@ -9,7 +10,7 @@ interface Props {
   canExport: boolean;
   onExport: () => void;
   onImport: (file?: File) => void;
-  onStatus: (msg: string) => void;
+  onStatus: Notify;
   onChanged: () => void;
 }
 
@@ -55,7 +56,7 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
   const backupNow = async () => {
     const s = await writeBackup();
     setRemote(await readRemoteMeta().catch(() => null));
-    onStatus(s.ok ? t('backup.saved') : t('backup.failed', { reason: describe(s) }));
+    onStatus(s.ok ? t('backup.saved') : t('backup.failed', { reason: describe(s) }), { error: !s.ok });
   };
 
   const restore = async () => {
@@ -63,7 +64,7 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
       onStatus(tn('backup.restored', await restoreBackup()));
       onChanged();
     } catch (e) {
-      onStatus(t('backup.restoreError', { error: errorMessage(i, e) }));
+      onStatus(t('backup.restoreError', { error: errorMessage(i, e) }), { error: true });
     }
   };
 
