@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.2] - 2026-12-04
+
+### English
+- Notification bubbles now fit their text (short messages get short bubbles, up to a maximum width) and have a softer shadow.
+
+### Español
+- Los globos de notificaciones se ajustan a su texto (un aviso corto queda en un globo corto, con un ancho máximo) y tienen una sombra más suave.
+
 ## [0.4.1] - 2026-12-04
 
 ### English

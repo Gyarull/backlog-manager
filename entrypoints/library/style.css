@@ -295,22 +295,25 @@ tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: cal
 .notif-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent); color: #0f1923; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
 /* Sincronizando: un anillo que gira alrededor de la campanita. */
 .notif-bell.busy::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--accent); animation: bm-spin 1s linear infinite; }
-.notif-pop { width: min(400px, calc(100vw - 32px)); }
+/* Los contenedores ocupan el ancho máximo pero son transparentes al mouse: solo los globos reciben clicks. */
+.notif-pop { width: min(400px, calc(100vw - 32px)); display: flex; justify-content: flex-end; pointer-events: none; }
+.notif-pop > *, .notif-stack > * { pointer-events: auto; }
 /* Pila abierta: globitos sueltos, sin panel que los una. Si no entran, se desplaza (el más nuevo queda abajo). */
-.notif-stack { width: min(400px, calc(100vw - 32px)); max-height: min(72vh, 640px); overflow-y: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 28px 6px 4px; margin: -28px -6px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px); }
+.notif-stack { pointer-events: none; width: min(400px, calc(100vw - 32px)); max-height: min(72vh, 640px); overflow-y: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 28px 6px 4px; margin: -28px -6px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px); }
 .notif-stack::-webkit-scrollbar { display: none; }
 .notif-stack > .toast { flex: none; animation: bm-toast .2s ease-out both; }
-.notif-clear { flex: none; padding: 4px 12px; border-radius: 14px; font-size: 12px; background: #22354b; color: var(--muted); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+.notif-clear { flex: none; padding: 4px 12px; border-radius: 14px; font-size: 12px; background: #22354b; color: var(--muted); border: 1px solid rgba(255,255,255,.06); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .notif-clear:hover { color: #fff; }
 .toast.msg { align-items: flex-start; }
 .toast.msg .toast-body p { margin-bottom: 0; }
 .toast.msg .toast-body .btn { margin-top: 8px; display: inline-block; }
 .msg-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: italic 700 12px Georgia, serif; background: rgba(102,192,244,.18); color: var(--accent); margin-top: 1px; }
-.toast.msg.error { box-shadow: inset 3px 0 #e57373, 0 12px 32px rgba(0,0,0,.55); }
+.toast.msg.error { box-shadow: inset 3px 0 #e57373, 0 4px 14px rgba(0,0,0,.35); }
 .toast.msg.error .msg-mark { background: rgba(229,115,115,.18); color: #e57373; font-style: normal; font-family: inherit; }
 
 /* Tarjeta de notificación (sugerencia de estado o aviso). */
-.toast { position: relative; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 8px; background: #22354b; color: #e6eef5; box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.45; animation: bm-toast .25s ease-out both; }
+/* Ancho según el contenido, hasta el máximo del contenedor (un aviso corto queda en un globo corto). */
+.toast { position: relative; box-sizing: border-box; width: max-content; max-width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 14px; border-radius: 8px; background: #22354b; color: #e6eef5; border: 1px solid rgba(255,255,255,.06); box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.45; animation: bm-toast .25s ease-out both; }
 @keyframes bm-toast { from { opacity: 0; transform: translateY(10px); } }
 .toast-icon { flex: none; width: 32px; height: 32px; border-radius: 4px; }
 .toast-body { flex: 1; min-width: 0; }
