@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { acquiredAt, buildLibrary, countByOrigin, displayName, neverOpened, onlyGames } from '../library';
-import { parseFamilyApps, parseFamilyGroupId, parseProfileInput } from '../steam';
+import { acquiredAt, acquiredDate, buildLibrary, countByOrigin, displayName, neverOpened, onlyGames } from '../library';
+import { mergeFamilyApps, parseFamilyApps, parseFamilyGroupId, parseProfileInput } from '../steam';
 import type { GameMeta } from '../types';
 
 const ME = '76561198000000001';
@@ -31,6 +31,15 @@ describe('buildLibrary', () => {
     expect(lib[21]!.minutes).toBe(0);
   });
 
+  it('las excluidas del préstamo no cuentan como familia, pero dan la fecha', () => {
+    const l = buildLibrary({
+      steamid: ME, ownedIds: [1], playtimes: [], prev: {},
+      familyApps: [{ appid: 1, owners: [ME], acquired: 100, excluded: true }, { appid: 2, owners: [OTHER], excluded: true }],
+    });
+    expect(l[1]!.acquired).toBe(100);
+    expect(l[2]).toBeUndefined();
+  });
+
   it('sin grupo familiar todo lo licenciado es propio', () => {
     const l = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: null, playtimes: [], prev: {} });
     expect(l[1]!.origin).toBe('propio');
@@ -53,6 +62,28 @@ describe('fecha de adquisición', () => {
     expect(l[2]!.firstSeen).toBe(NOW);
     const again = buildLibrary({ steamid: ME, ownedIds: [1, 2], familyApps: null, playtimes: [], prev: l, now: NOW + 1000 });
     expect(again[2]!.firstSeen).toBe(NOW);
+  });
+
+  it('juego de varios dueños: la fecha de la familia solo es tope; manda la primera vez que lo jugaste', () => {
+    const owners = [ME, OTHER];
+    // Lo jugaste antes de la fecha de la familia (la compra de otro): fecha aproximada = primera vez jugado.
+    expect(acquiredDate({ appid: 1, owners, acquired: 2000 }, ME, 1000)).toEqual({ acquired: 1000, guess: 'firstPlay' });
+    // Lo jugaste después: la fecha de la familia sirve.
+    expect(acquiredDate({ appid: 1, owners, acquired: 2000 }, ME, 3000)).toEqual({ acquired: 2000 });
+    // Nunca lo jugaste: la de Steam igual, marcada (puede ser la de otro).
+    expect(acquiredDate({ appid: 1, owners, acquired: 2000 }, ME)).toEqual({ acquired: 2000, guess: 'family' });
+    // Un solo dueño, o de la familia: la fecha es la de Steam.
+    expect(acquiredDate({ appid: 1, owners: [ME], acquired: 2000 }, ME, 1000)).toEqual({ acquired: 2000 });
+    expect(acquiredDate({ appid: 1, owners: [OTHER], acquired: 2000 }, ME)).toEqual({ acquired: 2000 });
+  });
+
+  it('con datos de la familia manda lo que diga ahora, no lo guardado antes', () => {
+    const prev = { 1: { appid: 1, minutes: 0, lastPlayed: 0, origin: 'propio' as const, acquired: 2000 } };
+    const l = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: [{ appid: 1, owners: [ME, OTHER], acquired: 2000 }], playtimes: [], prev, now: NOW });
+    expect(l[1]).toMatchObject({ acquired: 2000, acquiredGuess: 'family' });
+    const played = buildLibrary({ steamid: ME, ownedIds: [1], familyApps: [{ appid: 1, owners: [ME, OTHER], acquired: 2000 }],
+      playtimes: [{ appid: 1, minutes: 60, lastPlayed: 1500, firstPlayed: 1000 }], prev, now: NOW });
+    expect(played[1]).toMatchObject({ acquired: 1000, acquiredGuess: 'firstPlay' });
   });
 
   it('la fecha de Steam (familia) manda y se conserva si después no llega', () => {
@@ -104,6 +135,8 @@ describe('parsers de familia y perfil', () => {
     expect(parseFamilyApps({ response: { apps: [{ appid: 5, owner_steamids: [ME] }] } })).toEqual([{ appid: 5, owners: [ME] }]);
     expect(parseFamilyApps({ response: { apps: [{ appid: 6, owner_steamids: [ME], rt_time_acquired: 1700000000 }] } }))
       .toEqual([{ appid: 6, owners: [ME], acquired: 1700000000 }]);
+    expect(mergeFamilyApps([{ appid: 1, owners: [ME] }], [{ appid: 1, owners: [ME], acquired: 5 }, { appid: 2, owners: [ME], acquired: 6 }]))
+      .toEqual([{ appid: 1, owners: [ME] }, { appid: 2, owners: [ME], acquired: 6, excluded: true }]);
   });
 
   it('perfil: SteamID64, URLs y vanity', () => {

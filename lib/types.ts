@@ -102,6 +102,8 @@ export interface Playtime {
   minutes: number;
   /** epoch en segundos, 0 si nunca. */
   lastPlayed: number;
+  /** Primera vez que el usuario lo jugó (epoch en segundos). Solo llega con la sesión de Steam. */
+  firstPlayed?: number;
   /** Nombre de respaldo cuando la tienda no devuelve metadatos (juego retirado, etc.). */
   name?: string;
 }
@@ -111,6 +113,12 @@ export interface LibraryEntry extends Playtime {
   origin: Origin;
   /** Cuándo entró a la biblioteca según Steam (epoch en segundos). Solo llega con grupo familiar. */
   acquired?: number;
+  /**
+   * La fecha es aproximada porque el juego lo tienen varios del grupo familiar y Steam da la del último que lo compró:
+   * firstPlay = se usa la primera vez que lo jugaste (lo compraste ese día o antes);
+   * family = nunca lo jugaste, se usa la de Steam aunque pueda ser la compra de otro miembro.
+   */
+  acquiredGuess?: 'firstPlay' | 'family';
   /** Cuándo apareció por primera vez en una sincronización (epoch ms). Falta en lo que ya estaba al instalar. */
   firstSeen?: number;
 }

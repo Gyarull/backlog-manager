@@ -301,3 +301,9 @@ tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: cal
   .fade-in, .status, .bulk-bar, .taxo-inline, tbody.rows-enter tr, .cards.game > .card { animation: none; }
   .card.flip > .card-front, .card-back, .card-back::after, .card.flip:not(.open) { transition: none; }
 }
+
+/* Fecha de "Añadido" aproximada: una (i) discreta con su explicación. */
+.added-guess { white-space: nowrap; }
+.info-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; margin-left: 4px; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: italic 600 9.5px/1 Georgia, serif; cursor: help; vertical-align: 1px; opacity: .75; transition: opacity .12s, color .12s, border-color .12s; }
+.info-icon:hover, .info-icon:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }
+.info-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

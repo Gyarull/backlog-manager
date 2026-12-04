@@ -140,16 +140,32 @@ export async function fetchFamilyGroupId(token: string, steamid: string): Promis
 export const parseFamilyGroupId = (j: any): string | null =>
   j?.response?.is_not_member_of_any_group || !j?.response?.family_groupid ? null : String(j.response.family_groupid);
 
-/** Apps de la biblioteca familiar (incluye las propias) con sus dueños. */
+/**
+ * Apps de la biblioteca familiar (incluye las propias) con sus dueños.
+ * Pide también las excluidas del préstamo (otra consulta): no cuentan como de la familia, pero traen la fecha
+ * de adquisición de juegos propios que la primera no devuelve.
+ */
 export async function fetchFamilyApps(token: string, familyGroupId: string, steamid: string): Promise<FamilyApp[]> {
-  const q = new URLSearchParams({
+  const url = (excluded: boolean) => `${API}/IFamilyGroupsService/GetSharedLibraryApps/v1/?${new URLSearchParams({
     access_token: token, family_groupid: familyGroupId, steamid,
-    include_own: 'true', include_excluded: 'false', include_non_games: 'false',
-  });
-  return parseFamilyApps(await getJson(`${API}/IFamilyGroupsService/GetSharedLibraryApps/v1/?${q}`));
+    include_own: 'true', include_excluded: String(excluded), include_non_games: 'false',
+  })}`;
+  const shared = await getJson(url(false));
+  // La segunda es solo un extra: si falla, se sigue sin esas fechas.
+  const all = await getJson(url(true)).catch(() => null);
+  return mergeFamilyApps(parseFamilyApps(shared), all ? parseFamilyApps(all) : []);
 }
-/** acquired: rt_time_acquired (epoch en segundos), cuándo entró a la biblioteca. */
-export interface FamilyApp { appid: number; owners: string[]; name?: string; acquired?: number }
+
+/** Suma a las compartidas las que solo aparecen al pedir las excluidas, marcadas como excluded. */
+export function mergeFamilyApps(shared: FamilyApp[], all: FamilyApp[]): FamilyApp[] {
+  const seen = new Set(shared.map((a) => a.appid));
+  return [...shared, ...all.filter((a) => !seen.has(a.appid)).map((a) => ({ ...a, excluded: true }))];
+}
+/**
+ * acquired: rt_time_acquired (epoch en segundos), cuándo entró a la biblioteca.
+ * excluded: solo aparece al pedir las excluidas del préstamo; aporta la fecha, no el origen.
+ */
+export interface FamilyApp { appid: number; owners: string[]; name?: string; acquired?: number; excluded?: boolean }
 export const parseFamilyApps = (j: any): FamilyApp[] =>
   (j?.response?.apps ?? []).map((a: any) => ({
     appid: a.appid,
@@ -176,6 +192,7 @@ export const parsePlaytimes = (j: any): Playtime[] =>
     appid: g.appid,
     minutes: g.playtime_forever ?? 0,
     lastPlayed: g.last_playtime ?? g.rtime_last_played ?? 0,
+    ...(g.first_playtime > 0 ? { firstPlayed: Number(g.first_playtime) } : {}),
     ...(g.name ? { name: String(g.name) } : {}),
   }));
 

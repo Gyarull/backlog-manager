@@ -3,7 +3,7 @@ import { send } from '@/lib/messages';
 import {
   exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, tagNamesItem, taxonomyItem, trackingItem,
 } from '@/lib/storage';
-import { displayName, neverOpened } from '@/lib/library';
+import { acquiredAt, displayName, neverOpened } from '@/lib/library';
 import {
   DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
@@ -36,6 +36,7 @@ import { MoodOptionsPanel } from './MoodOptionsPanel';
 import { RemindersPanel } from './RemindersPanel';
 import { ReminderToast } from './ReminderToast';
 import { isAdult } from '@/lib/similarity';
+import { Tip } from '@/components/Tip';
 
 /** Al abrir la biblioteca se sincroniza solo si pasó más que esto desde la última vez. */
 const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;
@@ -50,7 +51,7 @@ const legacyEstados = (): string[] => {
     return typeof v === 'string' && v !== '*' ? [v] : [];
   } catch { return []; }
 };
-type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje';
+type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje' | 'agregado';
 type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config' | 'account';
 
@@ -192,6 +193,7 @@ export function App() {
         notas: tracking[l.appid]?.notas ?? '',
         score: tracking[l.appid]?.personalScore,
         never: neverOpened({ ...l, origin: l.origin ?? 'propio' }, games[l.appid]),
+        added: acquiredAt(l),
       }))
       .filter((r) =>
         (showUnknown || r.known) &&
@@ -205,6 +207,8 @@ export function App() {
       reciente: (a, b) => b.lastPlayed - a.lastPlayed,
       // Sin puntuar al final; a igual puntaje, por nombre.
       puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
+      // Sin fecha conocida al final; a igual fecha, por nombre.
+      agregado: (a, b) => (b.added ?? 0) - (a.added ?? 0) || a.name.localeCompare(b.name),
     };
     // El contador del chip cuenta lo que verías al activarlo (con los demás filtros aplicados).
     const never = list.filter((r) => r.never);
@@ -418,9 +422,10 @@ export function App() {
               {taxonomy.roles.map((r) => <option key={r.name} title={r.desc}>{r.name}</option>)}
               <option value="">{t('library.noRole')}</option>
             </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} title={sort === 'agregado' ? t('library.sort.addedHelp') : undefined}>
               <option value="horas">{t('library.sort.hours')}</option>
               <option value="reciente">{t('library.sort.recent')}</option>
+              <option value="agregado" title={t('library.sort.addedHelp')}>{t('library.sort.added')}</option>
               <option value="nombre">{t('library.sort.name')}</option>
               <option value="puntaje">{t('library.sort.rating')}</option>
             </select>
@@ -495,7 +500,7 @@ export function App() {
                     ref={(el) => { if (el) el.indeterminate = !pageAllSelected && pageSomeSelected; }}
                     onChange={togglePage} title={t('library.selectPageHelp')} />
                 </th>
-                <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th><th>{t('library.col.last')}</th><th>{t('library.col.reviews')}</th>
+                <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th>{sort === 'agregado' ? <th title={t('library.sort.addedHelp')}>{t('library.col.added')}</th> : <th>{t('library.col.last')}</th>}<th>{t('library.col.reviews')}</th>
                 <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th className="note-col">{t('library.col.notes')}</th></tr>
             </thead>
             <tbody className={rowsEnter ? 'rows-enter' : undefined}>
@@ -515,7 +520,16 @@ export function App() {
                     {games[r.appid] && isAdult(games[r.appid]!) && <span className="badge adult" title={t('library.adultHelp')}>+18</span>}
                   </td>
                   <td className="num">{horas(r.minutes)}</td>
-                  <td>{fecha(r.lastPlayed)}</td>
+                  {sort !== 'agregado' ? <td>{fecha(r.lastPlayed)}</td>
+                    : r.added && r.acquiredGuess ? (
+                      <td className="added-guess">
+                        {fecha(r.added / 1000)}{' '}
+                        <Tip text={t(r.acquiredGuess === 'family' ? 'library.addedFamily' : 'library.addedFirstPlay')}>
+                          <span className="info-icon" tabIndex={0} aria-label={t(r.acquiredGuess === 'family' ? 'library.addedFamily' : 'library.addedFirstPlay')}>i</span>
+                        </Tip>
+                      </td>
+                    )
+                    : <td>{r.added ? fecha(r.added / 1000) : '—'}</td>}
                   <td className="num" title={r.meta?.reviewCount ? tn('library.reviewsHelp', r.meta.reviewCount, { percent: r.meta.percentPositive }) : undefined}>{r.meta?.reviewCount ? `${r.meta.percentPositive}%` : '—'}</td>
                   <td>
                     <select className={`estado-select ${hidden.has(r.estado) ? 'is-hidden' : ''}`} value={r.estado}

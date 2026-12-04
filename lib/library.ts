@@ -20,6 +20,8 @@ export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev, n
   const origin = new Map<number, Origin>();
   for (const id of ownedIds) origin.set(id, 'propio');
   for (const a of familyApps ?? []) {
+    // Las excluidas del préstamo solo aportan la fecha: no se pueden jugar desde la familia.
+    if (a.excluded) continue;
     if (origin.get(a.appid) === 'propio') continue;
     origin.set(a.appid, steamid && a.owners.includes(steamid) ? 'propio' : 'familia');
   }
@@ -27,7 +29,7 @@ export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev, n
   for (const id of times.keys()) if (!origin.has(id)) origin.set(id, 'otro');
 
   const familyNames = new Map((familyApps ?? []).filter((a) => a.name).map((a) => [a.appid, a.name!]));
-  const familyAcquired = new Map((familyApps ?? []).filter((a) => a.acquired).map((a) => [a.appid, a.acquired!]));
+  const familyById = new Map((familyApps ?? []).map((a) => [a.appid, a]));
   // En la primera sincronización todo es "nuevo": no se marca, porque no se puede distinguir.
   const firstSync = !Object.keys(prev).length;
   const library: Record<number, LibraryEntry> = {};
@@ -35,7 +37,10 @@ export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev, n
     const t = times.get(appid);
     const p = prev[appid];
     const name = t?.name ?? familyNames.get(appid) ?? p?.name;
-    const acquired = familyAcquired.get(appid) ?? p?.acquired;
+    const fam = familyById.get(appid);
+    // Con datos de la familia manda lo que diga ahora (aunque sea "sin fecha"); si no vinieron, se conserva lo anterior.
+    const date = fam ? acquiredDate(fam, steamid, t?.firstPlayed) : { acquired: p?.acquired, guess: p?.acquiredGuess };
+    const acquired = date.acquired;
     const firstSeen = p ? p.firstSeen : firstSync ? undefined : now;
     library[appid] = {
       appid,
@@ -44,10 +49,25 @@ export function buildLibrary({ steamid, ownedIds, familyApps, playtimes, prev, n
       lastPlayed: t?.lastPlayed ?? p?.lastPlayed ?? 0,
       ...(name ? { name } : {}),
       ...(acquired ? { acquired } : {}),
+      ...(acquired && date.guess ? { acquiredGuess: date.guess } : {}),
       ...(firstSeen ? { firstSeen } : {}),
     };
   }
   return library;
+}
+
+/**
+ * Fecha de adquisición del usuario según la biblioteca familiar.
+ * Steam da una sola fecha por juego: si lo tienen varios del grupo, es la del último que lo compró, que puede ser otro.
+ * En ese caso: si lo jugaste antes de esa fecha, se usa la primera vez que lo jugaste; si nunca lo jugaste, la de
+ * Steam igual (puede ser la de otro). Las dos se marcan como aproximadas.
+ */
+export function acquiredDate(app: FamilyApp, steamid: string | null, firstPlayed?: number):
+  { acquired?: number; guess?: LibraryEntry['acquiredGuess'] } {
+  const shared = steamid && app.owners.includes(steamid) && app.owners.length > 1;
+  if (!shared || !app.acquired) return { acquired: app.acquired };
+  if (!firstPlayed) return { acquired: app.acquired, guess: 'family' };
+  return firstPlayed < app.acquired ? { acquired: firstPlayed, guess: 'firstPlay' } : { acquired: app.acquired };
 }
 
 /** Cuándo llegó a la biblioteca (epoch ms): la fecha de Steam o, si no hay, la de la primera sincronización. */

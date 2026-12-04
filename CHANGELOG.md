@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.3.2] - 2026-12-04
+
+### English
+- New **Recently added** sort in the library: newest games in your library first, with an "Added" column showing the date.
+- Purchase dates now cover more of your games (including ones that can't be shared with your Steam Family), so "Got something new?" reminders work for more games.
+- Games that someone else in your Steam Family also owns no longer jump to the top because of *their* recent purchase: if you played it earlier, the date is your first play. Those dates get a small ⓘ that explains them, and the sort explains the rule when you hover over it.
+
+### Español
+- Nuevo orden **Añadidos recientemente** en la biblioteca: primero los últimos juegos que entraron a tu biblioteca, con una columna "Añadido" que muestra la fecha.
+- La fecha de compra ahora llega para más juegos (también los que no se pueden compartir con tu grupo familiar), así que el recordatorio "¿Te compraste algo nuevo?" funciona con más juegos.
+- Los juegos que también tiene otro miembro de tu grupo familiar ya no saltan arriba por *su* compra reciente: si lo jugaste antes, se usa la primera vez que lo jugaste. Esas fechas llevan una ⓘ chica que las explica, y el orden explica la regla al pasar el mouse.
+
 ## [0.3.1] - 2026-12-03
 
 ### English
