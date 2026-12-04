@@ -12,6 +12,7 @@ Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta
 |---|---|---|
 | Lista de juegos, horas jugadas, última vez jugado y cuándo entró cada juego a tu biblioteca | Mostrar tu biblioteca y calcular recomendaciones | Solo en el almacenamiento local de la extensión en tu navegador |
 | Estados, roles, puntajes, notas y configuración que vos cargás | Gestionar tu backlog | Solo en tu navegador |
+| Qué juegos reseñaste en Steam (👍 o 👎) y, cuando lo pedís, el texto de una reseña | Ofrecerte importar una reseña a la nota, o pasar una nota a reseña | Solo en tu navegador |
 | Datos públicos de la tienda (nombre, tags, reseñas, compatibilidad con Steam Deck) | Comparar juegos y explicar recomendaciones | Caché local en tu navegador |
 | Identificador de tu cuenta de Steam (SteamID) | Saber qué cuenta está vinculada y evitar mezclar bibliotecas | Solo en tu navegador |
 | API key de Steam (opcional) | Sincronizar sin sesión iniciada | Solo en tu navegador. Nunca se exporta ni se envía a otro lugar que no sea Steam |
@@ -29,6 +30,8 @@ Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la
 ### Conexiones
 
 Aparte de lo anterior, la extensión se conecta **únicamente con servidores de Steam / Valve** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` y sus imágenes), usando tu propia sesión del navegador o tu API key. No existe un servidor de Backlog Manager.
+
+**Reseñas de Steam**: la extensión lee tu propia lista de reseñas en `steamcommunity.com`. Puede rellenar el formulario de reseña de Steam con tu nota, pero **nunca publica** nada: vos elegís 👍 o 👎 y tocás Publicar.
 
 **No** recolectamos, vendemos ni compartimos datos con terceros. **No** hay analíticas, publicidad ni rastreo.
 

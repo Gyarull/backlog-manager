@@ -124,8 +124,8 @@ export interface LibraryEntry extends Playtime {
 }
 
 /** Seguimiento: lo decide el usuario, nunca el sistema. */
-/** Largo máximo de una nota (el respaldo en la cuenta del navegador tiene un límite total de ~100 KB). */
-export const NOTE_MAX = 500;
+/** Largo máximo de una nota: el mismo que una reseña de Steam. En la nube, si no entra, se recortan las más largas. */
+export const NOTE_MAX = 8000;
 
 export interface Tracking {
   estado: Estado;

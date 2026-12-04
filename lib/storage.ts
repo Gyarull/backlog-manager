@@ -3,6 +3,7 @@ import { storage } from '#imports';
 import { AppError } from './errors';
 import { migrateTaxonomy, migrateTracking } from './migrations';
 import { EMPTY_MEMORY, type ReminderMemory } from './reminders';
+import type { ReviewsCache } from './reviews';
 import { DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Settings, type Taxonomy, type Tracking } from './types';
 
 export const gamesItem = storage.defineItem<Record<number, GameMeta>>('local:games', { fallback: {} });
@@ -22,7 +23,8 @@ export const taxonomyItem = storage.defineItem<Taxonomy>('local:taxonomy', {
   fallback: DEFAULT_TAXONOMY, version: 2, migrations: { 2: migrateTaxonomy },
 });
 export const lastSyncItem = storage.defineItem<number>('local:lastSync', { fallback: 0 });
-export interface BackupStatus { at: number; ok: boolean; count: number; bytes: number; error?: string }
+/** `trimmed`: notas largas que se guardaron recortadas en la nube (completas en el navegador y al exportar). */
+export interface BackupStatus { at: number; ok: boolean; count: number; bytes: number; error?: string; trimmed?: number }
 /** Resultado del último respaldo en la cuenta del navegador. */
 export const backupStatusItem = storage.defineItem<BackupStatus | null>('local:backupStatus', { fallback: null });
 /** Ya vio el aviso de cómo se guardan los datos. */
@@ -65,3 +67,5 @@ export async function importBackup(b: Backup): Promise<number> {
 }
 /** Recordatorios de estado: lo que ya se respondió y cuántos se mostraron hoy. */
 export const remindersItem = storage.defineItem<ReminderMemory>('local:reminders', { fallback: EMPTY_MEMORY });
+/** Reseñas de Steam del usuario (appid → pulgar). Se relee cada 6 h en la sincronización y al abrir la página de un juego. */
+export const reviewsItem = storage.defineItem<ReviewsCache | null>('local:reviews', { fallback: null });

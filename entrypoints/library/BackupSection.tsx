@@ -79,7 +79,8 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
       {enabled && status && (
         <p className={`backup-state ${status.ok ? 'ok' : 'warn'}`}>
           {status.ok
-            ? <>✓ {t('backup.state', { ago: ago(i, status.at), games: tn('common.games', status.count), size: kb(status.bytes), limit: kb(SYNC_LIMIT_BYTES) })}</>
+            ? <>✓ {t('backup.state', { ago: ago(i, status.at), games: tn('common.games', status.count), size: kb(status.bytes), limit: kb(SYNC_LIMIT_BYTES) })}
+              {!!status.trimmed && <><br />ⓘ {t('backup.trimmed', { n: status.trimmed })}</>}</>
             : <>⚠ {describe(status)}</>}
         </p>
       )}

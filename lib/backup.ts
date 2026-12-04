@@ -76,3 +76,68 @@ export function chunkString(text: string, key: (i: number) => string, maxItemByt
   }
   return out;
 }
+
+// ---------- Compresión para la nube ----------
+
+/** Largo al que se recortan las notas en la copia de la nube cuando no entra (las completas quedan en el navegador). */
+export const CLOUD_NOTE_TRIM = 500;
+
+async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const out = new Response(new Blob([data as BlobPart]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+function toBase64(b: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+export async function gzipBase64(text: string): Promise<string> {
+  return toBase64(await pipe(new TextEncoder().encode(text), new CompressionStream('gzip')));
+}
+
+export async function gunzipBase64(b64: string): Promise<string> {
+  return new TextDecoder().decode(await pipe(fromBase64(b64), new DecompressionStream('gzip')));
+}
+
+/**
+ * Snapshot → texto para storage.sync, comprimido. Si aun así supera `limit`, recorta en la copia las notas más largas
+ * (de a una, de mayor a menor) hasta que entre. `trimmed` cuenta las notas recortadas; `text` null si ni así entra.
+ */
+export async function packSnapshot(snap: Snapshot, limit: number): Promise<{ text: string | null; bytes: number; trimmed: number }> {
+  let text = await gzipBase64(JSON.stringify(snap));
+  if (text.length <= limit) return { text, bytes: text.length, trimmed: 0 };
+  const rows = snap.t.map((r) => [...r] as Row);
+  const longest = rows.filter((r) => (r[3]?.length ?? 0) > CLOUD_NOTE_TRIM).sort((a, b) => b[3]!.length - a[3]!.length);
+  let trimmed = 0;
+  for (const r of longest) {
+    r[3] = r[3]!.slice(0, CLOUD_NOTE_TRIM);
+    trimmed++;
+    // Se recorta de a una y se vuelve a medir: así quedan completas todas las que entran (comprimir ~100 KB tarda ms).
+    text = await gzipBase64(JSON.stringify({ ...snap, t: rows }));
+    if (text.length <= limit) return { text, bytes: text.length, trimmed };
+  }
+  return { text: null, bytes: text.length, trimmed };
+}
+
+/** Texto guardado en la nube → snapshot. `format` 'gz' = comprimido; sin formato = JSON plano (respaldos ≤ 0.3.x). */
+export async function unpackSnapshot(text: string, format?: string): Promise<Snapshot> {
+  return JSON.parse(format === 'gz' ? await gunzipBase64(text) : text) as Snapshot;
+}
+
+/**
+ * Combina lo restaurado con lo local: gana lo remoto por juego, salvo la nota, que nunca se acorta. Si la nota remota
+ * es el comienzo de la local (quedó recortada en la nube), se conserva la local.
+ */
+export function mergeRestored(local: Record<number, Tracking>, remote: Record<number, Tracking>): Record<number, Tracking> {
+  const out = { ...local };
+  for (const [id, r] of Object.entries(remote)) {
+    const mine = local[+id]?.notas;
+    const keep = mine && r.notas && mine.length > r.notas.length && mine.startsWith(r.notas);
+    out[+id] = keep ? { ...r, notas: mine } : r;
+  }
+  return out;
+}

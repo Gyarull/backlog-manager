@@ -101,7 +101,7 @@ Si la clave se filtra: borrarla en Google Cloud (Cuenta de servicio → Claves) 
 | `storage` | Stores the user's synced library, statuses, roles, notes and ratings locally, and keeps an optional backup in the user's own browser account (storage.sync). Nothing is sent to the developer. |
 | `alarms` | Schedules the automatic backup a few seconds after the user's last change, so it still runs when the service worker is suspended. |
 | `cookies` | Reads the access token inside the user's own Steam session cookie (steamLoginSecure) to request their playtime and Steam Family library from Steam's official Web API (api.steampowered.com); Steam no longer exposes this token in any other way. The extension only reads this cookie; it never changes or removes cookies. The token is only sent to Steam, never stored or sent anywhere else. |
-| Acceso a `store.steampowered.com`, `*.steampowered.com`, `steamcommunity.com` | Reads the user's own library, playtime and Steam Family games from Steam using the session the user already has in the browser, and shows the "similar games you already own" panel on Steam store pages. The extension does not access any other site. |
+| Acceso a `store.steampowered.com`, `*.steampowered.com`, `steamcommunity.com` | Reads the user's own library, playtime, Steam Family games and own Steam reviews from Steam using the session the user already has in the browser, and shows the "similar games you already own" panel on Steam store pages. On a game page it can fill the review form with the user's note; it never publishes a review. The extension does not access any other site. |
 
 ### Descripción en inglés (principal)
 
@@ -112,7 +112,7 @@ Backlog Manager syncs your Steam library with the session you already have in th
 
 • "Do you really need it?" panel on every Steam store page: the most similar games you already own, with your hours, status and the tags they share. It also tells you when the game is already in your Steam Family library.
 
-• A library page for your backlog: statuses (Backlog, In progress, Paused, Played…) that you can recommend or hide, roles (Main, Filler, With friends), notes and a personal 1–5 star rating, with filters (including "never opened"), bulk editing and search.
+• A library page for your backlog: statuses (Backlog, In progress, Paused, Played…) that you can recommend or hide, roles (Main, Filler, With friends), notes and a personal 1–5 star rating, with filters (including "never opened"), bulk editing and search. Import your Steam review into a note, or turn a note into a review (you always publish it yourself).
 
 • "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and reveal three face-down cards from your own library, each one with its % match and the reasons behind it.
 
@@ -139,7 +139,7 @@ Backlog Manager sincroniza tu biblioteca de Steam con la sesión que ya tenés a
 
 • Panel "¿Lo necesitás?" en cada página de la tienda de Steam: los juegos más parecidos que ya tenés, con tus horas, tu estado y las etiquetas en común. También te avisa si el juego ya está en la biblioteca de tu grupo familiar.
 
-• Una biblioteca para tu backlog: estados (Backlog, En curso, Pausado, Jugado…) que podés recomendar u ocultar, roles (Principal, Filler, Con Amigos), notas y puntaje personal de 1 a 5 estrellas, con filtros (incluido "nunca abiertos"), edición en lote y búsqueda.
+• Una biblioteca para tu backlog: estados (Backlog, En curso, Pausado, Jugado…) que podés recomendar u ocultar, roles (Principal, Filler, Con Amigos), notas y puntaje personal de 1 a 5 estrellas, con filtros (incluido "nunca abiertos"), edición en lote y búsqueda. Importá tu reseña de Steam a la nota, o pasá una nota a reseña (siempre la publicás vos).
 
 • "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y revelá tres cartas boca abajo de tu propia biblioteca, cada una con su % de afinidad y su explicación.
 

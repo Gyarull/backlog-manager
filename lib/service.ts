@@ -7,8 +7,9 @@ import { buildIdf, findSimilar, isAdult, recommendable } from './similarity';
 import { pendingSet } from './taxonomy';
 import {
   accountItem, gamesItem, lastSyncItem, libraryItem, metaLangItem, settingsItem, tagNamesItem, tagNamesLangItem, taxonomyItem,
-  trackingItem,
+  reviewsItem, trackingItem,
 } from './storage';
+import { reviewsStale } from './reviews';
 import { APP_TYPE, type GameMeta, type Playtime, type SimilarResult, type SyncResult } from './types';
 import type { LinkedAccount, SessionInfo } from './account';
 
@@ -122,6 +123,7 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
   await libraryItem.setValue(library);
 
   await ensureTagNames(lang);
+  if (token && steamid) await refreshReviews(steamid).catch(() => {}); // opcional: nunca rompe la sincronización
   await lastSyncItem.setValue(Date.now());
   return {
     total: Object.keys(library).length,
@@ -131,6 +133,22 @@ export async function sync(opts: { switchAccount?: boolean } = {}): Promise<Sync
     family,
     metadataFetched,
   };
+}
+
+/** Lista de reseñas del usuario (appid y pulgar). Se relee como mucho cada 6 h, o si cambió la cuenta. */
+export async function refreshReviews(steamid: string, force = false): Promise<void> {
+  if (!force && !reviewsStale(await reviewsItem.getValue(), steamid)) return;
+  const list = await steam.fetchReviewList(steamid);
+  await reviewsItem.setValue({ fetchedAt: Date.now(), steamid, byApp: Object.fromEntries(list.map((r) => [r.appid, { up: r.up }])) });
+}
+
+/** Texto completo de la reseña del usuario para un juego (para importarla a la nota). null si no se pudo leer. */
+export async function reviewText(appid: number): Promise<string | null> {
+  const steamid = (await steam.readSession())?.steamid ?? (await accountItem.getValue())?.steamid;
+  if (!steamid) throw new AppError('noSession');
+  // null también puede ser un límite de pedidos de Steam (devuelve 200 con otra página): no se borra de la lista.
+  // Si la reseña ya no existe, se entera la página del juego en la tienda (ver reviewForm).
+  return steam.fetchReviewText(steamid, appid);
 }
 
 async function refreshMetadata(appids: number[], lang: string): Promise<number> {

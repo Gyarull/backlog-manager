@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.0] - 2026-12-04
+
+### English
+- **Notes ⇄ Steam reviews**: when a game already has your Steam review, its note icon shows a small dot, and hovering over it offers to import the review. "Import my Steam review" brings the full text into the note (Esc undoes it).
+- **Turn a note into a review**: for games you own that you haven't reviewed, "Turn into a Steam review" opens the store page with the review form already filled in with your note. You pick 👍 or 👎 and click Publish; the extension never publishes anything. On a game's store page you can also use "Use my Backlog Manager note".
+- Notes now hold up to **8,000 characters** (the same as a Steam review). Long notes show their first lines in the tooltip; the editor grows to fit.
+- The backup in your browser account is now compressed (about half the size). If it still doesn't fit, the longest notes are trimmed in the cloud copy only, with a notice: they stay complete in this browser and in Export, and restoring never shortens a note.
+
+### Español
+- **Notas ⇄ reseñas de Steam**: si ya reseñaste un juego en Steam, su ícono de nota lleva un puntito, y al pasar el mouse te ofrece importarla. "Importar mi reseña de Steam" trae el texto completo a la nota (Esc lo deshace).
+- **Pasar una nota a reseña**: en tus juegos sin reseña, "Pasar a reseña de Steam" abre la página de la tienda con el formulario de reseña ya relleno con tu nota. Vos elegís 👍 o 👎 y tocás Publicar; la extensión nunca publica nada. En la página de un juego también tenés "Usar mi nota de Backlog Manager".
+- Las notas ahora admiten hasta **8000 caracteres** (lo mismo que una reseña de Steam). Las notas largas muestran sus primeras líneas en el tooltip; el editor se agranda.
+- El respaldo en tu cuenta del navegador ahora va comprimido (ocupa más o menos la mitad). Si aun así no entra, las notas más largas se recortan solo en la copia de la nube, con un aviso: siguen completas en este navegador y al Exportar, y restaurar nunca acorta una nota.
+
 ## [0.3.2] - 2026-12-04
 
 ### English

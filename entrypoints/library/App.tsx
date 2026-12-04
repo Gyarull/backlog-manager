@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/messages';
 import {
-  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, tagNamesItem, taxonomyItem, trackingItem,
+  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, reviewsItem, tagNamesItem, taxonomyItem, trackingItem,
 } from '@/lib/storage';
+import type { ReviewsCache } from '@/lib/reviews';
 import { acquiredAt, displayName, neverOpened } from '@/lib/library';
 import {
   DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
@@ -69,6 +70,9 @@ export function App() {
   const [tracking, setTracking] = useState<Record<number, Tracking>>({});
   const [taxonomy, setTaxonomy] = useState<Taxonomy>(DEFAULT_TAXONOMY);
   const [tagNames, setTagNames] = useState<Record<number, string>>({});
+  /** Reseñas del usuario en Steam (se actualizan también al abrir la página de un juego en la tienda). */
+  const [reviews, setReviews] = useState<ReviewsCache | null>(null);
+  useEffect(() => { void reviewsItem.getValue().then(setReviews); return reviewsItem.watch(setReviews); }, []);
   const [tab, setTab] = useState<Tab>('biblioteca');
   const [lastSync, setLastSync] = useState(0);
   const [status, setStatus] = useState('');
@@ -545,7 +549,8 @@ export function App() {
                     <StarRating value={r.score} onChange={(personalScore) => update(r.appid, { personalScore })} />
                   </td>
                   <td className="note-col">
-                    <NoteCell value={r.notas} onSave={(notas) => update(r.appid, { notas })} />
+                    <NoteCell appid={r.appid} value={r.notas} onSave={(notas) => update(r.appid, { notas })}
+                      review={reviews?.byApp[r.appid]} canReview={r.origin === 'propio'} steamid={reviews?.steamid} />
                   </td>
                 </tr>
               ))}

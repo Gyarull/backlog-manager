@@ -135,8 +135,18 @@ button.note-btn.has-note { color: var(--accent); opacity: 1; }
 .tip-wrap.right .tip::after, .note-tip::after { left: auto; right: 10px; }
 .tip-wrap:hover .tip, .tip-wrap:focus-within .tip { opacity: 1; visibility: visible; }
 .note-tip.empty { color: var(--muted); }
+/* Notas de hasta 8000 caracteres: el tooltip muestra ~12 renglones; completa, en el editor. */
+.note-tip-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 12; line-clamp: 12; overflow: hidden; }
+.note-tip-hint { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); color: var(--muted); font-size: 12.5px; }
+.note-tip-hint.solo { margin-top: 0; padding-top: 0; border-top: 0; color: #e6eef5; }
+button.note-btn { position: relative; }
+.review-dot { position: absolute; top: 2px; right: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .85; }
 .note-cell:hover .note-tip, .note-btn:focus-visible + .note-tip { opacity: 1; visibility: visible; }
-.note-pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 16; width: 300px; background: var(--panel); border: 1px solid var(--accent); border-radius: 3px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.note-pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 16; width: 300px; max-width: calc(100vw - 40px); background: var(--panel); border: 1px solid var(--accent); border-radius: 3px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.note-pop.wide { width: 440px; }
+.note-review { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.note-review a.small { font-size: 12px; }
+.note-msg { font-size: 12px; margin-top: 4px; }
 .note-edit { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; line-height: 1.4; }
 .notice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid #e2b33c; padding: 8px 12px; margin-bottom: 12px; border-radius: 2px; }
 .notice span { flex: 1; min-width: 260px; }

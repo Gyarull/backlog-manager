@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { chunkString, countClassified, decodeSnapshot, encodeSnapshot } from '../backup';
+import {
+  chunkString, CLOUD_NOTE_TRIM, countClassified, decodeSnapshot, encodeSnapshot, mergeRestored, packSnapshot, unpackSnapshot,
+} from '../backup';
 import { DEFAULT_TAXONOMY, type Tracking } from '../types';
 
 const tracking: Record<number, Tracking> = {
@@ -53,5 +55,60 @@ describe('chunkString', () => {
       expect(new TextEncoder().encode(key(i) + JSON.stringify(p)).length).toBeLessThanOrEqual(8000);
     }
     expect(parts.join('')).toBe(text);
+  });
+});
+
+describe('respaldo comprimido', () => {
+  const snap = (notas: string[]) => encodeSnapshot(
+    Object.fromEntries(notas.map((n, i) => [i + 1, { estado: 'Backlog', roles: [], notas: n, updatedAt: 1 }])),
+    DEFAULT_TAXONOMY, {}, undefined, 5,
+  );
+  // Texto poco comprimible, para poder pasar el límite en el test.
+  const noise = (n: number, seed: number) => {
+    let x = seed * 2654435761 >>> 0;
+    return Array.from({ length: n }, () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return String.fromCharCode(33 + (x >>> 24) % 90); }).join('');
+  };
+
+  it('ida y vuelta gzip', async () => {
+    const s = snap(['ñandú '.repeat(1000), 'corta']);
+    const { text, trimmed } = await packSnapshot(s, 95 * 1024);
+    expect(trimmed).toBe(0);
+    expect(text!.length).toBeLessThan(JSON.stringify(s).length);
+    expect(await unpackSnapshot(text!, 'gz')).toEqual(s);
+  });
+  it('lee el formato viejo (JSON plano)', async () => {
+    const s = snap(['hola']);
+    expect(await unpackSnapshot(JSON.stringify(s))).toEqual(s);
+  });
+  it('si no entra, recorta en la copia las notas más largas', async () => {
+    const s = snap([noise(8000, 1), noise(8000, 2), noise(300, 3)]);
+    const full = await packSnapshot(s, 1e9);
+    // Recorta solo las necesarias: con poco excedente, una; con más, las dos largas. Las cortas no se tocan.
+    const one = await packSnapshot(s, full.bytes - 3000);
+    expect(one.trimmed).toBe(1);
+    expect((await unpackSnapshot(one.text!, 'gz')).t.map((r) => r[3]!.length)).toEqual([CLOUD_NOTE_TRIM, 8000, 300]);
+    const two = await packSnapshot(s, full.bytes - 12000);
+    expect(two.trimmed).toBe(2);
+    expect((await unpackSnapshot(two.text!, 'gz')).t.map((r) => r[3]!.length)).toEqual([CLOUD_NOTE_TRIM, CLOUD_NOTE_TRIM, 300]);
+    expect(s.t[0]![3]).toHaveLength(8000); // el original no se toca
+  });
+  it('si ni recortando entra → null', async () => {
+    const { text } = await packSnapshot(snap([noise(8000, 1)]), 10);
+    expect(text).toBeNull();
+  });
+  it('restaurar nunca acorta una nota recortada en la nube', () => {
+    const local: Record<number, Tracking> = {
+      1: { estado: '', roles: [], notas: 'abc'.repeat(300), updatedAt: 1 },
+      2: { estado: '', roles: [], notas: 'vieja', updatedAt: 1 },
+    };
+    const remote: Record<number, Tracking> = {
+      1: { estado: 'Backlog', roles: [], notas: 'abc'.repeat(300).slice(0, 500), updatedAt: 2 },
+      2: { estado: '', roles: [], notas: 'nueva', updatedAt: 2 },
+      3: { estado: 'Finalizado', roles: [], updatedAt: 2 },
+    };
+    const m = mergeRestored(local, remote);
+    expect(m[1]).toMatchObject({ estado: 'Backlog', notas: 'abc'.repeat(300) });
+    expect(m[2]!.notas).toBe('nueva');
+    expect(m[3]!.estado).toBe('Finalizado');
   });
 });

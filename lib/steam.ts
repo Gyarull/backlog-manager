@@ -1,6 +1,7 @@
 // Cliente de Steam. Las funciones parse* son puras (testeables con fixtures);
 // las fetch* hacen red y usan la sesión del navegador (credentials: 'include').
 import { AppError } from './errors';
+import { parseReviewList, parseReviewText, type ReviewRef } from './reviews';
 import type { GameMeta, Playtime } from './types';
 
 const STORE = 'https://store.steampowered.com';
@@ -246,3 +247,31 @@ export async function fetchTagNames(lang = 'spanish'): Promise<Record<number, st
 }
 export const parseTagNames = (j: any): Record<number, string> =>
   Object.fromEntries((j?.response?.tags ?? []).map((t: any) => [t.tagid, t.name]));
+
+// ---------- Reseñas (HTML de la comunidad, solo lectura) ----------
+
+/** Todas las reseñas del usuario (appid y pulgar), página por página. */
+export async function fetchReviewList(steamid: string, maxPages = 50): Promise<ReviewRef[]> {
+  const all: ReviewRef[] = [];
+  const seen = new Set<number>();
+  let pageSize = 0;
+  for (let p = 1; p <= maxPages; p++) {
+    const res = await fetch(`${COMMUNITY}/profiles/${steamid}/recommended/?p=${p}`, { credentials: 'include' });
+    if (!res.ok) throw new Error(`${res.status} en recommended`);
+    const html = await res.text();
+    // Si Steam limita los pedidos responde 200 con otra página: mejor fallar que guardar una lista incompleta.
+    if (!html.includes('workshopBrowsePaging')) throw new Error('recommended: página inesperada');
+    const items = parseReviewList(html).filter((r) => !seen.has(r.appid));
+    items.forEach((r) => { seen.add(r.appid); all.push(r); });
+    pageSize ||= items.length;
+    if (!items.length || items.length < pageSize) break; // última página
+  }
+  return all;
+}
+
+/** Texto completo de la reseña de un juego. null si no hay reseña. */
+export async function fetchReviewText(steamid: string, appid: number): Promise<string | null> {
+  const res = await fetch(`${COMMUNITY}/profiles/${steamid}/recommended/${appid}/`, { credentials: 'include' });
+  if (!res.ok) throw new Error(`${res.status} en recommended/${appid}`);
+  return parseReviewText(await res.text());
+}

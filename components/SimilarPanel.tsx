@@ -100,7 +100,7 @@ export function SimilarPanel({ appid }: { appid: number }) {
                       {g.notas ? (
                         <span className="note" tabIndex={0} aria-label={t('panel.noteHelp')}>
                           <NoteIcon filled size={14} />
-                          <span className="note-tip" role="tooltip">{g.notas}</span>
+                          <span className="note-tip" role="tooltip"><span className="note-tip-text">{g.notas}</span></span>
                         </span>
                       ) : null}
                     </div>

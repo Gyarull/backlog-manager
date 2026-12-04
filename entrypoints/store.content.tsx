@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import { SimilarPanel } from '@/components/SimilarPanel';
 import { I18nProvider } from '@/components/i18n';
+import { setupReviewForm } from '@/components/reviewForm';
 import '@/components/panel.css';
 
 export default defineContentScript({
@@ -22,5 +23,6 @@ export default defineContentScript({
       onRemove: (root) => root?.unmount(),
     });
     ui.mount();
+    void setupReviewForm(appid).catch(() => {}); // opcional: si Steam cambia la página, no rompe el panel
   },
 });

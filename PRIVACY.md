@@ -12,6 +12,7 @@ Backlog Manager is a browser extension created by Guillermo Yarull. This policy 
 |---|---|---|
 | Game list, playtime, last played date and when each game was added to your library | Show your library and compute suggestions | Only in the extension's local storage in your browser |
 | Statuses, roles, ratings, notes and settings you enter | Manage your backlog | Only in your browser |
+| Which games you reviewed on Steam (thumbs up or down) and, when you ask for it, the text of a review | Offer to import a review into a note, or to turn a note into a review | Only in your browser |
 | Public store data (name, tags, reviews, Steam Deck compatibility) | Compare games and explain suggestions | Local cache in your browser |
 | Your Steam account ID (SteamID) | Know which account is linked and avoid mixing libraries | Only in your browser |
 | Steam Web API key (optional) | Sync without being signed in | Only in your browser. Never exported or sent anywhere other than Steam |
@@ -29,6 +30,8 @@ At most once a day, when you open the library, the extension checks the latest p
 ### Other connections
 
 Apart from the above, the extension connects **only to Steam / Valve servers** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` and their images), using your own browser session or your API key. There is no Backlog Manager server.
+
+**Steam reviews**: the extension reads your own review list on `steamcommunity.com`. It can fill Steam's review form with your note, but it **never publishes** anything: you choose 👍 or 👎 and click Publish yourself.
 
 We do **not** collect, sell or share data with third parties. There are **no** analytics, ads or tracking.
 
