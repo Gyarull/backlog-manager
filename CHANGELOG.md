@@ -4,6 +4,16 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.4] - 2026-12-05
+
+### English
+- The library now opens sorted by **Last played** (most recent first), and goes back to that order whenever you touch a status filter.
+- Status filters: a click shows only that status. **Ctrl+click** (⌘+click on Mac) adds or removes a status to combine several. The line under the filters and the tooltips remind you how.
+
+### Español
+- La biblioteca ahora se abre ordenada por **Último** (lo jugado más recientemente primero) y vuelve a ese orden cada vez que tocás un filtro de estado.
+- Filtros de estado: un clic muestra solo ese estado. **Ctrl+clic** (⌘+clic en Mac) suma o saca un estado para combinar varios. La línea debajo de los filtros y los carteles lo recuerdan.
+
 ## [0.4.3] - 2026-12-04
 
 ### English

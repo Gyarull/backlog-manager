@@ -11,8 +11,8 @@ const names = (key: SortKey, dir: 'asc' | 'desc') =>
   [...rows].sort(compareRows({ key, dir })).map((r) => r.name);
 
 describe('orden por columnas', () => {
-  it('por defecto: más horas primero', () => {
-    expect([...rows].sort(compareRows(DEFAULT_SORT)).map((r) => r.name)).toEqual(['Hades', 'Dead Cells', 'Celeste', 'Alyx']);
+  it('por defecto: jugado más recientemente primero; nunca jugado al final', () => {
+    expect([...rows].sort(compareRows(DEFAULT_SORT)).map((r) => r.name)).toEqual(['Celeste', 'Dead Cells', 'Hades', 'Alyx']);
   });
 
   it('reseñas en los dos sentidos; sin reseñas siempre al final', () => {
@@ -29,7 +29,8 @@ describe('orden por columnas', () => {
   });
 
   it('clic: la misma columna invierte; otra arranca en su sentido natural', () => {
-    expect(nextSort(DEFAULT_SORT, 'horas')).toEqual({ key: 'horas', dir: 'asc' });
+    expect(nextSort(DEFAULT_SORT, 'reciente')).toEqual({ key: 'reciente', dir: 'asc' });
+    expect(nextSort(DEFAULT_SORT, 'horas')).toEqual({ key: 'horas', dir: 'desc' });
     expect(nextSort(DEFAULT_SORT, 'nombre')).toEqual({ key: 'nombre', dir: 'asc' });
     expect(nextSort({ key: 'nombre', dir: 'asc' }, 'resenas')).toEqual({ key: 'resenas', dir: 'desc' });
   });

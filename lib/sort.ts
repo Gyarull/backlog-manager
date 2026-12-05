@@ -5,7 +5,7 @@ export type SortDir = 'asc' | 'desc';
 export interface SortState { key: SortKey; dir: SortDir }
 
 /** El orden de siempre (y al que se vuelve al tocar un chip de estado). */
-export const DEFAULT_SORT: SortState = { key: 'horas', dir: 'desc' };
+export const DEFAULT_SORT: SortState = { key: 'reciente', dir: 'desc' };
 
 /** Primer clic en una columna: texto de la A a la Z; números, fechas y puntajes de mayor a menor. */
 export const naturalDir = (key: SortKey): SortDir => (key === 'nombre' || key === 'estado' ? 'asc' : 'desc');

@@ -29,7 +29,7 @@ import { NoteCell } from './NoteCell';
 import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
 import { TaxonomyPanel } from './TaxonomyPanel';
-import { hiddenSet, matchesEstados } from '@/lib/taxonomy';
+import { hiddenSet, matchesEstados, pickEstado } from '@/lib/taxonomy';
 import { iconUrl } from '@/lib/steam';
 import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
@@ -58,6 +58,8 @@ const legacyEstados = (): string[] => {
 type OriginFilter = 'mios' | Origin | '*';
 type Panel = 'none' | 'config' | 'account' | 'taxonomy';
 
+/** Tecla para sumar estados al filtro: Cmd en Mac, Ctrl en el resto. */
+const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 const horas = (min: number) => (min ? `${(min / 60).toFixed(1)} h` : '—');
 const ORIGIN_FILTERS: OriginFilter[] = ['mios', 'propio', 'familia', 'otro', '*'];
 /** Valor del filtro de origen → clave de su texto (el asterisco no puede ir en una clave). */
@@ -86,13 +88,12 @@ export function App() {
   // Estados elegidos en los chips; vacío = "Todos" (sin los ocultos).
   const [fEstadosRaw, setFEstados] = usePersistentState<string[]>('fEstados', legacyEstados());
   const fEstados = Array.isArray(fEstadosRaw) ? fEstadosRaw : [];
-  const toggleEstado = (e: string) => setFEstados((cur) => {
-    const list = Array.isArray(cur) ? cur : [];
-    return list.includes(e) ? list.filter((x) => x !== e) : [...list, e];
-  });
+  // Clic: solo ese estado. Ctrl/Cmd+clic: lo suma o lo saca (selección múltiple).
+  const toggleEstado = (e: string, multi: boolean) => setFEstados((cur) => pickEstado(Array.isArray(cur) ? cur : [], e, multi));
   const [fRol, setFRol] = usePersistentState<string>('fRol', DEFAULT_FILTERS.rol);
-  // Orden por columna (clic en el encabezado). Al tocar un chip de estado vuelve al de siempre.
-  const [sortRaw, setSort] = usePersistentState<SortState>('sortBy', DEFAULT_SORT);
+  // Orden por columna (clic en el encabezado). Arranca por "Último" (lo jugado hace menos primero) cada vez que se abre
+  // la página, y vuelve a ese orden al tocar un chip de estado.
+  const [sortRaw, setSort] = useState<SortState>(DEFAULT_SORT);
   const sort: SortState = sortRaw && typeof sortRaw === 'object' && 'key' in sortRaw ? sortRaw : DEFAULT_SORT;
   const sortBy = (key: SortKey) => setSort((cur) => nextSort(cur && typeof cur === 'object' ? cur : DEFAULT_SORT, key));
   const firstEstados = useRef(true);
@@ -408,7 +409,7 @@ export function App() {
             </button>
             <span className="chips-sep" aria-hidden="true" />
             <button className={fEstados.length ? '' : 'on'} aria-pressed={!fEstados.length} onClick={() => setFEstados([])}
-              title={t('library.allHelp')}>
+              title={t('library.allHelp', { key: MOD_KEY })}>
               {!fEstados.length && <span className="chip-check" aria-hidden="true">✓</span>}{t('library.all')}<span className="chip-count">{visibleCount}</span>
             </button>
             {[...estadoNames, ''].map((e) => {
@@ -416,8 +417,8 @@ export function App() {
               return (
                 <button key={e || 'none'} aria-pressed={on}
                   className={[on ? 'on' : '', hidden.has(e) ? 'is-hidden' : ''].filter(Boolean).join(' ')}
-                  title={hidden.has(e) ? t('library.hiddenChipHelp') : t(on ? 'library.chipOnHelp' : 'library.chipHelp')}
-                  onClick={() => toggleEstado(e)}>
+                  title={hidden.has(e) ? t('library.hiddenChipHelp') : t(on ? 'library.chipOnHelp' : 'library.chipHelp', { key: MOD_KEY })}
+                  onClick={(ev) => toggleEstado(e, ev.ctrlKey || ev.metaKey)}>
                   {on && <span className="chip-check" aria-hidden="true">✓</span>}
                   {hidden.has(e) && !on && <EyeOff />}{e || t('common.unclassified')}<span className="chip-count">{counts[e] ?? 0}</span>
                 </button>
@@ -432,7 +433,7 @@ export function App() {
           {fEstados.length > 0 && (
             <p className="chips-showing muted">
               {rich('library.showing', { list: fEstados.map((e) => e || t('common.unclassified')).join(' + ') })}
-              {' · '}{t('library.showingHint')}
+              {' · '}{t('library.showingHint', { key: MOD_KEY })}
             </p>
           )}
           <div className="filters">

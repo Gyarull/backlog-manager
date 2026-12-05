@@ -74,6 +74,15 @@ export function hiddenSet(t: Taxonomy): Set<string> {
 export const matchesEstados = (estado: string, selected: readonly string[], hidden: Set<string>) =>
   selected.length ? selected.includes(estado) : !hidden.has(estado);
 
+/**
+ * Clic en un chip de estado. Clic solo: queda únicamente ese estado (si ya era el único, vuelve a Todos).
+ * Con Ctrl (Cmd en Mac): lo suma o lo saca de la selección.
+ */
+export function pickEstado(selected: readonly string[], estado: string, multi: boolean): string[] {
+  if (multi) return selected.includes(estado) ? selected.filter((x) => x !== estado) : [...selected, estado];
+  return selected.length === 1 && selected[0] === estado ? [] : [estado];
+}
+
 export function setRolDesc(t: Taxonomy, name: string, desc: string): Taxonomy {
   return { ...t, roles: t.roles.map((r) => (r.name === name ? { ...r, desc: desc.trim() } : r)) };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { migrateTaxonomy, migrateTracking } from '../migrations';
 import {
-  addEntry, hiddenSet, matchesEstados, names, pendingSet, removeEntry, renameEntry, setRolDesc, setUnclassified,
+  addEntry, hiddenSet, matchesEstados, pickEstado, names, pendingSet, removeEntry, renameEntry, setRolDesc, setUnclassified,
   toggleOculto, toggleRol, togglePendiente, usage,
 } from '../taxonomy';
 import { DEFAULT_TAXONOMY, type Tracking } from '../types';
@@ -83,6 +83,16 @@ describe('taxonomía', () => {
     expect(matchesEstados('Pausado', ['En curso', 'Pausado'], hidden)).toBe(true);
     expect(matchesEstados('Backlog', ['En curso', 'Pausado'], hidden)).toBe(false);
     expect(matchesEstados('', [''], hidden)).toBe(true);
+  });
+
+  it('chips: clic deja solo ese estado; Ctrl+clic lo suma o lo saca', () => {
+    expect(pickEstado([], 'Backlog', false)).toEqual(['Backlog']);
+    expect(pickEstado(['Backlog'], 'Pausado', false)).toEqual(['Pausado']);
+    expect(pickEstado(['Backlog', 'Pausado'], 'Pausado', false)).toEqual(['Pausado']);
+    expect(pickEstado(['Backlog'], 'Backlog', false)).toEqual([]);
+    expect(pickEstado(['Backlog'], 'Pausado', true)).toEqual(['Backlog', 'Pausado']);
+    expect(pickEstado(['Backlog', 'Pausado'], 'Backlog', true)).toEqual(['Pausado']);
+    expect(pickEstado([], '', true)).toEqual(['']);
   });
 
   it('la migración conserva las opciones de sin clasificar', () => {
