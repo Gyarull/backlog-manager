@@ -86,6 +86,8 @@ export interface GameMeta {
   descriptors?: number[];
   /** Gratis (free-to-play). */
   free?: boolean;
+  /** Solo se juega con casco VR (vr_support.vrhmd_only). Los de VR opcional no cuentan. Falta en metadatos viejos: se vuelven a pedir. */
+  vrOnly?: boolean;
   /** Hash del ícono de la comunidad ('' si no tiene). Falta en metadatos viejos: se vuelven a pedir. */
   icon?: string;
   fetchedAt: number;
@@ -147,6 +149,8 @@ export interface Settings {
   language?: 'auto' | 'es' | 'en';
   /** Ocultar juegos +18 (contenido sexual) en las recomendaciones. Activado salvo que sea false. */
   hideAdult?: boolean;
+  /** "No tengo VR": oculta los juegos que solo se juegan con casco (biblioteca y recomendaciones). Desactivado salvo que sea true. */
+  hideVr?: boolean;
   /** "¿Qué juego hoy?": cartas boca abajo para revelar. Activado salvo que sea false. */
   cardGame?: boolean;
   /** Recordatorios de estado en la biblioteca. Activados salvo que sea false. */

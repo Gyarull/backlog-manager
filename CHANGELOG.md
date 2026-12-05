@@ -4,6 +4,24 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.3] - 2026-12-04
+
+### English
+- **"I don't have a VR headset"** (⚙ Settings → Recommendations): games that can only be played in VR are hidden from your library, the store panel and "What should I play today?". Games with optional VR still show. A note at the bottom of the table lets you see them, and VR-only games get a "VR" mark. The next sync fetches this info from the Steam store.
+- **Sort by any column**: click a column header (Game, Hours, Last played, Reviews, Status, My rating) to sort; click again to reverse it. For example, Steam reviews from highest to lowest or the other way around. Touching a status filter goes back to the usual order. "Recently added" is now a button next to "Never opened".
+- **Statuses and roles** open in their own side panel from the left, with a pencil button at the start of the status row. The filter chips and that panel have a cleaner look.
+- The status filter is clearer: active statuses show a ✓, a line says what you're seeing, and "Clear" goes back to all.
+- **Import all my reviews** (⚙ Settings → Steam reviews): brings every Steam review you wrote into the games that have no note yet. It goes one at a time so Steam doesn't block it, shows its progress and can be stopped. Notes you already wrote are left alone.
+- **Delete my data** (⚙ Settings, or "Unlink and delete everything" in the account menu): wipes everything the extension keeps in this browser and, if you want, the cloud backup too. It offers to export a backup first.
+
+### Español
+- **"No tengo casco VR"** (⚙ Configuración → Recomendaciones): los juegos que solo se juegan con VR se ocultan de tu biblioteca, del panel de la tienda y de "¿Qué juego hoy?". Los que tienen VR opcional se siguen mostrando. Un aviso al pie de la tabla te deja verlos, y los juegos solo VR llevan la marca "VR". La próxima sincronización trae este dato de la tienda de Steam.
+- **Ordenar por cualquier columna**: tocá el encabezado (Juego, Horas, Último, Reseñas, Estado, Mi puntaje) para ordenar; otro toque lo invierte. Por ejemplo, las reseñas de Steam de mayor a menor o al revés. Al tocar un filtro de estado vuelve al orden de siempre. "Añadidos recientemente" ahora es un botón junto a "Nunca abiertos".
+- **Estados y roles** se abren en su propio panel lateral desde la izquierda, con un botón de lápiz al principio de la fila de estados. Los chips de filtro y ese panel tienen un aspecto más prolijo.
+- El filtro de estados es más claro: los activos llevan ✓, una línea dice qué estás viendo y "Limpiar" vuelve a todos.
+- **Importar todas mis reseñas** (⚙ Configuración → Reseñas de Steam): trae todas las reseñas que escribiste en Steam a los juegos que todavía no tienen nota. Va de a una para que Steam no la frene, muestra el progreso y se puede detener. Las notas que ya escribiste no se tocan.
+- **Borrar mis datos** (⚙ Configuración, o "Desvincular y borrar todo" en el menú de la cuenta): borra todo lo que la extensión guarda en este navegador y, si querés, también el respaldo en la nube. Antes ofrece exportar un respaldo.
+
 ## [0.4.2] - 2026-12-04
 
 ### English

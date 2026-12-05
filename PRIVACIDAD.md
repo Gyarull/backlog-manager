@@ -46,7 +46,7 @@ Aparte de lo anterior, la extensión se conecta **únicamente con servidores de 
 
 - **Exportar**: ⚙ Configuración → Tus datos y el respaldo → Exportar.
 - **Borrar la biblioteca sincronizada**: ⚙ Configuración → Desvincular cuenta.
-- **Borrar todo**: desinstalar la extensión elimina sus datos del navegador. Si tenías el respaldo activado, desactivalo antes en ⚙ Configuración para que tampoco quede en tu cuenta del navegador.
+- **Borrar todo**: ⚙ Configuración → **Borrar mis datos** (también se ofrece al desvincular la cuenta). Borra todo lo que la extensión guarda en este navegador y, si lo marcás, el respaldo en tu cuenta del navegador. Desinstalar la extensión también borra sus datos locales.
 
 ## Contacto
 

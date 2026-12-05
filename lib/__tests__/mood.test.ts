@@ -53,6 +53,13 @@ describe('mood', () => {
     expect(candidates(ctx({ library: fam }), { mood: mood('sorpresa'), time: 'sesion', includeFamily: false }).map((p) => p.appid)).not.toContain(a);
   });
 
+  it('"No tengo VR" saltea los juegos que solo se juegan con casco', () => {
+    const [top] = candidates(ctx(), { mood: mood('sorpresa'), time: 'sesion' });
+    const vr = { ...games, [top!.appid]: { ...games[top!.appid]!, vrOnly: true } };
+    expect(candidates(ctx({ games: vr }), { mood: mood('sorpresa'), time: 'sesion' }).map((p) => p.appid)).toContain(top!.appid);
+    expect(candidates(ctx({ games: vr }), { mood: mood('sorpresa'), time: 'sesion', hideVr: true }).map((p) => p.appid)).not.toContain(top!.appid);
+  });
+
   it('cada sugerencia trae explicación', () => {
     const [p] = candidates(ctx(), { mood: mood('historia'), time: 'largo' });
     expect(p!.reasons.length).toBeGreaterThan(0);

@@ -5,6 +5,7 @@ import { accountItem } from '@/lib/storage';
 import { accountState, profileUrl, STEAM_LOGIN_URL, type LinkedAccount, type SessionInfo } from '@/lib/account';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
+import { WipeConfirm } from './WipeData';
 
 interface Props {
   open: boolean;
@@ -16,19 +17,23 @@ interface Props {
   onSync: (switchAccount?: boolean) => Promise<void>;
   onStatus: Notify;
   onChanged: () => void;
+  /** Para ofrecer "Exportar antes" al borrar todo (solo si hay algo para exportar). */
+  onExport?: () => void;
 }
 
 /**
  * Botón de la cuenta (avatar) en el encabezado y su panel flotante: sesión de Steam, vinculación y sincronización.
  * Un solo componente para pedir la sesión una sola vez.
  */
-export function AccountMenu({ open, onToggle, onClose, onOpenConfig, lastSync, busy, onSync, onStatus, onChanged }: Props) {
+export function AccountMenu({ open, onToggle, onClose, onOpenConfig, lastSync, busy, onSync, onStatus, onChanged, onExport }: Props) {
   const i = useI18n();
   const { t, rich, locale } = i;
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [account, setAccount] = useState<LinkedAccount | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
+  // "Desvincular y borrar todo": la misma confirmación que ⚙ › Borrar mis datos.
+  const [confirmWipe, setConfirmWipe] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
 
   const refresh = async () => {
@@ -53,7 +58,7 @@ export function AccountMenu({ open, onToggle, onClose, onOpenConfig, lastSync, b
 
   // Se cierra con Escape o tocando fuera del botón y del panel.
   useEffect(() => {
-    if (!open) { setConfirmUnlink(false); return; }
+    if (!open) { setConfirmUnlink(false); setConfirmWipe(false); return; }
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     const outside = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) onClose(); };
     document.addEventListener('keydown', esc);
@@ -146,10 +151,15 @@ export function AccountMenu({ open, onToggle, onClose, onOpenConfig, lastSync, b
         <div className="popover account" role="dialog" aria-label={t('account.title')}>
           <h3>{t('account.title')}</h3>
           {loaded && body}
-          {confirmUnlink ? (
+          {confirmWipe ? (
+            <WipeConfirm onCancel={() => setConfirmWipe(false)} onExport={onExport} />
+          ) : confirmUnlink ? (
             <div className="confirm">
               {t('account.unlinkConfirm')}
               <button className="danger small" onClick={unlink}>{t('account.unlinkShort')}</button>
+              <button className="ghost small danger-text" onClick={() => { setConfirmUnlink(false); setConfirmWipe(true); }}>
+                {t('account.unlinkAndWipe')}
+              </button>
               <button className="ghost small" onClick={() => setConfirmUnlink(false)}>{t('common.cancel')}</button>
             </div>
           ) : (

@@ -77,8 +77,7 @@ export function TaxonomyPanel({ taxonomy, tracking, unclassifiedCount, onChange 
   };
 
   return (
-    <section className="panel">
-      <h2>{t('taxonomy.title')}</h2>
+    <section className="panel taxo-panel">
       <p className="muted">{rich('taxonomy.explain')}</p>
       {error && <p className="error">{error}</p>}
       <div className="cols">

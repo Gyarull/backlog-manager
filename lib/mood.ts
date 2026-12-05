@@ -66,6 +66,8 @@ export interface MoodQuery {
   rol?: string;
   deckOnly?: boolean;
   includeFamily?: boolean;
+  /** "No tengo VR": saltea los juegos que solo se juegan con casco. */
+  hideVr?: boolean;
   exclude?: Set<number>;
 }
 
@@ -165,6 +167,7 @@ export function candidates(ctx: MoodContext, q: MoodQuery): Pick[] {
     if ((ctx.snoozed[e.appid] ?? 0) > ctx.now || ctx.blocked.has(e.appid) || q.exclude?.has(e.appid)) continue;
     if (q.rol && !(t?.roles ?? []).includes(q.rol)) continue;
     if (q.deckOnly && g.deck < 2) continue;
+    if (q.hideVr && g.vrOnly) continue;
 
     const m = moodMatch(g, q.mood);
     if (Object.keys(q.mood.plus).length && m.score < 0.15) continue; // no encaja con el mood

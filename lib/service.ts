@@ -3,7 +3,7 @@ import * as steam from './steam';
 import { AppError } from './errors';
 import { browserLanguage, resolveLang, steamLang } from './i18n';
 import { buildLibrary, countByOrigin, onlyGames } from './library';
-import { buildIdf, findSimilar, isAdult, recommendable } from './similarity';
+import { buildIdf, findSimilar, isAdult, isVrOnly, recommendable } from './similarity';
 import { pendingSet } from './taxonomy';
 import {
   accountItem, gamesItem, lastSyncItem, libraryItem, metaLangItem, settingsItem, tagNamesItem, tagNamesLangItem, taxonomyItem,
@@ -37,7 +37,7 @@ export async function unlinkAccount(): Promise<void> {
 const META_TTL = 7 * 24 * 3600 * 1000;
 
 const unknownMeta = (appid: number): GameMeta => ({
-  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, descriptors: [], free: false, icon: '',
+  appid, name: '', type: APP_TYPE.unknown, tags: {}, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, descriptors: [], free: false, icon: '', vrOnly: false,
   fetchedAt: Date.now(),
 });
 
@@ -157,7 +157,7 @@ async function refreshMetadata(appids: number[], lang: string): Promise<number> 
   const langChanged = (await metaLangItem.getValue()) !== lang;
   const stale = appids.filter((id) => {
     const g = games[id];
-    return langChanged || !g || g.type === undefined || (!!g.name && (g.descriptors === undefined || g.icon === undefined)) || Date.now() - g.fetchedAt > META_TTL;
+    return langChanged || !g || g.type === undefined || (!!g.name && (g.descriptors === undefined || g.icon === undefined || g.vrOnly === undefined)) || Date.now() - g.fetchedAt > META_TTL;
   });
   if (!stale.length) return 0;
   const found = new Set<number>();
@@ -167,7 +167,7 @@ async function refreshMetadata(appids: number[], lang: string): Promise<number> 
   for (const id of stale) {
     if (found.has(id)) continue;
     if (!games[id]?.name) games[id] = unknownMeta(id);
-    else games[id] = { descriptors: [], free: false, icon: '', ...games[id], fetchedAt: Date.now() }; // conserva lo que había
+    else games[id] = { descriptors: [], free: false, icon: '', vrOnly: false, ...games[id], fetchedAt: Date.now() }; // conserva lo que había
   }
   await gamesItem.setValue(games);
   if (langChanged) await metaLangItem.setValue(lang); // recién ahora: si falló la red, se reintenta
@@ -196,7 +196,10 @@ export async function similarTo(appid: number, n = 5): Promise<SimilarResult | n
   // El peso de cada tag (IDF) sale de toda la biblioteca: no cambia según cuántos juegos terminaste.
   const pending = pendingSet(taxonomy);
   const idf = buildIdf(recommendable(library, games));
-  const corpus = recommendable(library, games, (id) => pending.has(tracking[id]?.estado ?? ''));
+  // Sin casco VR (⚙), los juegos que solo se juegan con VR no se sugieren.
+  const hideVr = settings.hideVr === true;
+  const corpus = recommendable(library, games, (id) => pending.has(tracking[id]?.estado ?? ''))
+    .filter((g) => !hideVr || !isVrOnly(g));
   const hideAdult = settings.hideAdult !== false;
   const ranked = findSimilar(target, corpus, hideAdult ? corpus.length : n, idf);
   const top = hideAdult ? ranked.filter((m) => !isAdult(m.game)).slice(0, n) : ranked;

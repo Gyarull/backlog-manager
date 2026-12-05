@@ -229,6 +229,7 @@ export function parseItems(j: any, now = Date.now()): GameMeta[] {
         deck: it.platforms?.steam_deck_compat_category ?? 0,
         descriptors: Array.isArray(it.content_descriptorids) ? it.content_descriptorids : [],
         free: !!it.is_free,
+        vrOnly: !!it.platforms?.vr_support?.vrhmd_only,
         icon: typeof it.assets?.community_icon === 'string' ? it.assets.community_icon : '',
         fetchedAt: now,
       } satisfies GameMeta;

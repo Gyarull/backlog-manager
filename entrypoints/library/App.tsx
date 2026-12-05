@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/messages';
 import {
-  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, reviewsItem, tagNamesItem, taxonomyItem, trackingItem,
+  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, reviewsItem, settingsItem, tagNamesItem, taxonomyItem, trackingItem,
 } from '@/lib/storage';
 import type { ReviewsCache } from '@/lib/reviews';
 import { acquiredAt, displayName, neverOpened } from '@/lib/library';
@@ -17,7 +17,7 @@ import { AccountMenu } from './AccountPanel';
 import { BackupSection } from './BackupSection';
 import { STEAM_LOGIN_URL } from '@/lib/account';
 import { BulkBar } from './BulkBar';
-import { ConfigDrawer } from './ConfigDrawer';
+import { Drawer } from './Drawer';
 import { UpdateBanner } from './UpdateBanner';
 import { UpdatesPanel } from './UpdatesPanel';
 import { usePersistentState } from './usePersistentState';
@@ -33,10 +33,13 @@ import { hiddenSet, matchesEstados } from '@/lib/taxonomy';
 import { iconUrl } from '@/lib/steam';
 import { useGamePreview } from './GamePreview';
 import { RecsPanel } from './RecsPanel';
+import { ReviewsImportPanel } from './ReviewsImportPanel';
+import { WipeSection } from './WipeData';
 import { MoodOptionsPanel } from './MoodOptionsPanel';
 import { RemindersPanel } from './RemindersPanel';
 import { NotificationCenter, useNotify } from './Notifications';
-import { isAdult } from '@/lib/similarity';
+import { isAdult, isVrOnly } from '@/lib/similarity';
+import { compareRows, DEFAULT_SORT, nextSort, type SortKey, type SortState } from '@/lib/sort';
 import { Tip } from '@/components/Tip';
 
 /** Al abrir la biblioteca se sincroniza solo si pasó más que esto desde la última vez. */
@@ -52,9 +55,8 @@ const legacyEstados = (): string[] => {
     return typeof v === 'string' && v !== '*' ? [v] : [];
   } catch { return []; }
 };
-type Sort = 'horas' | 'nombre' | 'reciente' | 'puntaje' | 'agregado';
 type OriginFilter = 'mios' | Origin | '*';
-type Panel = 'none' | 'config' | 'account';
+type Panel = 'none' | 'config' | 'account' | 'taxonomy';
 
 const horas = (min: number) => (min ? `${(min / 60).toFixed(1)} h` : '—');
 const ORIGIN_FILTERS: OriginFilter[] = ['mios', 'propio', 'familia', 'otro', '*'];
@@ -89,16 +91,27 @@ export function App() {
     return list.includes(e) ? list.filter((x) => x !== e) : [...list, e];
   });
   const [fRol, setFRol] = usePersistentState<string>('fRol', DEFAULT_FILTERS.rol);
-  const [sort, setSort] = usePersistentState<Sort>('sort', 'horas');
+  // Orden por columna (clic en el encabezado). Al tocar un chip de estado vuelve al de siempre.
+  const [sortRaw, setSort] = usePersistentState<SortState>('sortBy', DEFAULT_SORT);
+  const sort: SortState = sortRaw && typeof sortRaw === 'object' && 'key' in sortRaw ? sortRaw : DEFAULT_SORT;
+  const sortBy = (key: SortKey) => setSort((cur) => nextSort(cur && typeof cur === 'object' ? cur : DEFAULT_SORT, key));
+  const firstEstados = useRef(true);
+  useEffect(() => {
+    if (firstEstados.current) { firstEstados.current = false; return; }
+    setSort(DEFAULT_SORT);
+  }, [fEstados.join('|')]);
   // Solo comprados y nunca abiertos (ver neverOpened).
   const [fNever, setFNever] = usePersistentState('fNever', false);
   const searchRef = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState(1);
   const [showUnknown, setShowUnknown] = usePersistentState('showUnknown', false);
-  // Editor de estados y roles, debajo de los filtros (ya no es configuración).
-  const [showTaxo, setShowTaxo] = useState(false);
-  const taxoRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (showTaxo) taxoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [showTaxo]);
+  // "No tengo VR" (⚙): los juegos que solo se juegan con casco se ocultan, salvo que se pida verlos desde el aviso al pie.
+  const [hideVr, setHideVr] = useState(false);
+  const [showVr, setShowVr] = usePersistentState('showVr', false);
+  useEffect(() => {
+    settingsItem.getValue().then((s) => setHideVr(s.hideVr === true));
+    return settingsItem.watch((s) => setHideVr(s?.hideVr === true));
+  }, []);
   /** SteamID de otra cuenta detectada al sincronizar (pide confirmación). */
   const [switchTo, setSwitchTo] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -173,10 +186,18 @@ export function App() {
 
   const inOrigin = (o: Origin) => fOrigin === '*' || (fOrigin === 'mios' ? o !== 'otro' : o === fOrigin);
 
-  const base = useMemo(() => Object.values(library).filter((l) => inOrigin(l.origin ?? 'propio')), [library, fOrigin]);
+  const inOriginList = useMemo(() => Object.values(library).filter((l) => inOrigin(l.origin ?? 'propio')), [library, fOrigin]);
+  /** Juegos VR ocultos (o mostrados a pedido) por la opción "No tengo VR". */
+  const vrCount = useMemo(
+    () => (hideVr ? inOriginList.filter((l) => games[l.appid] && isVrOnly(games[l.appid]!)).length : 0), [hideVr, inOriginList, games]);
+  // Lo oculto por VR no entra en la tabla ni en los contadores de los chips.
+  const base = useMemo(
+    () => (hideVr && !showVr ? inOriginList.filter((l) => !(games[l.appid] && isVrOnly(games[l.appid]!))) : inOriginList),
+    [hideVr, showVr, inOriginList, games]);
 
   const hidden = useMemo(() => hiddenSet(taxonomy), [taxonomy]);
 
+  const estadoIndexOf = useMemo(() => new Map(taxonomy.estados.map((e, idx) => [e.name, idx])), [taxonomy]);
   const [rows, neverCount] = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const list = base
@@ -192,26 +213,19 @@ export function App() {
         score: tracking[l.appid]?.personalScore,
         never: neverOpened({ ...l, origin: l.origin ?? 'propio' }, games[l.appid]),
         added: acquiredAt(l),
+        reviews: games[l.appid]?.reviewCount ? games[l.appid]!.percentPositive : undefined,
+        estadoIndex: estadoIndexOf.get(tracking[l.appid]?.estado ?? ''),
       }))
       .filter((r) =>
         (showUnknown || r.known) &&
         (!needle || r.name.toLowerCase().includes(needle)) &&
         matchesEstados(r.estado, fEstados, hidden) &&
         (fRol === '*' || (fRol === '' ? !r.roles.length : r.roles.includes(fRol))));
-    type Row = (typeof list)[number];
-    const cmp: Record<Sort, (a: Row, b: Row) => number> = {
-      horas: (a, b) => b.minutes - a.minutes,
-      nombre: (a, b) => a.name.localeCompare(b.name),
-      reciente: (a, b) => b.lastPlayed - a.lastPlayed,
-      // Sin puntuar al final; a igual puntaje, por nombre.
-      puntaje: (a, b) => (b.score ?? 0) - (a.score ?? 0) || a.name.localeCompare(b.name),
-      // Sin fecha conocida al final; a igual fecha, por nombre.
-      agregado: (a, b) => (b.added ?? 0) - (a.added ?? 0) || a.name.localeCompare(b.name),
-    };
+    const cmp = compareRows(sort);
     // El contador del chip cuenta lo que verías al activarlo (con los demás filtros aplicados).
     const never = list.filter((r) => r.never);
-    return [(fNever ? never : list).sort(cmp[sort]), never.length] as const;
-  }, [base, games, tracking, q, fEstados, hidden, fRol, sort, showUnknown, fNever, t]);
+    return [(fNever ? never : list).sort(cmp), never.length] as const;
+  }, [base, games, tracking, q, fEstados, hidden, fRol, sort.key, sort.dir, showUnknown, fNever, t, estadoIndexOf]);
   /** Sin horas (sincronizado sin token ni API key) todo daría 0 minutos: el chip no tendría sentido. */
   const hasHours = useMemo(() => Object.values(library).some((l) => l.minutes > 0), [library]);
 
@@ -219,7 +233,7 @@ export function App() {
   const unknownCount = useMemo(
     () => base.filter((l) => displayName(l, games[l.appid]) === null).length, [base, games]);
 
-  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstados.join('|'), fRol, sort, fOrigin, showUnknown, fNever]);
+  useEffect(() => { setPage(1); setSelected(new Set()); }, [q, fEstados.join('|'), fRol, sort.key, sort.dir, fOrigin, showUnknown, fNever, hideVr, showVr]);
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const filtersActive = !!q || fOrigin !== DEFAULT_FILTERS.origin || fEstados.length > 0 || fRol !== DEFAULT_FILTERS.rol || fNever;
   const resetFilters = () => {
@@ -338,14 +352,12 @@ export function App() {
         if (search && e.target === search) {
           e.preventDefault();
           if (q) setQ(''); else search.blur();
-        } else if (!editable(e.target) && showTaxo) {
-          setShowTaxo(false);
         }
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [panel, hasLibrary, tab, q, showTaxo]);
+  }, [panel, hasLibrary, tab, q]);
   useEffect(() => {
     if (!hasLibrary) return;
     const id = window.setTimeout(() => setRowsEnter(false), 1000);
@@ -366,7 +378,7 @@ export function App() {
         <h1 className="brand"><img src="/icon/48.png" alt="" width={28} height={28} />Backlog Manager</h1>
         <span className="spacer" />
         <AccountMenu open={panel === 'account'} onToggle={() => togglePanel('account')} onClose={closePanel}
-          onOpenConfig={() => setPanel('config')} lastSync={lastSync} busy={busy}
+          onOpenConfig={() => setPanel('config')} lastSync={lastSync} busy={busy} onExport={total > 0 ? doExport : undefined}
           onSync={(switchAccount) => doSync(false, switchAccount)} onStatus={notify} onChanged={load} />
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
           title={t('config.help')} aria-label={t('config.title')}>⚙</button>
@@ -389,20 +401,40 @@ export function App() {
       {total > 0 && tab === 'biblioteca' && (
         <>
           <nav className="chips">
-            <button className={fEstados.length ? '' : 'on'} onClick={() => setFEstados([])} title={t('library.allHelp')}>
-              {t('library.all')} {visibleCount}
+            {/* Abre el panel de estados y roles desde la izquierda (del lado del botón). No es un filtro: otro estilo y un separador. */}
+            <button className={`taxo-btn ${panel === 'taxonomy' ? 'open' : ''}`} onClick={() => togglePanel('taxonomy')}
+              aria-expanded={panel === 'taxonomy'} aria-label={t('taxonomy.editHelp')} title={t('taxonomy.editHelp')}>
+              <PencilIcon />
             </button>
-            {[...estadoNames, ''].map((e) => (
-              <button key={e || 'none'} aria-pressed={fEstados.includes(e)}
-                className={[fEstados.includes(e) ? 'on' : '', hidden.has(e) ? 'is-hidden' : ''].filter(Boolean).join(' ')}
-                title={hidden.has(e) ? t('library.hiddenChipHelp') : undefined}
-                onClick={() => toggleEstado(e)}>
-                {hidden.has(e) && <EyeOff />}{e || t('common.unclassified')} {counts[e] ?? 0}
+            <span className="chips-sep" aria-hidden="true" />
+            <button className={fEstados.length ? '' : 'on'} aria-pressed={!fEstados.length} onClick={() => setFEstados([])}
+              title={t('library.allHelp')}>
+              {!fEstados.length && <span className="chip-check" aria-hidden="true">✓</span>}{t('library.all')}<span className="chip-count">{visibleCount}</span>
+            </button>
+            {[...estadoNames, ''].map((e) => {
+              const on = fEstados.includes(e);
+              return (
+                <button key={e || 'none'} aria-pressed={on}
+                  className={[on ? 'on' : '', hidden.has(e) ? 'is-hidden' : ''].filter(Boolean).join(' ')}
+                  title={hidden.has(e) ? t('library.hiddenChipHelp') : t(on ? 'library.chipOnHelp' : 'library.chipHelp')}
+                  onClick={() => toggleEstado(e)}>
+                  {on && <span className="chip-check" aria-hidden="true">✓</span>}
+                  {hidden.has(e) && !on && <EyeOff />}{e || t('common.unclassified')}<span className="chip-count">{counts[e] ?? 0}</span>
+                </button>
+              );
+            })}
+            {fEstados.length > 0 && (
+              <button className="ghost small chips-clear" onClick={() => setFEstados([])} title={t('library.clearEstadosHelp')}>
+                ✕ {t('library.clearEstados')}
               </button>
-            ))}
-            <button className={`edit-taxo ${showTaxo ? 'on' : ''}`} onClick={() => setShowTaxo((v) => !v)} aria-expanded={showTaxo}
-              title={t('taxonomy.editHelp')}>✎ {t('taxonomy.edit')}</button>
+            )}
           </nav>
+          {fEstados.length > 0 && (
+            <p className="chips-showing muted">
+              {rich('library.showing', { list: fEstados.map((e) => e || t('common.unclassified')).join(' + ') })}
+              {' · '}{t('library.showingHint')}
+            </p>
+          )}
           <div className="filters">
             <input ref={searchRef} type="search" placeholder={t('library.search')} title={t('library.searchHelp')} value={q} onChange={(e) => setQ(e.target.value)} />
             <select value={fOrigin} onChange={(e) => setFOrigin(e.target.value as OriginFilter)}>
@@ -413,19 +445,17 @@ export function App() {
               {taxonomy.roles.map((r) => <option key={r.name} title={r.desc}>{r.name}</option>)}
               <option value="">{t('library.noRole')}</option>
             </select>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} title={sort === 'agregado' ? t('library.sort.addedHelp') : undefined}>
-              <option value="horas">{t('library.sort.hours')}</option>
-              <option value="reciente">{t('library.sort.recent')}</option>
-              <option value="agregado" title={t('library.sort.addedHelp')}>{t('library.sort.added')}</option>
-              <option value="nombre">{t('library.sort.name')}</option>
-              <option value="puntaje">{t('library.sort.rating')}</option>
-            </select>
             {hasHours && (
               <button className={`chip never-chip ${fNever ? 'on' : ''}`} aria-pressed={fNever} onClick={() => setFNever((v) => !v)}
                 title={t('library.neverOpenedHelp')}>
-                {t('library.neverOpened')} {neverCount}
+                {t('library.neverOpened')}<span className="chip-count">{neverCount}</span>
               </button>
             )}
+            <button className={`chip never-chip ${sort.key === 'agregado' ? 'on' : ''}`} aria-pressed={sort.key === 'agregado'}
+              onClick={() => setSort(sort.key === 'agregado' ? DEFAULT_SORT : { key: 'agregado', dir: 'desc' })}
+              title={t('library.sort.addedHelp')}>
+              {t('library.sort.added')}
+            </button>
             <span className="muted">{tn('common.games', rows.length)}</span>
             {filtersActive && (
               <button className="ghost small reset" onClick={resetFilters} title={t('library.resetHelp')}>
@@ -450,25 +480,25 @@ export function App() {
       )}
       </div>
 
-      {showTaxo && total > 0 && tab === 'biblioteca' && (
-        <div ref={taxoRef} className="taxo-inline">
-          <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} unclassifiedCount={counts[''] ?? 0} onChange={load} />
-          <button className="ghost small" onClick={() => setShowTaxo(false)}>{t('common.close')}</button>
-        </div>
-      )}
 
-      <ConfigDrawer open={panel === 'config'} onClose={closePanel}>
+      <Drawer open={panel === 'taxonomy' && total > 0} onClose={closePanel} title={t('taxonomy.title')} side="left">
+        <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} unclassifiedCount={counts[''] ?? 0} onChange={load} />
+      </Drawer>
+
+      <Drawer open={panel === 'config'} onClose={closePanel} title={t('config.title')}>
         <LanguagePanel />
         <section className="panel">
           <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={notify} onChanged={load} />
         </section>
         <RecsPanel />
+        <ReviewsImportPanel onStatus={notify} onChanged={load} />
         <MoodOptionsPanel />
         <RemindersPanel taxonomy={taxonomy} />
         <ApiKeyPanel onSaved={notify} />
         <UpdatesPanel />
         <AboutPanel />
-      </ConfigDrawer>
+        <WipeSection onExport={doExport} canExport={total > 0} />
+      </Drawer>
 
       {!loaded || (!total && busy) ? (
         <LoadingTable label={t('library.loading')} />
@@ -491,8 +521,16 @@ export function App() {
                     ref={(el) => { if (el) el.indeterminate = !pageAllSelected && pageSomeSelected; }}
                     onChange={togglePage} title={t('library.selectPageHelp')} />
                 </th>
-                <th>{t('library.col.game')}</th><th>{t('library.col.hours')}</th>{sort === 'agregado' ? <th title={t('library.sort.addedHelp')}>{t('library.col.added')}</th> : <th>{t('library.col.last')}</th>}<th>{t('library.col.reviews')}</th>
-                <th>{t('library.col.status')}</th><th>{t('library.col.roles')}</th><th title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</th><th className="note-col">{t('library.col.notes')}</th></tr>
+                <SortTh k="nombre" sort={sort} onSort={sortBy}>{t('library.col.game')}</SortTh>
+                <SortTh k="horas" sort={sort} onSort={sortBy} className="num">{t('library.col.hours')}</SortTh>
+                {sort.key === 'agregado'
+                  ? <SortTh k="agregado" sort={sort} onSort={sortBy} title={t('library.sort.addedHelp')}>{t('library.col.added')}</SortTh>
+                  : <SortTh k="reciente" sort={sort} onSort={sortBy}>{t('library.col.last')}</SortTh>}
+                <SortTh k="resenas" sort={sort} onSort={sortBy} className="num">{t('library.col.reviews')}</SortTh>
+                <SortTh k="estado" sort={sort} onSort={sortBy}>{t('library.col.status')}</SortTh>
+                <th>{t('library.col.roles')}</th>
+                <SortTh k="puntaje" sort={sort} onSort={sortBy} title={t('library.col.myRatingHelp')}>{t('library.col.myRating')}</SortTh>
+                <th className="note-col">{t('library.col.notes')}</th></tr>
             </thead>
             <tbody className={rowsEnter ? 'rows-enter' : undefined}>
               {pageRows.map((r, idx) => (
@@ -509,9 +547,10 @@ export function App() {
                     </span>
                     {r.origin !== 'propio' && <span className={`badge ${r.origin}`}>{t(`library.badge.${r.origin}`)}</span>}
                     {games[r.appid] && isAdult(games[r.appid]!) && <span className="badge adult" title={t('library.adultHelp')}>+18</span>}
+                    {games[r.appid] && isVrOnly(games[r.appid]!) && <span className="badge vr" title={t('library.vrHelp')}>{t('library.vrBadge')}</span>}
                   </td>
                   <td className="num">{horas(r.minutes)}</td>
-                  {sort !== 'agregado' ? <td>{fecha(r.lastPlayed)}</td>
+                  {sort.key !== 'agregado' ? <td>{fecha(r.lastPlayed)}</td>
                     : r.added && r.acquiredGuess ? (
                       <td className="added-guess">
                         {fecha(r.added / 1000)}{' '}
@@ -548,6 +587,12 @@ export function App() {
             <p className="muted hint unknown-foot">
               {tn(showUnknown ? 'library.unknownShown' : 'library.unknownHidden', unknownCount)}{' '}
               <button className="link-btn" onClick={() => setShowUnknown((s) => !s)}>{showUnknown ? t('library.hideThem') : t('library.showThem')}</button>
+            </p>
+          )}
+          {vrCount > 0 && (
+            <p className="muted hint unknown-foot">
+              {tn(showVr ? 'library.vrShown' : 'library.vrHidden', vrCount)}{' '}
+              <button className="link-btn" onClick={() => setShowVr((s) => !s)}>{showVr ? t('library.hideThem') : t('library.showThem')}</button>
             </p>
           )}
           {preview.node}
@@ -595,5 +640,32 @@ function LoadingTable({ label }: { label: string }) {
         <span>{label}</span>
       </div>
     </div>
+  );
+}
+
+/** Lápiz: editar la fila de estados (y los roles) en el panel lateral. */
+function PencilIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </svg>
+  );
+}
+
+/** Encabezado que ordena la tabla: primer clic en el sentido natural, el segundo lo invierte. */
+function SortTh({ k, sort, onSort, className, title, children }: {
+  k: SortKey; sort: SortState; onSort: (k: SortKey) => void; className?: string; title?: string; children: React.ReactNode;
+}) {
+  const { t } = useI18n();
+  const on = sort.key === k;
+  return (
+    <th className={[className, 'sortable', on ? 'sorted' : ''].filter(Boolean).join(' ')}
+      aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} title={title}>
+      <button type="button" className="th-sort" onClick={() => onSort(k)}
+        title={t(on ? (sort.dir === 'asc' ? 'library.sortedAsc' : 'library.sortedDesc') : 'library.sortHelp')}>
+        {children}<span className="sort-arrow" aria-hidden="true">{on ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
+      </button>
+    </th>
   );
 }

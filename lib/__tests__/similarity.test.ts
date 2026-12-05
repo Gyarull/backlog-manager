@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import batch from '../../fixtures/steam/GetItems-batch50.json';
 import { parseItems } from '../steam';
-import { buildIdf, cosine, findSimilar, isAdult, recommendable, strongTags, toVector } from '../similarity';
+import { buildIdf, cosine, findSimilar, isAdult, isVrOnly, recommendable, strongTags, toVector } from '../similarity';
 import type { GameMeta } from '../types';
 
 const corpus = parseItems(batch);
@@ -10,6 +10,12 @@ const game = (appid: number, tags: Record<number, number>): GameMeta =>
   ({ appid, name: `g${appid}`, type: 0, tags, reviewCount: 0, percentPositive: 0, reviewLabel: '', deck: 0, fetchedAt: 0 });
 
 describe('similitud por tags', () => {
+  it('isVrOnly: solo con vrOnly true (metadatos viejos sin el dato no cuentan)', () => {
+    expect(isVrOnly({ vrOnly: true })).toBe(true);
+    expect(isVrOnly({ vrOnly: false })).toBe(false);
+    expect(isVrOnly({})).toBe(false);
+  });
+
   it('vectores normalizados: coseno consigo mismo = 1', () => {
     const idf = buildIdf(corpus);
     const v = toVector(byId(1145360), idf);

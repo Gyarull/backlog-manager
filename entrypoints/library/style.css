@@ -89,7 +89,7 @@ button.danger { background: #b33a3a; }
 .card .actions-more button { flex: 1 1 auto; white-space: nowrap; }
 a.btn { display: inline-block; text-decoration: none; }
 .taxo li { flex-wrap: wrap; margin-bottom: 6px; }
-.taxo .desc { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+.taxo li input.desc { flex: 1 1 100%; font-size: 12px; color: var(--muted); }
 .config { display: flex; flex-direction: column; }
 button.icon { font-size: 18px; line-height: 1; width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 button.icon .glyph { display: inline-block; }
@@ -168,9 +168,12 @@ td.sel input { pointer-events: none; }
 .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(640px, 100vw); background: var(--bg); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.5); transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column; }
 .drawer.open { transform: translateX(0); }
+.drawer.left { right: auto; left: 0; width: min(560px, 100vw); border-left: none; border-right: 1px solid var(--line); box-shadow: 8px 0 24px rgba(0,0,0,.5); transform: translateX(-100%); }
+.drawer.left.open { transform: translateX(0); }
+.drawer .cols { grid-template-columns: 1fr; }
 .drawer-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .drawer-head h2 { margin: 0; font-size: 18px; color: #fff; }
-.drawer-body { overflow-y: auto; padding: 12px 16px 24px; }
+.drawer-body { overflow-y: auto; overflow-x: hidden; padding: 12px 16px 24px; }
 .notice.update { border-left-color: #a4d007; }
 button.reset { white-space: nowrap; }
 .stars { display: inline-flex; gap: 1px; white-space: nowrap; }
@@ -216,11 +219,24 @@ button.icon.ghost { background: transparent; color: var(--text); font-size: 20px
 button.icon.ghost:hover { background: rgba(255,255,255,.08); }
 button.icon.ghost.on { background: transparent; color: var(--accent); }
 /* Estados y roles, debajo de los filtros. */
-.chips .edit-taxo { background: none; border: 1px dashed var(--line); color: var(--muted); }
-.chips .edit-taxo.on { border-style: solid; border-color: var(--accent); color: var(--accent); background: none; }
+th.sortable { padding: 0; }
+.th-sort { display: inline-flex; align-items: center; gap: 4px; width: 100%; padding: 6px; background: none; border: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; white-space: nowrap; }
+th.num .th-sort { justify-content: flex-end; }
+.th-sort:hover { color: var(--text); }
+.sort-arrow { font-size: 10px; opacity: .35; }
+th.sorted .th-sort { color: var(--accent); }
+th.sorted .sort-arrow { opacity: 1; }
+.danger-zone { border-color: rgba(179,58,58,.5); }
+.wipe-confirm { flex-direction: column; align-items: flex-start; }
+.wipe-confirm p { margin: 0; }
+.wipe-confirm .actions { display: flex; gap: 8px; }
+.danger-text { color: #f0a0a0; }
+.bulk-import { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bulk-import progress { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.chips-showing { margin: -2px 0 8px; font-size: 12px; }
+.chips-showing b { color: var(--text); font-weight: 600; }
 .badge.adult { background: #5a2a2a; color: #f0b5b5; }
-.taxo-inline { margin: 12px 0; scroll-margin-top: calc(var(--sticky-h, 0px) + 8px); }
-.taxo-inline > .panel { margin-bottom: 6px; border-color: var(--accent); }
+.badge.vr { background: #2a3f5a; color: #b5d3f0; }
 .note-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .note-bar .over { color: #e57373; }
 
@@ -281,7 +297,7 @@ button.icon.ghost.on { background: transparent; color: var(--accent); }
 .fade-in { animation: bm-opacity .2s ease-out both; }
 @keyframes bm-opacity { from { opacity: 0; } }
 @keyframes bm-fade { from { opacity: 0; transform: translateY(6px); } }
-.status, .bulk-bar, .taxo-inline { animation: bm-fade .18s ease-out both; }
+.status, .bulk-bar, .chips-showing { animation: bm-fade .18s ease-out both; }
 /* Filas: solo en la primera carga, escalonadas. */
 tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: calc(min(var(--i, 0), 25) * 18ms); }
 @keyframes bm-row { from { opacity: 0; transform: translateY(4px); } }
@@ -335,7 +351,7 @@ tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: cal
   .notif-bell.busy::after { animation-duration: 3s; }
   .spinner { animation-duration: 2.4s; }
   .game-preview { transition: none; transform: none; }
-  .fade-in, .status, .bulk-bar, .taxo-inline, tbody.rows-enter tr, .cards.game > .card { animation: none; }
+  .fade-in, .status, .bulk-bar, .chips-showing, tbody.rows-enter tr, .cards.game > .card { animation: none; }
   .card.flip > .card-front, .card-back, .card-back::after, .card.flip:not(.open) { transition: none; }
 }
 
@@ -344,3 +360,44 @@ tbody.rows-enter tr { animation: bm-row .25s ease-out both; animation-delay: cal
 .info-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; margin-left: 4px; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: italic 600 9.5px/1 Georgia, serif; cursor: help; vertical-align: 1px; opacity: .75; transition: opacity .12s, color .12s, border-color .12s; }
 .info-icon:hover, .info-icon:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }
 .info-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Fila de estados: chips en píldora, activo con tinte (no relleno), contador apagado. */
+.chips { align-items: center; }
+.chips button, .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #1a2735; color: var(--text); border: 1px solid var(--line); font-size: 13px; transition: border-color .12s, background .12s, color .12s; }
+.chips button:hover, .chip:hover { border-color: #3d5a7c; background: #1f3041; }
+.chips button.on, .chip.on { background: rgba(102,192,244,.14); border-color: var(--accent); color: #fff; }
+.chip-check { color: var(--accent); font-weight: 700; font-size: 12px; }
+.chip-count { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); font-size: 11px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.chips button.on .chip-count, .chip.on .chip-count { background: rgba(102,192,244,.22); color: #d6efff; }
+.chips button.is-hidden { color: var(--muted); border-style: dashed; }
+.chips button.is-hidden.on { color: #fff; border-style: solid; }
+.chips .chips-clear { height: 30px; background: none; border-color: transparent; color: var(--muted); }
+.chips .chips-clear:hover { background: rgba(255,255,255,.05); border-color: transparent; color: var(--text); }
+/* Lápiz: botón cuadrado chico que edita la fila de estados (y roles). */
+.chips .taxo-btn { width: 30px; padding: 0; justify-content: center; border-radius: 50%; background: none; color: var(--muted); }
+.chips .taxo-btn:hover { color: var(--text); background: rgba(255,255,255,.06); border-color: #3d5a7c; }
+.chips .taxo-btn.open { color: var(--accent); border-color: var(--accent); background: rgba(102,192,244,.12); }
+.chips-sep { align-self: center; width: 1px; height: 18px; margin: 0 2px; background: var(--line); }
+
+/* Panel de estados y roles: sin caja dentro de la caja, filas alineadas, campos discretos. */
+.drawer .taxo-panel { background: none; border: none; padding: 0; margin: 0; }
+.drawer .taxo-panel > p.muted { margin: 0 0 4px; font-size: 13px; line-height: 1.5; }
+.drawer .taxo-panel h3 { margin: 18px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.drawer .taxo { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+.drawer .taxo li { margin: 0; padding: 8px 10px; gap: 6px 10px; border-bottom: 1px solid rgba(255,255,255,.05); }
+.drawer .taxo li:last-child { border-bottom: none; }
+.drawer .taxo li:hover { background: rgba(255,255,255,.025); }
+.drawer .taxo li input:not([type=checkbox]) { background: transparent; border-color: transparent; border-radius: 4px; padding: 4px 6px; color: #fff; }
+.drawer .taxo li input:not([type=checkbox]):hover { border-color: var(--line); }
+.drawer .taxo li input:not([type=checkbox]):focus { outline: none; border-color: var(--accent); background: #0e1a26; }
+.drawer .taxo li input.desc { color: var(--muted); font-size: 12px; padding-top: 0; }
+.drawer .taxo li > .muted { min-width: 64px; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+.drawer .taxo li > button.ghost { width: 24px; height: 24px; padding: 0; background: none; color: var(--muted); border-radius: 4px; line-height: 1; }
+.drawer .taxo li > button.ghost:hover { color: #ff7b7b; background: rgba(179,58,58,.15); }
+.drawer .taxo li.fixed { border-top: none; padding-top: 8px; }
+.drawer .taxo .fixed-name { padding: 4px 6px; }
+.drawer .taxo-panel .add { display: flex; gap: 6px; margin-top: 8px; }
+.drawer .taxo-panel .add input { flex: 1; border-radius: 4px; }
+.drawer .taxo-panel .add button { border-radius: 4px; }
+.drawer .taxo li.fixed { padding-right: 44px; }
+.drawer .taxo input[type=checkbox] { accent-color: var(--accent); }

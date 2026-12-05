@@ -46,7 +46,7 @@ We do **not** collect, sell or share data with third parties. There are **no** a
 
 - **Export**: ⚙ → **Your data and backup** → **Export**.
 - **Delete the synced library**: ⚙ → **Unlink account**.
-- **Delete everything**: uninstalling the extension removes its data from the browser. If the backup was enabled, turn it off first under ⚙ so it doesn't stay in your browser account either.
+- **Delete everything**: ⚙ → **Delete my data** (also offered when unlinking the account). It wipes everything the extension keeps in this browser and, if you tick it, the backup in your browser account. Uninstalling the extension also removes its local data.
 
 ## Contact
 

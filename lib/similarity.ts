@@ -25,6 +25,9 @@ export function strongTags(tags: Record<number, number>): [number, number][] {
  */
 export const isAdult = (g: Pick<GameMeta, 'descriptors'>) => !!g.descriptors?.some((d) => d === 3 || d === 4);
 
+/** Requiere casco VR según la tienda (los de VR opcional no). */
+export const isVrOnly = (g: Pick<GameMeta, 'vrOnly'>) => g.vrOnly === true;
+
 /**
  * Juegos de la biblioteca que pueden recomendarse: propios o de la familia, que sean juegos (no DLC ni música)
  * y que no sean gratis sin jugar (licencias que Steam suma solas, p.ej. free-to-play o promociones).

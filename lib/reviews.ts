@@ -74,3 +74,26 @@ export function reviewsStale(cache: ReviewsCache | null, steamid: string, now = 
 export const reviewUrl = (steamid: string, appid: number) => `https://steamcommunity.com/profiles/${steamid}/recommended/${appid}/`;
 /** Página de la tienda con la marca para que el content script rellene el formulario de reseña con la nota. */
 export const reviewFormUrl = (appid: number) => `https://store.steampowered.com/app/${appid}/#bm-review`;
+
+/** Pausa entre pedidos al importar todas: Steam frena los pedidos seguidos (devuelve otra página). */
+export const IMPORT_DELAY_MS = 2500;
+/** Si una reseña vuelve vacía (probable freno de Steam), se espera esto y se reintenta una vez. */
+export const IMPORT_RETRY_MS = 12000;
+
+/**
+ * Qué reseñas importar a la vez: solo juegos de tu biblioteca con reseña y la nota vacía.
+ * Los que ya tienen nota se saltean (para esos queda importar de a una, desde la nota).
+ */
+export function reviewsToImport(
+  byApp: Record<number, { up: boolean }>,
+  tracking: Record<number, { notas?: string }>,
+  library: Record<number, unknown>,
+): { todo: number[]; skipped: number[] } {
+  const todo: number[] = [];
+  const skipped: number[] = [];
+  for (const id of Object.keys(byApp).map(Number)) {
+    if (!library[id]) continue;
+    (tracking[id]?.notas?.trim() ? skipped : todo).push(id);
+  }
+  return { todo, skipped };
+}

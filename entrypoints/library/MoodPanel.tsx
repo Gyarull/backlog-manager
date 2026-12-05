@@ -60,6 +60,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   // Minijuego de cartas: las sugerencias salen boca abajo y se revelan con un click.
   const [cardSetting, setCardSetting] = useState(true);
   const [chosenPlaying, setChosenPlaying] = useState<string | undefined>();
+  const [hideVr, setHideVr] = useState(false);
   const reducedMotion = useReducedMotion();
   const cardGame = cardSetting && !reducedMotion;
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -69,13 +70,13 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const clearRevealTimers = () => { revealTimers.current.forEach((id) => window.clearTimeout(id)); revealTimers.current = []; };
 
   useEffect(() => {
-    settingsItem.getValue().then((s) => { setCardSetting(s.cardGame !== false); setChosenPlaying(s.playingEstado); });
-    const off = settingsItem.watch((s) => { setCardSetting(s?.cardGame !== false); setChosenPlaying(s?.playingEstado); });
+    settingsItem.getValue().then((s) => { setCardSetting(s.cardGame !== false); setChosenPlaying(s.playingEstado); setHideVr(s.hideVr === true); });
+    const off = settingsItem.watch((s) => { setCardSetting(s?.cardGame !== false); setChosenPlaying(s?.playingEstado); setHideVr(s?.hideVr === true); });
     return () => { off(); clearRevealTimers(); };
   }, []);
 
   // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
-  useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily]);
+  useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily, hideVr]);
 
   const suggest = async (m = mood, tm = time) => {
     const [snoozed, fb] = await Promise.all([snoozedItem.getValue(), moodFeedbackItem.getValue()]);
@@ -84,7 +85,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         library, games, tracking, tagNames, pending: pendingSet(taxonomy), snoozed, now: Date.now(),
         blocked: new Set(fb[m.id]?.blocked ?? []), liked: new Set(fb[m.id]?.liked ?? []),
       },
-      { mood: m, time: tm, rol: rol || undefined, deckOnly, includeFamily },
+      { mood: m, time: tm, rol: rol || undefined, deckOnly, includeFamily, hideVr },
     );
     const chosen = pickVaried(list, 3, m.id === 'sorpresa' ? 30 : 10);
     const ids = new Set(chosen.map((p) => p.appid));

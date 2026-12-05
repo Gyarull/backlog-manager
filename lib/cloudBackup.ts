@@ -73,3 +73,22 @@ export async function restoreBackup(): Promise<number> {
   await settingsItem.setValue({ ...(await settingsItem.getValue()), ...settings });
   return Object.keys(tracking).length;
 }
+
+/** Borra el respaldo de la cuenta del navegador (afecta a los demás navegadores con la misma cuenta). */
+export async function clearCloudBackup(): Promise<void> {
+  const meta = await readRemoteMeta();
+  const keys = [META, ...Array.from({ length: Math.max(meta?.chunks ?? 0, 1) }, (_, i) => chunkKey(i))];
+  await browser.storage.sync.remove(keys);
+}
+
+/**
+ * "Borrar mis datos": todo lo local (biblioteca, estados, roles, notas, puntajes, configuración, cuenta vinculada)
+ * y, si se pide, también el respaldo en la nube. Solo se conserva el idioma elegido.
+ */
+export async function wipeAllData({ cloud }: { cloud: boolean }): Promise<void> {
+  const { language } = await settingsItem.getValue();
+  // Primero la nube: si falla, lo local sigue intacto y se puede reintentar.
+  if (cloud) await clearCloudBackup();
+  await browser.storage.local.clear();
+  if (language && language !== 'auto') await settingsItem.setValue({ language });
+}

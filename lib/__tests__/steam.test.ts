@@ -26,6 +26,17 @@ describe('parsers de Steam', () => {
     expect(headerUrl(374320)).toBe('https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg');
   });
 
+  it('GetItems -> vrOnly solo si requiere casco (VR opcional no cuenta)', () => {
+    const [alyx, nms, plano] = parseItems({ response: { store_items: [
+      { success: 1, appid: 546560, platforms: { vr_support: { vrhmd: true, vrhmd_only: true } } },
+      { success: 1, appid: 275850, platforms: { vr_support: { vrhmd: true, show_optional_vr_mode_notice: true } } },
+      { success: 1, appid: 9, platforms: { vr_support: {} } },
+    ] } });
+    expect(alyx!.vrOnly).toBe(true);
+    expect(nms!.vrOnly).toBe(false);
+    expect(plano!.vrOnly).toBe(false);
+  });
+
   it('GetTagList -> id a nombre', () => {
     const names = parseTagNames(tagList);
     expect(Object.keys(names).length).toBeGreaterThan(400);

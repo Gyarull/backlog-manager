@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeEntities, htmlToText, parseReviewList, parseReviewText, reviewsStale, REVIEWS_TTL } from '../reviews';
+import { decodeEntities, htmlToText, parseReviewList, parseReviewText, reviewsStale, reviewsToImport, REVIEWS_TTL } from '../reviews';
 import { NOTE_MAX } from '../types';
 import listHtml from '../../fixtures/steam/recommended-list.html?raw';
 import appHtml from '../../fixtures/steam/recommended-app.html?raw';
@@ -50,5 +50,14 @@ describe('helpers', () => {
     expect(reviewsStale(c, 'b', 2000)).toBe(true);
     expect(reviewsStale(c, 'a', 2000)).toBe(false);
     expect(reviewsStale(c, 'a', 1001 + REVIEWS_TTL)).toBe(true);
+  });
+});
+
+describe('importar todas las reseñas', () => {
+  it('solo las de tu biblioteca con la nota vacía; las que tienen nota se saltean', () => {
+    const byApp = { 1: { up: true }, 2: { up: false }, 3: { up: true }, 4: { up: true } };
+    const tracking = { 2: { notas: 'mi nota' }, 3: { notas: '   ' } };
+    const library = { 1: {}, 2: {}, 3: {} }; // 4 ya no está en la biblioteca
+    expect(reviewsToImport(byApp, tracking, library)).toEqual({ todo: [1, 3], skipped: [2] });
   });
 });
