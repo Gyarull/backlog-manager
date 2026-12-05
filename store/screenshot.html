@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Captura de la Chrome Web Store (1280x800): fondo, título y la captura de la app enmarcada.
+  Uso: screenshot.html?img=<ruta de la captura 1120x680>&t=<título>&s=<subtítulo>
+  Se captura con el navegador a 1280x800 (ver docs/CHROME-WEB-STORE.md).
+-->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1280px;height:800px;overflow:hidden}
+body{position:relative;font-family:"Segoe UI",Arial,sans-serif;color:#fff;
+  background:
+    radial-gradient(900px 500px at 85% 110%,rgba(102,192,244,.22),transparent 70%),
+    radial-gradient(700px 420px at 0% 0%,rgba(42,71,94,.95),transparent 75%),
+    linear-gradient(160deg,#1f3448,#171d25 60%,#121821)}
+body::before{content:"";position:absolute;inset:0;opacity:.07;
+  background-image:linear-gradient(#66c0f4 1px,transparent 1px),linear-gradient(90deg,#66c0f4 1px,transparent 1px);
+  background-size:40px 40px;mask-image:radial-gradient(800px 380px at 50% 0%,#000,transparent 80%)}
+header{position:absolute;left:80px;right:80px;top:36px;display:flex;align-items:center;gap:22px}
+header svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 14px #0008)}
+h1{margin:0 0 6px;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+p{margin:0;font-size:18px;line-height:1.35;color:#c6d4df}
+.win{position:absolute;left:80px;top:150px;width:1120px;height:680px;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 24px 70px rgba(0,0,0,.6),0 0 90px rgba(102,192,244,.12)}
+.win img{display:block;width:1120px;height:680px}
+</style></head><body>
+<header>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a475e"/><stop offset="1" stop-color="#171d25"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" stroke="#3b5a75" stroke-width="2"/><rect x="24" y="26" width="64" height="18" rx="6" fill="#66c0f4"/><rect x="24" y="54" width="80" height="18" rx="6" fill="#c6d4df"/><rect x="24" y="82" width="46" height="18" rx="6" fill="#c6d4df" opacity="0.5"/><circle cx="94" cy="92" r="23" fill="#8bc53f" stroke="#171d25" stroke-width="6"/><path d="M83 92.5 l7.5 7.5 l14 -15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><h1 id="t"></h1><p id="s"></p></div>
+</header>
+<div class="win"><img id="img" alt=""></div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('t').textContent = q.get('t') || '';
+document.getElementById('s').textContent = q.get('s') || '';
+document.getElementById('img').src = q.get('img') || '';
+</script>
+</body></html>

@@ -43,7 +43,7 @@ Con `AMO_CHANNEL` = `listed`, publicar la versión en GitHub (tag) alcanza. Mozi
 - **Página de inicio**: `https://github.com/Gyarull/backlog-manager`
 - **Licencia**: MIT.
 - **Política de privacidad**: marcar que tiene y pegar el texto de [PRIVACY.md](../PRIVACY.md) (AMO pide el texto, no un link).
-- **Capturas**: las cuatro de `store/screenshots/en/` (y las de `es/` en la ficha en español, si lo permite).
+- **Capturas**: las cinco de `store/screenshots/en/` (y las de `es/` en la ficha en español, si lo permite).
 - **Ícono**: lo toma del paquete; si lo pide, `public/icon/128.png`.
 
 ### Notas para el revisor (Notes to reviewer)
