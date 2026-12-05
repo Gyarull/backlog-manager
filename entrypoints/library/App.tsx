@@ -433,7 +433,6 @@ export function App() {
           {fEstados.length > 0 && (
             <p className="chips-showing muted">
               {rich('library.showing', { list: fEstados.map((e) => e || t('common.unclassified')).join(' + ') })}
-              {' · '}{t('library.showingHint', { key: MOD_KEY })}
             </p>
           )}
           <div className="filters">

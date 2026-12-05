@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.5] - 2026-12-05
+
+### English
+- The tip about **Ctrl+click** to combine statuses is now only in the filter tooltips, so the line under the filters just shows which statuses you're seeing.
+
+### Español
+- El consejo de **Ctrl+clic** para combinar estados ahora está solo en los carteles de los filtros; la línea debajo de los filtros solo muestra qué estados estás viendo.
+
 ## [0.4.4] - 2026-12-05
 
 ### English
