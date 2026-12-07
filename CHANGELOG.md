@@ -4,6 +4,18 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.4.6] - 2026-12-07
+
+### English
+- **Fixed:** changes to statuses, roles and notes could overwrite each other and lose data, for example when renaming a status while "Import all my reviews" was running, or with the library open in two tabs. Every change now saves on top of the latest data.
+- The table updates by itself when something changes in another tab, an import or a restored backup.
+- "Undo" after a bulk change only reverts the games that are still as the bulk change left them: anything you edited afterwards is kept.
+
+### Español
+- **Arreglado:** los cambios de estados, roles y notas se podían pisar entre sí y perder datos, por ejemplo al renombrar un estado mientras corría "Importar todas mis reseñas", o con la biblioteca abierta en dos pestañas. Ahora cada cambio se guarda sobre lo último guardado.
+- La tabla se actualiza sola cuando algo cambia en otra pestaña, en una importación o al restaurar un respaldo.
+- "Deshacer" después de un cambio en lote solo vuelve atrás los juegos que siguen como los dejó el lote: lo que editaste después se respeta.
+
 ## [0.4.5] - 2026-12-05
 
 ### English

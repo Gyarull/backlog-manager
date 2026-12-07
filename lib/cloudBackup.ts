@@ -5,7 +5,7 @@ import {
   chunkString, countClassified, decodeSnapshot, encodeSnapshot, mergeRestored, packSnapshot, unpackSnapshot, type Snapshot,
 } from './backup';
 import {
-  accountItem, backupStatusItem, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
+  accountItem, backupStatusItem, mutateTracking, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
 } from './storage';
 
 const META = 'bm_meta';
@@ -68,7 +68,7 @@ export async function restoreBackup(): Promise<number> {
   const snap = await readRemote();
   if (!snap) throw new AppError('noRemoteBackup');
   const { tracking, taxonomy, settings } = decodeSnapshot(snap);
-  await trackingItem.setValue(mergeRestored(await trackingItem.getValue(), tracking));
+  await mutateTracking((current) => mergeRestored(current, tracking));
   await taxonomyItem.setValue(taxonomy);
   await settingsItem.setValue({ ...(await settingsItem.getValue()), ...settings });
   return Object.keys(tracking).length;

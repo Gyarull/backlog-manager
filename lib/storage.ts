@@ -11,6 +11,21 @@ export const libraryItem = storage.defineItem<Record<number, LibraryEntry>>('loc
 export const trackingItem = storage.defineItem<Record<number, Tracking>>('local:tracking', {
   fallback: {}, version: 2, migrations: { 2: migrateTracking },
 });
+let trackingQueue: Promise<unknown> = Promise.resolve();
+/**
+ * Única forma de cambiar `tracking` (estados, roles, notas, puntaje): lee el valor actual justo antes de escribir y
+ * encola los cambios, así dos escrituras seguidas (importar reseñas, renombrar un estado, un lote…) no se pisan.
+ * `fn` recibe una copia que puede modificar y devuelve el mapa nuevo; si tira error, no se escribe nada.
+ */
+export function mutateTracking(fn: (current: Record<number, Tracking>) => Record<number, Tracking>): Promise<Record<number, Tracking>> {
+  const run = trackingQueue.then(async () => {
+    const next = fn({ ...(await trackingItem.getValue()) });
+    await trackingItem.setValue(next);
+    return next;
+  });
+  trackingQueue = run.catch(() => undefined);
+  return run;
+}
 export const tagNamesItem = storage.defineItem<Record<number, string>>('local:tagNames', { fallback: {} });
 /**
  * Idioma (de Steam: 'spanish' / 'english') en que están guardados los nombres de etiquetas y los datos de la tienda.
@@ -60,8 +75,8 @@ export async function exportBackup(): Promise<Backup> {
 
 export async function importBackup(b: Backup): Promise<number> {
   if (b?.version !== 1 || typeof b.tracking !== 'object') throw new AppError('invalidBackup');
-  const current = await trackingItem.getValue();
-  await trackingItem.setValue({ ...current, ...migrateTracking(b.tracking) }); // acepta backups v1
+  const incoming = migrateTracking(b.tracking); // acepta backups v1
+  await mutateTracking((current) => ({ ...current, ...incoming }));
   if (b.taxonomy?.estados && b.taxonomy.roles) await taxonomyItem.setValue(migrateTaxonomy(b.taxonomy));
   return Object.keys(b.tracking).length;
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { send } from '@/lib/messages';
 import {
-  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, reviewsItem, settingsItem, tagNamesItem, taxonomyItem, trackingItem,
+  exportBackup, gamesItem, importBackup, lastSyncItem, libraryItem, mutateTracking, reviewsItem, settingsItem, tagNamesItem, taxonomyItem, trackingItem,
 } from '@/lib/storage';
 import type { ReviewsCache } from '@/lib/reviews';
 import { acquiredAt, displayName, neverOpened } from '@/lib/library';
@@ -9,7 +9,7 @@ import {
   DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
 import { AboutPanel, Footer } from './AboutPanel';
-import { applyBulk, type BulkOp } from '@/lib/bulk';
+import { applyBulkWithUndo, type BulkOp, type BulkUndo, undoBulk } from '@/lib/bulk';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
 import { LanguagePanel } from './LanguagePanel';
@@ -126,7 +126,7 @@ export function App() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const [undo, setUndo] = useState<{ prev: Record<number, Tracking>; label: string } | null>(null);
+  const [undo, setUndo] = useState<{ data: BulkUndo; label: string } | null>(null);
   // Hasta leer el almacenamiento por primera vez no se sabe si hay biblioteca: se muestra la carga, no el cartel de vincular.
   const [loaded, setLoaded] = useState(false);
   // Entrada escalonada de filas: solo la primera vez que se ve la tabla (paginar o filtrar no anima).
@@ -178,11 +178,15 @@ export function App() {
     setBusy(false);
   };
 
+  // La tabla sigue a lo guardado: también lo que cambia otra pestaña, la importación de reseñas o un respaldo restaurado.
+  useEffect(() => trackingItem.watch((v) => setTracking(v ?? {})), []);
+
   const update = async (appid: number, patch: Partial<Tracking>) => {
-    const t = await trackingItem.getValue();
-    t[appid] = { estado: '', roles: [], ...t[appid], ...patch, updatedAt: Date.now() };
-    await trackingItem.setValue(t);
-    setTracking({ ...t });
+    const next = await mutateTracking((cur) => {
+      cur[appid] = { estado: '', roles: [], ...cur[appid], ...patch, updatedAt: Date.now() };
+      return cur;
+    });
+    setTracking(next);
   };
 
   const inOrigin = (o: Origin) => fOrigin === '*' || (fOrigin === 'mios' ? o !== 'otro' : o === fOrigin);
@@ -286,20 +290,22 @@ export function App() {
     return n;
   });
   const applyBulkOp = async (op: BulkOp) => {
-    const prev = await trackingItem.getValue();
-    const next = applyBulk(prev, selected, op);
-    await trackingItem.setValue(next);
+    const held: { undo?: BulkUndo } = {};
+    const next = await mutateTracking((cur) => {
+      const r = applyBulkWithUndo(cur, selected, op);
+      held.undo = r.undo;
+      return r.next;
+    });
     setTracking(next);
     const gamesText = tn('common.games', selected.size);
     const label = op.type === 'estado' ? t('bulk.done.status', { games: gamesText, estado: op.value || t('common.unclassified') })
       : op.type === 'addRol' ? t('bulk.done.addRole', { games: gamesText, role: op.value })
       : t('bulk.done.removeRole', { games: gamesText, role: op.value });
-    setUndo({ prev, label });
+    if (held.undo) setUndo({ data: held.undo, label });
   };
-  const undoBulk = async () => {
+  const doUndo = async () => {
     if (!undo) return;
-    await trackingItem.setValue(undo.prev);
-    setTracking(undo.prev);
+    setTracking(await mutateTracking((cur) => undoBulk(cur, undo.data)));
     setUndo(null);
   };
 
@@ -466,7 +472,7 @@ export function App() {
           {undo && (
             <div className="status confirm">
               ✓ {undo.label}.
-              <button className="ghost small" onClick={undoBulk}>{t('common.undo')}</button>
+              <button className="ghost small" onClick={doUndo}>{t('common.undo')}</button>
               <button className="ghost small" onClick={() => setUndo(null)} aria-label={t('common.close')}>✕</button>
             </div>
           )}

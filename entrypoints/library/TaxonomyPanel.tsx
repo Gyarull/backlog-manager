@@ -3,7 +3,7 @@ import {
   addEntry, type Kind, names, removeEntry, renameEntry, setRolDesc, setUnclassified, toggleOculto, togglePendiente, unclassified, usage,
 } from '@/lib/taxonomy';
 import { Tip } from '@/components/Tip';
-import { settingsItem, taxonomyItem, trackingItem } from '@/lib/storage';
+import { mutateTracking, settingsItem, taxonomyItem } from '@/lib/storage';
 import type { Taxonomy, Tracking } from '@/lib/types';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
@@ -26,10 +26,12 @@ export function TaxonomyPanel({ taxonomy, tracking, unclassifiedCount, onChange 
     try { setError(''); await fn(); onChange(); } catch (e) { setError(errorMessage(i, e)); }
   };
   const add = (k: Kind, name: string) => run(async () => taxonomyItem.setValue(addEntry(taxonomy, k, name)));
+  // Se calcula sobre lo guardado en ese momento (no sobre la copia de la pantalla), así no se pisa una nota recién importada.
   const rename = (k: Kind, from: string, to: string) => to.trim() !== from && run(async () => {
-    const [nt, tr] = renameEntry(taxonomy, tracking, k, from, to);
+    const tax = await taxonomyItem.getValue();
+    let nt = tax;
+    await mutateTracking((tr) => { const [a, b] = renameEntry(tax, tr, k, from, to); nt = a; return b; });
     await taxonomyItem.setValue(nt);
-    await trackingItem.setValue(tr);
     // Si era el estado "jugando" elegido en ⚙, la elección sigue al nuevo nombre.
     const s = await settingsItem.getValue();
     if (k === 'estado' && s.playingEstado === from) await settingsItem.setValue({ ...s, playingEstado: to.trim().replace(/\s+/g, ' ') });
@@ -37,9 +39,10 @@ export function TaxonomyPanel({ taxonomy, tracking, unclassifiedCount, onChange 
   // Confirmación en línea (evita borrar por un misclick).
   const [pending, setPending] = useState<{ k: Kind; name: string; moveTo: string } | null>(null);
   const confirmRemove = () => pending && run(async () => {
-    const [nt, tr] = removeEntry(taxonomy, tracking, pending.k, pending.name, pending.moveTo);
+    const tax = await taxonomyItem.getValue();
+    let nt = tax;
+    await mutateTracking((tr) => { const [a, b] = removeEntry(tax, tr, pending.k, pending.name, pending.moveTo); nt = a; return b; });
     await taxonomyItem.setValue(nt);
-    await trackingItem.setValue(tr);
     setPending(null);
   });
 

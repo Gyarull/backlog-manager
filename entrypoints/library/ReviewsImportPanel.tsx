@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
 import { IMPORT_DELAY_MS, IMPORT_RETRY_MS, reviewsToImport } from '@/lib/reviews';
-import { libraryItem, reviewsItem, trackingItem } from '@/lib/storage';
+import { libraryItem, mutateTracking, reviewsItem, trackingItem } from '@/lib/storage';
 import { NOTE_MAX } from '@/lib/types';
 import { useI18n } from '@/components/i18n';
 import type { Notify } from './Notifications';
@@ -33,13 +33,17 @@ async function run(onDone: (j: Job) => void) {
       if (text) break;
     }
     if (text) {
-      // Se vuelve a leer: si mientras tanto escribiste una nota en ese juego, no se pisa.
-      const t = await trackingItem.getValue();
-      if (!t[appid]?.notas?.trim()) {
-        t[appid] = { estado: '', roles: [], ...t[appid], notas: text.slice(0, NOTE_MAX), updatedAt: Date.now() };
-        await trackingItem.setValue(t);
-        job.imported++;
-      } else job.skipped++;
+      // Sobre lo guardado en ese momento: si mientras tanto escribiste una nota en ese juego, no se pisa.
+      let wrote = false;
+      const note = text.slice(0, NOTE_MAX);
+      await mutateTracking((t) => {
+        if (!t[appid]?.notas?.trim()) {
+          t[appid] = { estado: '', roles: [], ...t[appid], notas: note, updatedAt: Date.now() };
+          wrote = true;
+        }
+        return t;
+      });
+      if (wrote) job.imported++; else job.skipped++;
     } else if (!job.cancelled) job.failed++;
     job.done++;
     emit();
