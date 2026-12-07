@@ -55,10 +55,12 @@ jobs:
           npx --yes web-ext@10 sign             --channel=listed             --approval-timeout=0             --source-dir .output/firefox-mv2             --upload-source-code .output/backlog-manager-sources.zip             --api-key "$AMO_JWT_ISSUER"             --api-secret "$AMO_JWT_SECRET"
 
       - name: Firmar para Firefox (distribución propia, sin ficha en la tienda)
+        # Espera hasta 1 h la firma de Mozilla (a veces tarda más que el límite por defecto).
         if: env.AMO_JWT_ISSUER != '' && env.AMO_CHANNEL == 'unlisted'
         run: |
           npx --yes web-ext@10 sign \
             --channel=unlisted \
+            --approval-timeout=3600000 \
             --source-dir .output/firefox-mv2 \
             --artifacts-dir .output/signed \
             --upload-source-code .output/backlog-manager-sources.zip \

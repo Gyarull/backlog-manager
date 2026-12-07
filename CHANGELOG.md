@@ -4,7 +4,7 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
-## [0.4.6] - 2026-12-07
+## [0.4.7] - 2026-12-07
 
 ### English
 - **Fixed:** changes to statuses, roles and notes could overwrite each other and lose data, for example when renaming a status while "Import all my reviews" was running, or with the library open in two tabs. Every change now saves on top of the latest data.
