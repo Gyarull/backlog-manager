@@ -112,3 +112,21 @@ describe('respaldo comprimido', () => {
     expect(m[3]!.estado).toBe('Finalizado');
   });
 });
+
+describe('respaldo: moods propios', () => {
+  it('lleva los moods propios y nunca la API key', () => {
+    const moods = [{ id: 'custom:a', label: 'Despeje', emoji: '🌿', plus: { 1654: 3 }, minus: {} }];
+    const snap = encodeSnapshot(tracking, DEFAULT_TAXONOMY, { apiKey: 'SECRETA', hideVr: true }, undefined, 1, moods);
+    expect(JSON.stringify(snap)).not.toContain('SECRETA');
+    expect(snap.settings).toEqual({ hideVr: true });
+    expect(decodeSnapshot(JSON.parse(JSON.stringify(snap))).moods).toEqual(moods);
+  });
+
+  it('respaldos viejos (sin moods) siguen andando y una API key colada no se restaura', () => {
+    const old = encodeSnapshot(tracking, DEFAULT_TAXONOMY, {}, undefined, 1);
+    expect(old.moods).toBeUndefined();
+    const back = decodeSnapshot({ ...old, settings: { apiKey: 'x' } as never });
+    expect(back.moods).toBeUndefined();
+    expect(back.settings).toEqual({});
+  });
+});

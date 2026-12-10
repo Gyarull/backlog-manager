@@ -2,7 +2,7 @@
 
 🌐 **Español** · [English](PRIVACY.md)
 
-_Última actualización: 2 de diciembre de 2026_
+_Última actualización: 10 de diciembre de 2026_
 
 Backlog Manager es una extensión de navegador creada por Guillermo Yarull. Esta política explica qué datos usa y por qué. Resumen: **tus datos no salen de tu navegador, salvo los pedidos que se le hacen directamente a Steam.**
 
@@ -27,7 +27,11 @@ Tus estados, roles, notas y configuración (**nunca** la API key ni la bibliotec
 
 Una vez por día como máximo, al abrir la biblioteca, la extensión consulta la última versión publicada en la API pública de GitHub (`api.github.com/repos/Gyarull/backlog-manager/releases/latest`). Es una consulta anónima: **no envía ningún dato tuyo**. En Chrome, las actualizaciones las instala el navegador desde la Chrome Web Store. En Firefox, el propio navegador consulta `raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json` para instalar actualizaciones.
 
-### Conexiones
+### Chat con IA (opcional)
+
+Con el asistente de juegos (un globo de chat en la biblioteca) podés escribir qué tenés ganas de jugar. Cuando enviás un mensaje, la extensión envía a [Pollinations.ai](https://pollinations.ai) (`text.pollinations.ai`, un servicio de IA gratuito y sin cuenta, operado por Myceli.AI OÜ, Estonia) **solo** lo que escribiste en el chat durante esa sesión y la lista de nombres de etiquetas de tu biblioteca (por ejemplo "Relajantes", "Roguelike"). **No se envían juegos, horas, notas ni datos de tu cuenta**, y no hay clave ni cuenta. Según su [política de privacidad](https://pollinations.ai/privacy), Pollinations no usa los textos para entrenar modelos sin consentimiento, puede guardar las respuestas en caché hasta 30 días y usa tu dirección IP solo para aplicar su límite gratuito. No escribas datos personales en el chat. El chat viene apagado hasta que lo activás, y no se envía nada hasta que mandás un mensaje; podés volver a apagarlo en ⚙ → **¿Qué juego hoy?**. En Firefox, el navegador te pide consentimiento la primera vez.
+
+### Otras conexiones
 
 Aparte de lo anterior, la extensión se conecta **únicamente con servidores de Steam / Valve** (`store.steampowered.com`, `api.steampowered.com`, `steamcommunity.com` y sus imágenes), usando tu propia sesión del navegador o tu API key. No existe un servidor de Backlog Manager.
 

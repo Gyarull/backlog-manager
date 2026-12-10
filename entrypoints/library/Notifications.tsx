@@ -12,7 +12,8 @@ import { MovedCard, ReminderCard } from './ReminderCard';
 // Cada aviso nuevo salta unos segundos como toast y queda en la pila; al hacer click se abre la pila completa.
 // Las sugerencias de estado también viven acá: nunca cambian nada solas (cada cambio sale de un click).
 
-export interface NoticeAction { label: string; href: string }
+/** Botón del aviso: un link (`href`) o una acción (`onClick`, que además cierra el aviso). */
+export interface NoticeAction { label: string; href?: string; onClick?: () => void }
 export type Notify = (text: string, opts?: { error?: boolean; action?: NoticeAction }) => void;
 interface Notice { id: number; text: string; error?: boolean; action?: NoticeAction; read: boolean }
 
@@ -184,7 +185,11 @@ export function NotificationCenter({ library, games, tracking, taxonomy, active,
       <span className="msg-mark" aria-hidden="true">{n.error ? '!' : 'i'}</span>
       <div className="toast-body">
         <p>{n.text}</p>
-        {n.action && <a className="btn small" href={n.action.href} target="_blank" rel="noreferrer">{n.action.label}</a>}
+        {n.action?.onClick ? (
+          <button className="small" onClick={() => { n.action!.onClick!(); onClose(); removeNotice(n.id); }}>{n.action.label}</button>
+        ) : n.action?.href ? (
+          <a className="btn small" href={n.action.href} target="_blank" rel="noreferrer">{n.action.label}</a>
+        ) : null}
       </div>
       <button className="toast-close" onClick={onClose} aria-label={t('common.close')}>✕</button>
     </div>

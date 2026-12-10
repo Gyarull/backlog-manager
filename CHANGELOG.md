@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.5.0] - 2026-12-10
+
+### English
+- **AI game assistant**: a chat bubble in the corner of the library. Write what you feel like playing ("I have 30 minutes and want to unwind", "a good story, no horror") and keep refining it ("shorter", "with friends"). The AI turns your words into tags, the cards in "What should I play today?" flip over by themselves and it tells you which game fits best and why. The cards always come from your own library.
+- It only talks about choosing what to play: anything else gets a polite no.
+- Free and with nothing to set up: it uses Pollinations.ai, a free AI with no account or key. Only what you type and your library's tag names are sent, never your games or account. The free service replies once every 45 seconds, It's off until you turn it on (a notice offers it), and you can turn it off again in ⚙.
+- **Save a request as your own mood**: it becomes a button next to Relaxed, Story and the rest, and works without AI. Your moods are included in the backup.
+
+### Español
+- **Asistente de juegos con IA**: un globo de chat en la esquina de la biblioteca. Escribí qué tenés ganas de jugar ("tengo 30 minutos y quiero despejarme", "buena historia, nada de terror") y ajustalo charlando ("más corto", "con amigos"). La IA traduce lo que escribís a etiquetas, las cartas de "¿Qué juego hoy?" se dan vuelta solas y te cuenta qué juego encaja mejor y por qué. Las cartas siempre salen de tu biblioteca.
+- Solo habla de elegir qué jugar: a cualquier otra cosa responde que no, amablemente.
+- Gratis y sin configurar nada: usa Pollinations.ai, una IA gratuita sin cuenta ni clave. Solo se envía lo que escribís y los nombres de las etiquetas de tu biblioteca, nunca tus juegos ni tu cuenta. El servicio gratuito responde una vez cada 45 segundos, Viene apagado hasta que lo activás (te lo ofrece un aviso), y se puede volver a apagar en ⚙.
+- **Guardá un pedido como mood propio**: queda como botón junto a Relajado, Historia y los demás, y funciona sin IA. Tus moods entran en el respaldo.
+
 ## [0.4.7] - 2026-12-07
 
 ### English

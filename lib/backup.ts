@@ -2,7 +2,15 @@
 // La biblioteca no se respalda: se vuelve a traer de Steam. Funciones puras.
 import { AppError } from './errors';
 import { migrateTaxonomy } from './migrations';
+import type { CustomMood } from './mood';
 import type { Settings, Taxonomy, Tracking } from './types';
+
+/** Configuración que viaja en respaldos y exportaciones: sin la API key (nunca sale del navegador). */
+export type SafeSettings = Omit<Settings, 'apiKey'>;
+export function safeSettings(s: Settings): SafeSettings {
+  const { apiKey: _a, ...rest } = s;
+  return rest;
+}
 
 /** [appid, índice de estado (-1 = sin estado), índices de roles, notas, puntaje personal] */
 type Row = [number, number, number[]?, string?, number?];
@@ -12,7 +20,9 @@ export interface Snapshot {
   at: number;
   steamid?: string;
   tax: Taxonomy;
-  settings: Omit<Settings, 'apiKey'>;
+  settings: SafeSettings;
+  /** Moods propios de "¿Qué juego hoy?" (desde 0.5.0; opcional). */
+  moods?: CustomMood[];
   /** Diccionarios: los estados y roles se guardan por índice para ocupar menos. */
   E: string[];
   R: string[];
@@ -25,6 +35,7 @@ export const countClassified = (tr: Record<number, Tracking>) => Object.values(t
 
 export function encodeSnapshot(
   tracking: Record<number, Tracking>, taxonomy: Taxonomy, settings: Settings, steamid: string | undefined, now: number,
+  moods: CustomMood[] = [],
 ): Snapshot {
   const E: string[] = [], R: string[] = [];
   const idx = (dict: string[], v: string) => { let i = dict.indexOf(v); if (i < 0) i = dict.push(v) - 1; return i; };
@@ -38,11 +49,14 @@ export function encodeSnapshot(
     if (x.personalScore != null) row.push(x.personalScore);
     t.push(row);
   }
-  const { apiKey: _omit, ...safeSettings } = settings; // la API key nunca sale del navegador
-  return { v: 1, at: now, ...(steamid ? { steamid } : {}), tax: taxonomy, settings: safeSettings, E, R, t };
+  return {
+    v: 1, at: now, ...(steamid ? { steamid } : {}), tax: taxonomy, settings: safeSettings(settings), ...(moods.length ? { moods } : {}), E, R, t,
+  };
 }
 
-export function decodeSnapshot(s: Snapshot): { tracking: Record<number, Tracking>; taxonomy: Taxonomy; settings: Omit<Settings, 'apiKey'> } {
+export function decodeSnapshot(s: Snapshot): {
+  tracking: Record<number, Tracking>; taxonomy: Taxonomy; settings: SafeSettings; moods?: CustomMood[];
+} {
   if (s?.v !== 1 || !Array.isArray(s.t)) throw new AppError('invalidBackup');
   const tracking: Record<number, Tracking> = {};
   for (const [appid, e, roles, notas, score] of s.t) {
@@ -54,7 +68,10 @@ export function decodeSnapshot(s: Snapshot): { tracking: Record<number, Tracking
       updatedAt: s.at,
     };
   }
-  return { tracking, taxonomy: migrateTaxonomy(s.tax), settings: s.settings ?? {} };
+  return {
+    tracking, taxonomy: migrateTaxonomy(s.tax), settings: safeSettings(s.settings ?? {}),
+    ...(Array.isArray(s.moods) ? { moods: s.moods } : {}),
+  };
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;

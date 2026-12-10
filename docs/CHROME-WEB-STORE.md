@@ -45,6 +45,7 @@ Nada que tocar: toma nombre, versión e íconos del zip.
 - **Propósito único:** ver abajo.
 - **Justificación de permisos:** ver abajo, uno por uno.
 - **¿Usa código remoto?** No.
+- **Chat con IA (desde 0.5.0):** lo que el usuario escribe en el chat de "¿Qué juego hoy?" (y los nombres de etiquetas de su biblioteca) va a Pollinations.ai, un servicio de IA gratuito sin cuenta, solo cuando envía un mensaje. No llega al desarrollador y no necesita permisos nuevos (la API permite CORS). Revisar en el panel si Google pide declararlo (la categoría más cercana es *Comunicaciones personales*); la descripción y la política de privacidad lo explican.
 - **Uso de datos:** no marcar ninguna categoría. La extensión no envía datos al desarrollador ni a terceros: todo queda en el navegador, y solo habla con Steam en nombre del usuario. Marcar las tres certificaciones (no vender datos, no usarlos para otros fines, no usarlos para crédito).
 - **Política de privacidad:** `https://github.com/Gyarull/backlog-manager/blob/main/PRIVACY.md`
 
@@ -114,7 +115,7 @@ Backlog Manager syncs your Steam library with the session you already have in th
 
 • A library page for your backlog: statuses (Backlog, In progress, Paused, Played…) that you can recommend or hide, roles (Main, Filler, With friends), notes and a personal 1–5 star rating, with filters (including "never opened"), bulk editing and search. Import your Steam review into a note, or turn a note into a review (you always publish it yourself).
 
-• "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and reveal three face-down cards from your own library, each one with its % match and the reasons behind it.
+• "What should I play today?": pick a mood (relaxed, story, adrenaline, challenge, think, with friends) and how much time you have, and reveal three face-down cards from your own library, each one with its % match and the reasons behind it. Or just write what you feel like playing: a free AI chat (no account or key) turns it into tags.
 
 • Status reminders in a notification bell: optional suggestions when a game seems to be in the wrong status ("You opened it yesterday and it isn't in Playing. Move it?"). One click answers; nothing changes on its own.
 
@@ -141,7 +142,7 @@ Backlog Manager sincroniza tu biblioteca de Steam con la sesión que ya tenés a
 
 • Una biblioteca para tu backlog: estados (Backlog, En curso, Pausado, Jugado…) que podés recomendar u ocultar, roles (Principal, Filler, Con Amigos), notas y puntaje personal de 1 a 5 estrellas, con filtros (incluido "nunca abiertos"), edición en lote y búsqueda. Importá tu reseña de Steam a la nota, o pasá una nota a reseña (siempre la publicás vos).
 
-• "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y revelá tres cartas boca abajo de tu propia biblioteca, cada una con su % de afinidad y su explicación.
+• "¿Qué juego hoy?": elegí un mood (relajado, historia, adrenalina, desafío, pensar, con amigos) y cuánto tiempo tenés, y revelá tres cartas boca abajo de tu propia biblioteca, cada una con su % de afinidad y su explicación. O escribí qué tenés ganas de jugar: un chat con IA gratuito (sin cuenta ni clave) lo traduce a etiquetas.
 
 • Recordatorios de estado en una campanita de notificaciones: sugerencias opcionales cuando un juego parece estar en el estado equivocado ("Lo abriste ayer y no está en Jugando. ¿Lo pasamos?"). Se responde con un click; nada cambia solo.
 

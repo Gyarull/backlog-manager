@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type Mood, type Pick, type Reason, type TimeSlot,
+  candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type CustomMood, type Mood, type Pick, type Reason, type TimeSlot,
 } from '@/lib/mood';
-import { moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
+import { customMoodsItem, moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
+import type { AiMood } from '@/lib/aiMood';
 import { pendingSet, playingEstado } from '@/lib/taxonomy';
 import type { GameMeta, LibraryEntry, Taxonomy, Tracking } from '@/lib/types';
 import { useI18n, type I18n } from '@/components/i18n';
@@ -15,7 +16,14 @@ interface Props {
   taxonomy: Taxonomy;
   tagNames: Record<number, string>;
   onUpdate: (appid: number, patch: Partial<Tracking>) => Promise<void>;
+  /** Pedido del chat con IA (o un mood guardado desde ahí): se usa una vez y se avisa con onCommandDone. */
+  command?: MoodCommand | null;
+  onCommandDone?: () => void;
+  /** Cartas que salieron para un pedido del chat (el chat las cuenta). */
+  onChatPicks?: (picks: Pick[]) => void;
 }
+
+export type MoodCommand = { kind: 'ai'; ai: AiMood } | { kind: 'mood'; mood: Mood };
 
 const TIMES: TimeSlot[] = ['corto', 'sesion', 'largo'];
 const SNOOZE_DAYS = 7;
@@ -33,10 +41,17 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
+/** Nombre visible de un mood: el propio, "Tu pedido" (chat) o el del diccionario. */
+export function moodName({ t }: { t: I18n['t'] }, m: Mood): string {
+  if (m.label) return m.label;
+  if (m.id === 'chat') return t('mood.chat');
+  return t(`mood.${m.id}` as 'mood.relajado');
+}
+
 /** Texto de una razón de sugerencia en el idioma de la interfaz. */
-function reasonText({ t, locale }: I18n, r: Reason): string {
+function reasonText({ t, locale }: I18n, r: Reason, mood: Mood): string {
   switch (r.kind) {
-    case 'moodTags': return `${t(`mood.${r.mood}`)}: ${r.tags.join(', ')}`;
+    case 'moodTags': return `${moodName({ t }, mood)}: ${r.tags.join(', ')}`;
     case 'reviews': return t('mood.reason.reviews', { percent: r.percent, count: r.count.toLocaleString(locale) });
     case 'likeYourFavorites': return t('mood.reason.likeYourFavorites');
     case 'shortSession': return t('mood.reason.shortSession');
@@ -46,7 +61,7 @@ function reasonText({ t, locale }: I18n, r: Reason): string {
   }
 }
 
-export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpdate }: Props) {
+export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpdate, command, onCommandDone, onChatPicks }: Props) {
   const i = useI18n();
   const { t, rich } = i;
   const [mood, setMood] = useState<Mood>(DEFAULT_MOODS[0]!);
@@ -61,6 +76,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const [cardSetting, setCardSetting] = useState(true);
   const [chosenPlaying, setChosenPlaying] = useState<string | undefined>();
   const [hideVr, setHideVr] = useState(false);
+  const [customMoods, setCustomMoods] = useState<CustomMood[]>([]);
   const reducedMotion = useReducedMotion();
   const cardGame = cardSetting && !reducedMotion;
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -72,8 +88,29 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   useEffect(() => {
     settingsItem.getValue().then((s) => { setCardSetting(s.cardGame !== false); setChosenPlaying(s.playingEstado); setHideVr(s.hideVr === true); });
     const off = settingsItem.watch((s) => { setCardSetting(s?.cardGame !== false); setChosenPlaying(s?.playingEstado); setHideVr(s?.hideVr === true); });
-    return () => { off(); clearRevealTimers(); };
+    customMoodsItem.getValue().then(setCustomMoods);
+    const offMoods = customMoodsItem.watch((v) => setCustomMoods(v ?? []));
+    return () => { off(); offMoods(); clearRevealTimers(); };
   }, []);
+
+  /** Mood que pidió el chat: cuando salgan sus cartas, se dan vuelta solas y se le cuenta al chat. */
+  const chatMood = useRef<Mood | null>(null);
+  useEffect(() => {
+    if (!command) return;
+    if (command.kind === 'ai') {
+      chatMood.current = command.ai.mood;
+      setMood(command.ai.mood);
+      if (command.ai.time) setTime(command.ai.time);
+    } else {
+      setMood(command.mood);
+    }
+    onCommandDone?.();
+  }, [command]);
+
+  const removeMood = async (m: CustomMood) => {
+    await customMoodsItem.setValue((await customMoodsItem.getValue()).filter((x) => x.id !== m.id));
+    if (mood.id === m.id) setMood(DEFAULT_MOODS[0]!);
+  };
 
   // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
   useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily, hideVr]);
@@ -95,6 +132,12 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
     setPicks(chosen);
     setRest(list.filter((p) => !ids.has(p.appid)));
     setPlayed(null);
+    if (chatMood.current === m) {
+      chatMood.current = null;
+      // Pedido del chat: las cartas se dan vuelta solas, una tras otra, y el chat cuenta qué salió.
+      chosen.forEach((p, n) => revealTimers.current.push(window.setTimeout(() => setRevealed((s) => new Set(s).add(p.appid)), 450 + n * 220)));
+      onChatPicks?.(chosen);
+    }
   };
 
   /** Reemplaza una tarjeta por otra del resto (variada). La nueva llega ya revelada. */
@@ -146,8 +189,15 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
       <div className="mood-row">
         {DEFAULT_MOODS.map((m) => (
           <button key={m.id} className={`mood-btn ${m.id === mood.id ? 'on' : ''}`} onClick={() => setMood(m)}>
-            <span className="emoji">{m.emoji}</span>{t(`mood.${m.id}`)}
+            <span className="emoji">{m.emoji}</span>{moodName(i, m)}
           </button>
+        ))}
+        {customMoods.map((m) => (
+          <span key={m.id} className={`mood-btn custom ${m.id === mood.id ? 'on' : ''}`}>
+            <button className="mood-pick" onClick={() => setMood(m)}><span className="emoji">{m.emoji}</span>{m.label}</button>
+            <button className="mood-remove" onClick={() => removeMood(m)} aria-label={t('ai.removeMood', { name: m.label })}
+              title={t('ai.removeMood', { name: m.label })}>✕</button>
+          </span>
         ))}
       </div>
       <div className="filters">
@@ -197,7 +247,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
                 </Tip>
               </h3>
               <p className="muted">{played_(p.minutes)} · {p.estado || t('common.unclassified')}</p>
-              <ul>{p.reasons.map((r) => { const s = reasonText(i, r); return <li key={s}>{s}</li>; })}</ul>
+              <ul>{p.reasons.map((r) => { const s = reasonText(i, r, mood); return <li key={s}>{s}</li>; })}</ul>
               {played === p.appid && inProgress && p.estado !== inProgress ? (
                 <div className="confirm">
                   {rich('mood.moveToInProgress', { estado: inProgress })}

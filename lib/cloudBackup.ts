@@ -5,7 +5,7 @@ import {
   chunkString, countClassified, decodeSnapshot, encodeSnapshot, mergeRestored, packSnapshot, unpackSnapshot, type Snapshot,
 } from './backup';
 import {
-  accountItem, backupStatusItem, mutateTracking, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
+  accountItem, backupStatusItem, customMoodsItem, mergeMoods, mutateTracking, settingsItem, taxonomyItem, trackingItem, type BackupStatus,
 } from './storage';
 
 const META = 'bm_meta';
@@ -31,8 +31,8 @@ export async function readRemote(): Promise<Snapshot | null> {
 
 /** Guarda el respaldo. No pisa un respaldo con datos usando uno vacío (p.ej. recién reinstalada). */
 export async function writeBackup(): Promise<BackupStatus> {
-  const [tracking, taxonomy, settings, account] = await Promise.all([
-    trackingItem.getValue(), taxonomyItem.getValue(), settingsItem.getValue(), accountItem.getValue(),
+  const [tracking, taxonomy, settings, account, moods] = await Promise.all([
+    trackingItem.getValue(), taxonomyItem.getValue(), settingsItem.getValue(), accountItem.getValue(), customMoodsItem.getValue(),
   ]);
   const count = countClassified(tracking);
   const finish = async (s: BackupStatus) => { await backupStatusItem.setValue(s); return s; };
@@ -42,7 +42,7 @@ export async function writeBackup(): Promise<BackupStatus> {
     if (count === 0 && remote && remote.count > 0) {
       return finish({ at: Date.now(), ok: false, count, bytes: 0, error: 'pendiente-restaurar' });
     }
-    const snap = encodeSnapshot(tracking, taxonomy, settings, account?.steamid, Date.now());
+    const snap = encodeSnapshot(tracking, taxonomy, settings, account?.steamid, Date.now(), moods);
     const { text, bytes, trimmed } = await packSnapshot(snap, SYNC_LIMIT_BYTES);
     if (text === null) return finish({ at: Date.now(), ok: false, count, bytes, error: 'excede-limite' });
 
@@ -67,10 +67,11 @@ export async function writeBackup(): Promise<BackupStatus> {
 export async function restoreBackup(): Promise<number> {
   const snap = await readRemote();
   if (!snap) throw new AppError('noRemoteBackup');
-  const { tracking, taxonomy, settings } = decodeSnapshot(snap);
+  const { tracking, taxonomy, settings, moods } = decodeSnapshot(snap);
   await mutateTracking((current) => mergeRestored(current, tracking));
   await taxonomyItem.setValue(taxonomy);
   await settingsItem.setValue({ ...(await settingsItem.getValue()), ...settings });
+  if (moods) await customMoodsItem.setValue(mergeMoods(await customMoodsItem.getValue(), moods));
   return Object.keys(tracking).length;
 }
 

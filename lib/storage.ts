@@ -1,7 +1,9 @@
 import type { LinkedAccount } from './account';
 import { storage } from '#imports';
 import { AppError } from './errors';
+import { safeSettings } from './backup';
 import { migrateTaxonomy, migrateTracking } from './migrations';
+import type { CustomMood } from './mood';
 import { EMPTY_MEMORY, type ReminderMemory } from './reminders';
 import type { ReviewsCache } from './reviews';
 import { DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Settings, type Taxonomy, type Tracking } from './types';
@@ -53,23 +55,35 @@ export const snoozedItem = storage.defineItem<Record<number, number>>('local:sno
 /** Por mood: juegos descartados ("No para este mood") y elegidos ("Jugar"). */
 export const moodFeedbackItem = storage.defineItem<Record<string, { blocked: number[]; liked: number[] }>>('local:moodFeedback', { fallback: {} });
 
+/** Moods guardados por el usuario en "¿Qué juego hoy?" (p.ej. desde el chat). */
+export const customMoodsItem = storage.defineItem<CustomMood[]>('local:customMoods', { fallback: [] });
+
+/** Une moods propios por id: gana el que llega. */
+export function mergeMoods(local: CustomMood[], incoming: CustomMood[] | undefined): CustomMood[] {
+  if (!incoming?.length) return local;
+  const ids = new Set(incoming.map((m) => m.id));
+  return [...local.filter((m) => !ids.has(m.id)), ...incoming];
+}
+
 export interface Backup {
   version: 1;
   exportedAt: number;
   tracking: Record<number, Tracking>;
   taxonomy?: Taxonomy;
   settings: Settings;
+  moods?: CustomMood[];
 }
 
 export async function exportBackup(): Promise<Backup> {
-  const settings = { ...(await settingsItem.getValue()) };
-  delete settings.apiKey; // nunca exportar la clave
+  const settings = safeSettings(await settingsItem.getValue()); // nunca exportar las claves
+  const moods = await customMoodsItem.getValue();
   return {
     version: 1,
     exportedAt: Date.now(),
     tracking: await trackingItem.getValue(),
     taxonomy: await taxonomyItem.getValue(),
     settings,
+    ...(moods.length ? { moods } : {}),
   };
 }
 
@@ -78,6 +92,7 @@ export async function importBackup(b: Backup): Promise<number> {
   const incoming = migrateTracking(b.tracking); // acepta backups v1
   await mutateTracking((current) => ({ ...current, ...incoming }));
   if (b.taxonomy?.estados && b.taxonomy.roles) await taxonomyItem.setValue(migrateTaxonomy(b.taxonomy));
+  if (Array.isArray(b.moods)) await customMoodsItem.setValue(mergeMoods(await customMoodsItem.getValue(), b.moods));
   return Object.keys(b.tracking).length;
 }
 /** Recordatorios de estado: lo que ya se respondió y cuántos se mostraron hoy. */

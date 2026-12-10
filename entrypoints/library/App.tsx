@@ -24,7 +24,9 @@ import { usePersistentState } from './usePersistentState';
 import { DataNotices } from './DataNotices';
 import { ApiKeyPanel } from './ApiKeyPanel';
 import { Pager, PAGE_SIZE } from './Pager';
-import { MoodPanel } from './MoodPanel';
+import { MoodPanel, type MoodCommand } from './MoodPanel';
+import { AiChat } from './AiChat';
+import { foundSummary, type Found } from '@/lib/aiMood';
 import { NoteCell } from './NoteCell';
 import { StarRating } from './StarRating';
 import { RolePicker } from './RolePicker';
@@ -107,7 +109,29 @@ export function App() {
   const [page, setPage] = useState(1);
   const [showUnknown, setShowUnknown] = usePersistentState('showUnknown', false);
   // "No tengo VR" (⚙): los juegos que solo se juegan con casco se ocultan, salvo que se pida verlos desde el aviso al pie.
+  // Chat con IA: apagado hasta que el usuario lo activa (aviso en la campanita o ⚙). undefined = todavía no eligió.
+  const [aiChat, setAiChat] = useState<boolean | undefined>(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [moodCommand, setMoodCommand] = useState<MoodCommand | null>(null);
+  const [found, setFound] = useState<{ f: Found; seq: number } | null>(null);
+  const aiOffered = useRef(false);
+  useEffect(() => {
+    settingsItem.getValue().then((s) => setAiChat(s.aiChat));
+    return settingsItem.watch((s) => setAiChat(s?.aiChat));
+  }, []);
   const [hideVr, setHideVr] = useState(false);
+  useEffect(() => {
+    if (tab !== 'mood' || aiChat !== undefined || aiOffered.current) return;
+    // Hasta 3 visitas: después queda solo la opción en ⚙.
+    const shown = Number(localStorage.getItem('bm:aiOffer') ?? 0);
+    if (shown >= 3) return;
+    aiOffered.current = true;
+    localStorage.setItem('bm:aiOffer', String(shown + 1));
+    notify(t('ai.offer'), { action: { label: t('ai.enable'), onClick: () => {
+      void settingsItem.getValue().then((s) => settingsItem.setValue({ ...s, aiChat: true }));
+      setChatOpen(true);
+    } } });
+  }, [tab, aiChat]);
   const [showVr, setShowVr] = usePersistentState('showVr', false);
   useEffect(() => {
     settingsItem.getValue().then((s) => setHideVr(s.hideVr === true));
@@ -515,7 +539,9 @@ export function App() {
         </section>
       ) : tab === 'mood' ? (
         <div key="mood" className="fade-in">
-          <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update} />
+          <MoodPanel library={library} games={games} tracking={tracking} taxonomy={taxonomy} tagNames={tagNames} onUpdate={update}
+            command={moodCommand} onCommandDone={() => setMoodCommand(null)}
+            onChatPicks={(picks) => setFound((f) => ({ f: foundSummary(picks), seq: (f?.seq ?? 0) + 1 }))} />
         </div>
       ) : (
         <div key="lib" className="fade-in">
@@ -603,6 +629,11 @@ export function App() {
           )}
           {preview.node}
         </div>
+      )}
+      {aiChat === true && total > 0 && (
+        <AiChat library={library} games={games} tagNames={tagNames} open={chatOpen} onOpenChange={setChatOpen} found={found}
+          onResult={(ai) => { setTab('mood'); setMoodCommand({ kind: 'ai', ai }); }}
+          onSaved={(m) => { setTab('mood'); setMoodCommand({ kind: 'mood', mood: m }); }} />
       )}
       <NotificationCenter library={library} games={games} tracking={tracking} taxonomy={taxonomy}
         active={hasLibrary && !busy} busy={busy} onUpdate={update} />

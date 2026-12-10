@@ -5,18 +5,23 @@ import type { GameMeta, LibraryEntry, Tracking } from './types';
 
 export type TimeSlot = 'corto' | 'sesion' | 'largo';
 
-export type MoodId = 'relajado' | 'historia' | 'adrenalina' | 'desafio' | 'pensar' | 'amigos' | 'sorpresa';
+/** Moods fijos (nombre en el diccionario: mood.<id>), 'chat' (pedido por escrito) y 'custom:<id>' (guardados por el usuario). */
+export type MoodId = string;
 
-/** El nombre visible sale del diccionario: mood.<id>. */
+/** El nombre visible sale del diccionario (mood.<id>), salvo los moods propios, que traen `label`. */
 export interface Mood {
   id: MoodId;
   emoji: string;
+  label?: string;
   /** tagid -> peso. Vacío = "Sorprendeme". */
   plus: Record<number, number>;
   minus: Record<number, number>;
 }
 
 // Tag IDs verificados contra IStoreService/GetTagList (fixture).
+/** Mood guardado por el usuario (p.ej. desde el chat): id 'custom:<x>' y nombre propio. */
+export type CustomMood = Mood & { label: string };
+
 export const DEFAULT_MOODS: Mood[] = [
   { id: 'relajado', emoji: '🌿',
     plus: { 1654: 3, 97376: 3, 597: 2, 87918: 2, 10235: 2, 1664: 1, 3834: 1, 3810: 1 },

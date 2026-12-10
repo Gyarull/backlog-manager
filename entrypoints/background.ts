@@ -4,7 +4,7 @@ import { browserLanguage, resolveLang } from '@/lib/i18n';
 import { DEFAULT_TAXONOMY_EN } from '@/lib/types';
 import type { Request, Response } from '@/lib/messages';
 import { writeBackup } from '@/lib/cloudBackup';
-import { settingsItem, taxonomyItem, trackingItem } from '@/lib/storage';
+import { customMoodsItem, settingsItem, taxonomyItem, trackingItem } from '@/lib/storage';
 
 // Las páginas de la extensión solo se abren desde acá: Firefox bloquea abrirlas desde un content script.
 const openLibrary = async () => {
@@ -54,6 +54,7 @@ export default defineBackground(() => {
   trackingItem.watch(scheduleBackup);
   taxonomyItem.watch(scheduleBackup);
   settingsItem.watch(scheduleBackup);
+  customMoodsItem.watch(scheduleBackup);
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === BACKUP_ALARM) void writeBackup();
   });

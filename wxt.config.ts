@@ -49,7 +49,8 @@ export default defineConfig({
           // (ver docs/FIREFOX-AMO.md).
           update_url: 'https://raw.githubusercontent.com/Gyarull/backlog-manager/main/updates.json',
           // Requisito de Firefox Add-ons: la extensión no recolecta ni envía datos.
-          data_collection_permissions: { required: ['none'] },
+          // El chat con IA envía a Pollinations.ai lo que escribe el usuario: se pide el consentimiento al primer envío.
+          data_collection_permissions: { required: ['none'], optional: ['searchTerms'] },
         },
       },
     }),
