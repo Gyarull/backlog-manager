@@ -7,16 +7,16 @@ Cada versión publicada toma sus notas de esta página, en inglés y español. F
 ## [0.5.0] - 2026-12-10
 
 ### English
-- **AI game assistant**: a chat bubble in the corner of the library. Write what you feel like playing ("I have 30 minutes and want to unwind", "a good story, no horror") and keep refining it ("shorter", "with friends"). The AI turns your words into tags, the cards in "What should I play today?" flip over by themselves and it tells you which game fits best and why. The cards always come from your own library.
-- It only talks about choosing what to play: anything else gets a polite no.
-- Free and with nothing to set up: it uses Pollinations.ai, a free AI with no account or key. Only what you type and your library's tag names are sent, never your games or account. The free service replies once every 45 seconds, It's off until you turn it on (a notice offers it), and you can turn it off again in ⚙.
-- **Save a request as your own mood**: it becomes a button next to Relaxed, Story and the rest, and works without AI. Your moods are included in the backup.
+- **Game assistant in "What should I play today?"**: click "Tell me" (it takes the place of "Surprise me") and write what you feel like playing: "I have 30 minutes and want to unwind", "a good story for the weekend, no horror", "something like Hades". Keep refining it ("shorter", "with friends", "others") or use the quick buttons. The cards flip over by themselves and it tells you which game fits best and why.
+- No AI and nothing leaves your browser: it understands Spanish and English with its own dictionaries, your library's tags and the names of your games. You can turn it off in ⚙.
+- **Save a request as your own mood**: it becomes a chip next to Relaxed, Story and the rest. Your moods are included in the backup.
+- **New look for "What should I play today?"**: moods and filters in the same style as the library, a summary line and **4 cards** instead of 3 (2×2 on smaller windows). Each card shows its status and reasons as tags, a big Play button and icons for Store, Another, Snooze and Dismiss.
 
 ### Español
-- **Asistente de juegos con IA**: un globo de chat en la esquina de la biblioteca. Escribí qué tenés ganas de jugar ("tengo 30 minutos y quiero despejarme", "buena historia, nada de terror") y ajustalo charlando ("más corto", "con amigos"). La IA traduce lo que escribís a etiquetas, las cartas de "¿Qué juego hoy?" se dan vuelta solas y te cuenta qué juego encaja mejor y por qué. Las cartas siempre salen de tu biblioteca.
-- Solo habla de elegir qué jugar: a cualquier otra cosa responde que no, amablemente.
-- Gratis y sin configurar nada: usa Pollinations.ai, una IA gratuita sin cuenta ni clave. Solo se envía lo que escribís y los nombres de las etiquetas de tu biblioteca, nunca tus juegos ni tu cuenta. El servicio gratuito responde una vez cada 45 segundos, Viene apagado hasta que lo activás (te lo ofrece un aviso), y se puede volver a apagar en ⚙.
-- **Guardá un pedido como mood propio**: queda como botón junto a Relajado, Historia y los demás, y funciona sin IA. Tus moods entran en el respaldo.
+- **Asistente de juegos en "¿Qué juego hoy?"**: tocá "Contame" (ocupa el lugar de "Sorprendeme") y escribí qué tenés ganas de jugar: "tengo 30 minutos y quiero despejarme", "algo con historia para el finde, nada de terror", "algo parecido a Hades". Ajustalo charlando ("más corto", "con amigos", "otras") o con los botones rápidos. Las cartas se dan vuelta solas y te cuenta qué juego encaja mejor y por qué.
+- Sin IA y sin que nada salga de tu navegador: entiende español e inglés con sus propios diccionarios, las etiquetas de tu biblioteca y los nombres de tus juegos. Se apaga en ⚙.
+- **Guardá un pedido como mood propio**: queda como chip junto a Relajado, Historia y los demás. Tus moods entran en el respaldo.
+- **"¿Qué juego hoy?" renovado**: moods y filtros con el mismo estilo que la biblioteca, una línea de resumen y **4 cartas** en vez de 3 (2×2 en ventanas más chicas). Cada carta muestra su estado y sus motivos como etiquetas, un botón grande de Jugar e íconos para Tienda, Otra, Posponer y Descartar.
 
 ## [0.4.7] - 2026-12-07
 

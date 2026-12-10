@@ -11,12 +11,7 @@ export type ErrorCode =
   | 'noRemoteBackup'
   | 'emptyName'
   | 'duplicateName'
-  | 'moveToSame'
-  | 'aiNoPermission'
-  | 'aiWait'
-  | 'aiUnavailable'
-  | 'aiNetwork'
-  | 'aiBadReply';
+  | 'moveToSame';
 
 export class AppError extends Error {
   constructor(public code: ErrorCode, public params: Params = {}) {

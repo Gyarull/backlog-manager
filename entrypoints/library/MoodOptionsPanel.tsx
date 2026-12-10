@@ -3,17 +3,17 @@ import { settingsItem } from '@/lib/storage';
 import type { Settings } from '@/lib/types';
 import { useI18n } from '@/components/i18n';
 
-/** Opciones de "¿Qué juego hoy?": el minijuego de cartas y el chat con IA se pueden apagar. */
+/** Opciones de "¿Qué juego hoy?": el minijuego de cartas y el asistente se pueden apagar. */
 export function MoodOptionsPanel() {
   const { t } = useI18n();
   const [cardGame, setCardGame] = useState(true);
-  const [aiChat, setAiChat] = useState(false);
+  const [chatBot, setChatBot] = useState(true);
   useEffect(() => {
-    const apply = (s: Settings | null) => { setCardGame(s?.cardGame !== false); setAiChat(s?.aiChat === true); };
+    const apply = (s: Settings | null) => { setCardGame(s?.cardGame !== false); setChatBot(s?.chatBot !== false); };
     settingsItem.getValue().then(apply);
     return settingsItem.watch(apply);
   }, []);
-  const toggle = async (key: 'cardGame' | 'aiChat', value: boolean) => {
+  const toggle = async (key: 'cardGame' | 'chatBot', value: boolean) => {
     const s = await settingsItem.getValue();
     await settingsItem.setValue({ ...s, [key]: value });
   };
@@ -26,10 +26,10 @@ export function MoodOptionsPanel() {
       </label>
       <p className="muted small-text">{t('moodOpts.cardGameHelp')}</p>
       <label className="check">
-        <input type="checkbox" checked={aiChat} onChange={() => toggle('aiChat', !aiChat)} />
-        {t('moodOpts.aiChat')}
+        <input type="checkbox" checked={chatBot} onChange={() => toggle('chatBot', !chatBot)} />
+        {t('moodOpts.chatBot')}
       </label>
-      <p className="muted small-text">{t('moodOpts.aiChatHelp')}</p>
+      <p className="muted small-text">{t('moodOpts.chatBotHelp')}</p>
     </section>
   );
 }

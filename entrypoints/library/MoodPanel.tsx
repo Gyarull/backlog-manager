@@ -3,11 +3,12 @@ import {
   candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type CustomMood, type Mood, type Pick, type Reason, type TimeSlot,
 } from '@/lib/mood';
 import { customMoodsItem, moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
-import type { AiMood } from '@/lib/aiMood';
+import { foundSummary, type ChatRequest, type Found } from '@/lib/chatBot';
 import { pendingSet, playingEstado } from '@/lib/taxonomy';
 import type { GameMeta, LibraryEntry, Taxonomy, Tracking } from '@/lib/types';
 import { useI18n, type I18n } from '@/components/i18n';
 import { Tip } from '@/components/Tip';
+import { GameChat } from './GameChat';
 
 interface Props {
   library: Record<number, LibraryEntry>;
@@ -16,17 +17,16 @@ interface Props {
   taxonomy: Taxonomy;
   tagNames: Record<number, string>;
   onUpdate: (appid: number, patch: Partial<Tracking>) => Promise<void>;
-  /** Pedido del chat con IA (o un mood guardado desde ahí): se usa una vez y se avisa con onCommandDone. */
-  command?: MoodCommand | null;
-  onCommandDone?: () => void;
-  /** Cartas que salieron para un pedido del chat (el chat las cuenta). */
-  onChatPicks?: (picks: Pick[]) => void;
+  /** Asistente activado: el chip "Contame" reemplaza a "Sorprendeme". */
+  chatEnabled: boolean;
+  chatOpen: boolean;
+  onChatOpenChange: (open: boolean) => void;
 }
-
-export type MoodCommand = { kind: 'ai'; ai: AiMood } | { kind: 'mood'; mood: Mood };
 
 const TIMES: TimeSlot[] = ['corto', 'sesion', 'largo'];
 const SNOOZE_DAYS = 7;
+/** Cartas por mano: 4 llenan la fila ancha y quedan 2×2 en ventanas medianas (con 3 quedaba una sola abajo). */
+const CARDS = 4;
 
 /** "Reducir movimiento" del sistema: con eso activo, las cartas salen ya reveladas. */
 function useReducedMotion(): boolean {
@@ -61,7 +61,7 @@ function reasonText({ t, locale }: I18n, r: Reason, mood: Mood): string {
   }
 }
 
-export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpdate, command, onCommandDone, onChatPicks }: Props) {
+export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpdate, chatEnabled, chatOpen, onChatOpenChange }: Props) {
   const i = useI18n();
   const { t, rich } = i;
   const [mood, setMood] = useState<Mood>(DEFAULT_MOODS[0]!);
@@ -95,21 +95,23 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
 
   /** Mood que pidió el chat: cuando salgan sus cartas, se dan vuelta solas y se le cuenta al chat. */
   const chatMood = useRef<Mood | null>(null);
-  useEffect(() => {
-    if (!command) return;
-    if (command.kind === 'ai') {
-      chatMood.current = command.ai.mood;
-      setMood(command.ai.mood);
-      if (command.ai.time) setTime(command.ai.time);
-    } else {
-      setMood(command.mood);
-    }
-    onCommandDone?.();
-  }, [command]);
+  /** Juegos que el pedido del chat deja afuera ("parecido a X" no repite X). */
+  const exclude = useRef<number[]>([]);
+  const [found, setFound] = useState<{ f: Found; seq: number } | null>(null);
+
+  /** Mood elegido a mano (fila de moods): sin exclusiones del chat. */
+  const pickMood = (m: Mood) => { exclude.current = []; chatMood.current = null; setMood(m); };
+  const fromChat = (m: Mood, tm?: TimeSlot, ex: number[] = []) => {
+    exclude.current = ex;
+    chatMood.current = m;
+    setMood(m);
+    if (tm) setTime(tm);
+  };
+  const chatAgain = () => { chatMood.current = mood; void suggest(); };
 
   const removeMood = async (m: CustomMood) => {
     await customMoodsItem.setValue((await customMoodsItem.getValue()).filter((x) => x.id !== m.id));
-    if (mood.id === m.id) setMood(DEFAULT_MOODS[0]!);
+    if (mood.id === m.id) pickMood(DEFAULT_MOODS[0]!);
   };
 
   // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
@@ -122,9 +124,9 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         library, games, tracking, tagNames, pending: pendingSet(taxonomy), snoozed, now: Date.now(),
         blocked: new Set(fb[m.id]?.blocked ?? []), liked: new Set(fb[m.id]?.liked ?? []),
       },
-      { mood: m, time: tm, rol: rol || undefined, deckOnly, includeFamily, hideVr },
+      { mood: m, time: tm, rol: rol || undefined, deckOnly, includeFamily, hideVr, exclude: new Set(exclude.current) },
     );
-    const chosen = pickVaried(list, 3, m.id === 'sorpresa' ? 30 : 10);
+    const chosen = pickVaried(list, CARDS, m.id === 'sorpresa' ? 30 : 10);
     const ids = new Set(chosen.map((p) => p.appid));
     clearRevealTimers();
     setRevealed(new Set());
@@ -136,7 +138,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
       chatMood.current = null;
       // Pedido del chat: las cartas se dan vuelta solas, una tras otra, y el chat cuenta qué salió.
       chosen.forEach((p, n) => revealTimers.current.push(window.setTimeout(() => setRevealed((s) => new Set(s).add(p.appid)), 450 + n * 220)));
-      onChatPicks?.(chosen);
+      setFound((f) => ({ f: foundSummary(chosen), seq: (f?.seq ?? 0) + 1 }));
     }
   };
 
@@ -184,29 +186,41 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const inProgress = playingEstado(taxonomy, chosenPlaying);
   const played_ = (min: number) => (min ? t('mood.hoursPlayed', { n: (min / 60).toFixed(1) }) : t('mood.notStarted'));
 
+  const iconTip = (label: string, help?: string) => (help ? <><b>{label}</b><br />{help}</> : label);
+  const total = (picks?.length ?? 0) + rest.length;
+
   return (
-    <section className="mood">
-      <div className="mood-row">
-        {DEFAULT_MOODS.map((m) => (
-          <button key={m.id} className={`mood-btn ${m.id === mood.id ? 'on' : ''}`} onClick={() => setMood(m)}>
-            <span className="emoji">{m.emoji}</span>{moodName(i, m)}
+    <section className={`mood ${chatEnabled && chatOpen ? 'chat-open' : ''}`}>
+      <nav className="chips mood-chips" aria-label={t('mood.pick')}>
+        {DEFAULT_MOODS.filter((m) => !(chatEnabled && m.id === 'sorpresa')).map((m) => (
+          <button key={m.id} className={m.id === mood.id ? 'on' : ''} aria-pressed={m.id === mood.id} onClick={() => pickMood(m)}>
+            <span className="emoji" aria-hidden="true">{m.emoji}</span>{moodName(i, m)}
           </button>
         ))}
         {customMoods.map((m) => (
-          <span key={m.id} className={`mood-btn custom ${m.id === mood.id ? 'on' : ''}`}>
-            <button className="mood-pick" onClick={() => setMood(m)}><span className="emoji">{m.emoji}</span>{m.label}</button>
-            <button className="mood-remove" onClick={() => removeMood(m)} aria-label={t('ai.removeMood', { name: m.label })}
-              title={t('ai.removeMood', { name: m.label })}>✕</button>
+          <span key={m.id} className={`chip-custom ${m.id === mood.id ? 'on' : ''}`}>
+            <button className="chip-pick" aria-pressed={m.id === mood.id} onClick={() => pickMood(m)}>
+              <span className="emoji" aria-hidden="true">{m.emoji}</span>{m.label}
+            </button>
+            <button className="chip-x" onClick={() => removeMood(m)} aria-label={t('bot.removeMood', { name: m.label })}
+              title={t('bot.removeMood', { name: m.label })}>✕</button>
           </span>
         ))}
-      </div>
-      <div className="filters">
-        <span className="muted">{t('mood.time')}</span>
-        {TIMES.map((v) => (
-          <button key={v} className={`chip ${time === v ? 'on' : ''}`} onClick={() => setTime(v)}>{t(`mood.time.${v}`)}</button>
-        ))}
-        <span className="sep" />
-        <select value={rol} onChange={(e) => setRol(e.target.value)}>
+        {chatEnabled && (
+          <button className={`chat-chip ${chatOpen ? 'on' : ''}`} aria-expanded={chatOpen} onClick={() => onChatOpenChange(!chatOpen)}
+            title={t('bot.chipHelp')}>
+            <span className="emoji" aria-hidden="true">💬</span>{t('bot.chip')}
+          </button>
+        )}
+      </nav>
+
+      <div className="filters mood-filters">
+        <div className="seg" role="group" aria-label={t('mood.time')}>
+          {TIMES.map((v) => (
+            <button key={v} className={time === v ? 'on' : ''} aria-pressed={time === v} onClick={() => setTime(v)}>{t(`mood.time.${v}`)}</button>
+          ))}
+        </div>
+        <select value={rol} onChange={(e) => setRol(e.target.value)} aria-label={t('mood.anyRole')}>
           <option value="">{t('mood.anyRole')}</option>
           {taxonomy.roles.map((r) => <option key={r.name} title={r.desc}>{r.name}</option>)}
         </select>
@@ -218,9 +232,22 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         {hiddenCards.length > 0 && (
           <button className="ghost reveal-all" onClick={revealAll}>✨ {t('mood.revealAll')}</button>
         )}
-        <button className="ghost" onClick={() => suggest()} title={t('mood.othersHelp')}>🎲 {t('mood.others')}</button>
+        <button className="ghost" onClick={() => { chatMood.current = null; void suggest(); }} title={t('mood.othersHelp')}>🎲 {t('mood.others')}</button>
       </div>
 
+      {chatEnabled && (
+        <div className="chat-anchor">
+          <GameChat library={library} games={games} tagNames={tagNames} open={chatOpen} onClose={() => onChatOpenChange(false)}
+            found={found} onRequest={(r: ChatRequest) => fromChat(r.mood, r.time, r.exclude)} onAgain={chatAgain}
+            onMood={(m) => fromChat(m)} onSaved={(m) => pickMood(m)} />
+        </div>
+      )}
+
+      {picks && picks.length > 0 && (
+        <p className="chips-showing muted">
+          {rich('mood.showing', { mood: `${mood.emoji} ${moodName(i, mood)}`, time: t(`mood.time.${time}`), n: picks.length, total })}
+        </p>
+      )}
       {picks && !picks.length && <p className="status">{rich('mood.empty')}</p>}
 
       <div className={`cards ${cardGame ? 'game' : ''}`} key={deal}>
@@ -246,8 +273,11 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
                   <span className="score" tabIndex={0}>{t('mood.affinity', { n: Math.min(100, p.score) })}</span>
                 </Tip>
               </h3>
-              <p className="muted">{played_(p.minutes)} · {p.estado || t('common.unclassified')}</p>
-              <ul>{p.reasons.map((r) => { const s = reasonText(i, r, mood); return <li key={s}>{s}</li>; })}</ul>
+              <p className="card-meta">
+                <span className="muted">{played_(p.minutes)}</span>
+                <span className="pill static">{p.estado || t('common.unclassified')}</span>
+              </p>
+              <ul className="reasons">{p.reasons.map((r) => { const s = reasonText(i, r, mood); return <li key={s}>{s}</li>; })}</ul>
               {played === p.appid && inProgress && p.estado !== inProgress ? (
                 <div className="confirm">
                   {rich('mood.moveToInProgress', { estado: inProgress })}
@@ -256,15 +286,21 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
                 </div>
               ) : (
                 <div className="actions">
-                  <div className="actions-main">
-                    <a className="btn" href={steamRunUrl(p.appid)} title={t('mood.playHelp')}
-                      onClick={() => { feedback(p.appid, 'liked'); setPlayed(p.appid); }}>▶ {t('mood.play')}</a>
-                    <a className="btn ghost" href={storeUrl(p.appid)} target="_blank">{t('mood.store')}</a>
-                  </div>
-                  <div className="actions-more">
-                    <button className="ghost small" onClick={() => replace(p.appid)} title={t('mood.anotherHelp')}>{t('mood.another')}</button>
-                    <button className="ghost small" onClick={() => snooze(p.appid)} title={t('mood.snoozeHelp', { n: SNOOZE_DAYS })}>{t('mood.snooze', { n: SNOOZE_DAYS })}</button>
-                    <button className="ghost small" onClick={() => { feedback(p.appid, 'blocked'); replace(p.appid); }} title={t('mood.blockHelp')}>{t('mood.block')}</button>
+                  <a className="btn play" href={steamRunUrl(p.appid)} title={t('mood.playHelp')}
+                    onClick={() => { feedback(p.appid, 'liked'); setPlayed(p.appid); }}>▶ {t('mood.play')}</a>
+                  <div className="card-icons">
+                    <Tip text={iconTip(t('mood.store'), t('mood.storeHelp'))}>
+                      <a className="icon-btn" href={storeUrl(p.appid)} target="_blank" aria-label={t('mood.store')}>🛒</a>
+                    </Tip>
+                    <Tip text={iconTip(t('mood.another'), t('mood.anotherHelp'))}>
+                      <button className="icon-btn" onClick={() => replace(p.appid)} aria-label={t('mood.another')}>🎲</button>
+                    </Tip>
+                    <Tip text={iconTip(t('mood.snooze', { n: SNOOZE_DAYS }), t('mood.snoozeHelp', { n: SNOOZE_DAYS }))} align="right">
+                      <button className="icon-btn" onClick={() => snooze(p.appid)} aria-label={t('mood.snooze', { n: SNOOZE_DAYS })}>⏰</button>
+                    </Tip>
+                    <Tip text={iconTip(t('mood.block'), t('mood.blockHelp'))} align="right">
+                      <button className="icon-btn" onClick={() => { feedback(p.appid, 'blocked'); replace(p.appid); }} aria-label={t('mood.block')}>🚫</button>
+                    </Tip>
                   </div>
                 </div>
               )}

@@ -151,8 +151,8 @@ export interface Settings {
   hideAdult?: boolean;
   /** "No tengo VR": oculta los juegos que solo se juegan con casco (biblioteca y recomendaciones). Desactivado salvo que sea true. */
   hideVr?: boolean;
-  /** "¿Qué juego hoy?": chat con IA (Pollinations.ai). Apagado salvo que sea true (sin elegir = se ofrece con un aviso). */
-  aiChat?: boolean;
+  /** "¿Qué juego hoy?": asistente para pedir juegos escribiendo (local, sin IA). Activado salvo que sea false. */
+  chatBot?: boolean;
   /** "¿Qué juego hoy?": cartas boca abajo para revelar. Activado salvo que sea false. */
   cardGame?: boolean;
   /** Recordatorios de estado en la biblioteca. Activados salvo que sea false. */
