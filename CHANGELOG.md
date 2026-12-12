@@ -4,7 +4,7 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
-## [0.5.0] - 2026-12-10
+## [0.5.0] - 2026-12-12
 
 ### English
 - **Game assistant in "What should I play today?"**: click "Tell me" (it takes the place of "Surprise me") and write what you feel like playing: "I have 30 minutes and want to unwind", "a good story for the weekend, no horror", "something like Hades". Keep refining it ("shorter", "with friends", "others") or use the quick buttons. The cards flip over by themselves and it tells you which game fits best and why.
