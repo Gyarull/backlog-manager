@@ -6,8 +6,10 @@ import { useI18n } from '@/components/i18n';
  * Configuración entra por la derecha; Estados y roles, por la izquierda (sale del lado de su botón).
  * Nunca hay dos abiertos: los maneja un solo estado en App.
  */
-export function Drawer({ open, onClose, title, side = 'right', children }: {
-  open: boolean; onClose: () => void; title: string; side?: 'left' | 'right'; children: ReactNode;
+export function Drawer({ open, onClose, title, side = 'right', footer, children }: {
+  open: boolean; onClose: () => void; title: string; side?: 'left' | 'right';
+  /** Pie fijo debajo del contenido (no se desplaza con él). */
+  footer?: ReactNode; children: ReactNode;
 }) {
   const { t } = useI18n();
   useEffect(() => {
@@ -27,6 +29,7 @@ export function Drawer({ open, onClose, title, side = 'right', children }: {
           <h2>{title}</h2>
         </header>
         <div className="drawer-body">{open && children}</div>
+        {open && footer && <footer className="drawer-foot">{footer}</footer>}
       </aside>
     </>
   );

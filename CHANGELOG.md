@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.5.2] - 2026-12-12
+
+### English
+- **Tidier settings**: ⚙ is now split into categories (General, What should I play today?, Library and statuses, Your data, Updates, Advanced) that open and close. Each one shows a short summary of how it's set, and the ones you leave open are remembered.
+- **Search box** at the top: type "Excel", "VR", "language" or "API key" and the matching category opens.
+- "About" stays at the bottom of the panel, always in view.
+- **"Delete my data" is harder to reach**: it's at the end of Advanced, in a "Danger zone", and you have to type DELETE before the button works. The same applies from the account menu.
+
+### Español
+- **Configuración más ordenada**: ⚙ ahora está dividida en categorías (General, ¿Qué juego hoy?, Biblioteca y estados, Tus datos, Actualizaciones, Avanzado) que se abren y se cierran. Cada una muestra un resumen de cómo está configurada, y las que dejás abiertas se recuerdan.
+- **Buscador** arriba: escribí "Excel", "VR", "idioma" o "API key" y se abre la categoría que corresponde.
+- "Acerca de" queda fijo al pie del panel, siempre a la vista.
+- **"Borrar mis datos" queda más lejos**: está al final de Avanzado, en una "Zona peligrosa", y hay que escribir BORRAR para que el botón funcione. Lo mismo desde el menú de la cuenta.
+
 ## [0.5.1] - 2026-12-12
 
 ### English

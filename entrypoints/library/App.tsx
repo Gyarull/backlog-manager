@@ -8,22 +8,20 @@ import { acquiredAt, displayName, neverOpened } from '@/lib/library';
 import {
   DEFAULT_TAXONOMY, type GameMeta, type LibraryEntry, type Origin, type Taxonomy, type Tracking,
 } from '@/lib/types';
-import { AboutPanel, Footer } from './AboutPanel';
+import { AboutStrip, Footer } from './AboutPanel';
+import { SettingsDrawer } from './SettingsDrawer';
+import type { ConfigCategory } from '@/lib/configCategories';
 import { applyBulkWithUndo, type BulkOp, type BulkUndo, undoBulk } from '@/lib/bulk';
 import { useI18n } from '@/components/i18n';
 import { errorMessage } from '@/components/errorMessage';
-import { LanguagePanel } from './LanguagePanel';
 import { AccountMenu } from './AccountPanel';
-import { BackupSection } from './BackupSection';
 import { buildWorkbook } from './excelExport';
 import { STEAM_LOGIN_URL } from '@/lib/account';
 import { BulkBar } from './BulkBar';
 import { Drawer } from './Drawer';
 import { UpdateBanner } from './UpdateBanner';
-import { UpdatesPanel } from './UpdatesPanel';
 import { usePersistentState } from './usePersistentState';
 import { DataNotices } from './DataNotices';
-import { ApiKeyPanel } from './ApiKeyPanel';
 import { Pager, PAGE_SIZE } from './Pager';
 import { MoodPanel } from './MoodPanel';
 import { NoteCell } from './NoteCell';
@@ -33,11 +31,6 @@ import { TaxonomyPanel } from './TaxonomyPanel';
 import { hiddenSet, matchesEstados, pickEstado } from '@/lib/taxonomy';
 import { iconUrl } from '@/lib/steam';
 import { useGamePreview } from './GamePreview';
-import { RecsPanel } from './RecsPanel';
-import { ReviewsImportPanel } from './ReviewsImportPanel';
-import { WipeSection } from './WipeData';
-import { MoodOptionsPanel } from './MoodOptionsPanel';
-import { RemindersPanel } from './RemindersPanel';
 import { NotificationCenter, useNotify } from './Notifications';
 import { isAdult, isVrOnly } from '@/lib/similarity';
 import { compareRows, DEFAULT_SORT, nextSort, type SortKey, type SortState } from '@/lib/sort';
@@ -368,6 +361,9 @@ export function App() {
   };
 
   const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? 'none' : p));
+  /** Abre ⚙ y, si se indica, despliega y muestra esa categoría. */
+  const [configFocus, setConfigFocus] = useState<{ id: ConfigCategory; n: number } | null>(null);
+  const openConfig = (id?: ConfigCategory) => { setPanel('config'); if (id) setConfigFocus({ id, n: Date.now() }); };
   const closePanel = useCallback(() => setPanel('none'), []);
   const total = Object.keys(library).length;
   const hasLibrary = loaded && total > 0;
@@ -415,13 +411,13 @@ export function App() {
         <h1 className="brand"><img src="/icon/48.png" alt="" width={28} height={28} />Backlog Manager</h1>
         <span className="spacer" />
         <AccountMenu open={panel === 'account'} onToggle={() => togglePanel('account')} onClose={closePanel}
-          onOpenConfig={() => setPanel('config')} lastSync={lastSync} busy={busy} onExport={total > 0 ? doExport : undefined}
+          onOpenConfig={() => openConfig('advanced')} lastSync={lastSync} busy={busy} onExport={total > 0 ? doExport : undefined}
           onSync={(switchAccount) => doSync(false, switchAccount)} onStatus={notify} onChanged={load} />
         <button className={`icon ghost ${panel === 'config' ? 'on' : ''}`} onClick={() => togglePanel('config')}
           title={t('config.help')} aria-label={t('config.title')}>⚙</button>
       </header>
       <UpdateBanner />
-      <DataNotices onRestored={(m) => { notify(m); load(); }} onOpenConfig={() => setPanel('config')} />
+      <DataNotices onRestored={(m) => { notify(m); load(); }} onOpenConfig={() => openConfig('data')} />
       {switchTo && (
         <div className="status confirm">
           {rich('sync.otherAccount')}
@@ -522,19 +518,9 @@ export function App() {
         <TaxonomyPanel taxonomy={taxonomy} tracking={tracking} unclassifiedCount={counts[''] ?? 0} onChange={load} />
       </Drawer>
 
-      <Drawer open={panel === 'config'} onClose={closePanel} title={t('config.title')}>
-        <LanguagePanel />
-        <section className="panel">
-          <BackupSection canExport={total > 0} onExport={doExport} onExportXlsx={doExportXlsx} onImport={doImport} onStatus={notify} onChanged={load} />
-        </section>
-        <RecsPanel />
-        <ReviewsImportPanel onStatus={notify} onChanged={load} />
-        <MoodOptionsPanel />
-        <RemindersPanel taxonomy={taxonomy} />
-        <ApiKeyPanel onSaved={notify} />
-        <UpdatesPanel />
-        <AboutPanel />
-        <WipeSection onExport={doExport} canExport={total > 0} />
+      <Drawer open={panel === 'config'} onClose={closePanel} title={t('config.title')} footer={<AboutStrip />}>
+        <SettingsDrawer taxonomy={taxonomy} canExport={total > 0} onExport={doExport} onExportXlsx={doExportXlsx} onImport={doImport}
+          onStatus={notify} onChanged={load} focus={configFocus} />
       </Drawer>
 
       {!loaded || (!total && busy) ? (
