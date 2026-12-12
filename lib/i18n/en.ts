@@ -488,7 +488,6 @@ export const en: Record<keyof typeof es, string> = {
   'wipe.cloudOnHelp': 'The backup lives in your browser account: it is also deleted in your other browsers with that account.',
   'wipe.cloudOffHelp': 'The cloud backup stays: next time you will be offered to restore it.',
   'wipe.confirm': 'Delete everything',
-  'wipe.danger': 'Danger zone',
   'wipe.typeWord': 'DELETE',
   'wipe.typeHelp': 'To confirm, type <b>{word}</b>:',
   'account.unlinked': 'Account unlinked. Your statuses, roles and notes are kept.',

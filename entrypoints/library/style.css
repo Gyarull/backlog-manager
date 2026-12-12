@@ -324,8 +324,7 @@ th.num .th-sort { justify-content: flex-end; }
 .sort-arrow { font-size: 10px; opacity: .35; }
 th.sorted .th-sort { color: var(--accent); }
 th.sorted .sort-arrow { opacity: 1; }
-.cfg-inner .panel.danger-zone { margin-top: 18px; border-top: 1px dashed rgba(179,58,58,.6); padding-top: 12px; }
-.danger-label { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #e08080; }
+.cfg-inner .panel.danger-zone { margin: 14px 0 8px; padding: 10px 12px; border: 1px solid rgba(179,58,58,.6); border-radius: 6px; background: rgba(179,58,58,.06); }
 .wipe-word { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .wipe-word input { width: 160px; text-transform: uppercase; }
 .wipe-confirm { flex-direction: column; align-items: flex-start; }

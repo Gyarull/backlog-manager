@@ -488,7 +488,6 @@ export const es = {
   'wipe.cloudOnHelp': 'El respaldo está en tu cuenta del navegador: se borra también en tus otros navegadores con esa cuenta.',
   'wipe.cloudOffHelp': 'El respaldo en la nube queda: la próxima vez se va a ofrecer restaurarlo.',
   'wipe.confirm': 'Borrar todo',
-  'wipe.danger': 'Zona peligrosa',
   'wipe.typeWord': 'BORRAR',
   'wipe.typeHelp': 'Para confirmar, escribí <b>{word}</b>:',
   'account.unlinked': 'Cuenta desvinculada. Tus estados, roles y notas se conservan.',

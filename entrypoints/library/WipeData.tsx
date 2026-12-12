@@ -54,13 +54,12 @@ export function WipeConfirm({ onCancel, onExport }: { onCancel: () => void; onEx
   );
 }
 
-/** Al final de ⚙ → Avanzado, bajo "Zona peligrosa": "Borrar mis datos" para empezar de cero. */
+/** Al final de ⚙ → Avanzado, en un recuadro rojo: "Borrar mis datos" para empezar de cero. */
 export function WipeSection({ onExport, canExport }: { onExport: () => void; canExport: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
     <section className="panel danger-zone">
-      <p className="danger-label">⚠ {t('wipe.danger')}</p>
       <h2>{t('wipe.title')}</h2>
       <p className="muted small-text">{t('wipe.help')}</p>
       {open
