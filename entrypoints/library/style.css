@@ -122,7 +122,14 @@ button.danger { background: #b33a3a; }
 @media (max-width: 1080px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
 /* Con el chat abierto en pantallas anchas, las cartas quedan 2×2 a su izquierda (sin taparlas). */
-@media (min-width: 1081px) { .mood.chat-open .chips-showing, .mood.chat-open .cards { margin-right: 396px; } .mood.chat-open .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mood.chat-open .game-chat { max-height: none; height: calc(100vh - 270px); min-height: 400px; } }
+/* Con el chat abierto en pantallas anchas: dos columnas (cartas 2×2 | chat). El chat ocupa el alto de las cartas
+   (mínimo 420 px) con su historial desplazable, así el pie queda siempre debajo y nada se monta. */
+@media (min-width: 1081px) {
+  .mood.chat-open .mood-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 16px; }
+  .mood.chat-open .chat-anchor { order: 2; height: auto; min-height: 420px; }
+  .mood.chat-open .game-chat { inset: 0; width: auto; max-height: none; box-shadow: none; }
+  .mood.chat-open .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .card-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pill.static { cursor: default; }
 .pill.static:hover { border-color: var(--line); }

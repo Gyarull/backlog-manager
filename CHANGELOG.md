@@ -4,6 +4,16 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.5.1] - 2026-12-12
+
+### English
+- **Export your library to Excel**: the new "⭳ Excel" button (next to the game count in the library, and in ⚙ → Backup) downloads a spreadsheet with every game: status, roles, your rating and review, notes, hours, dates, Steam rating, Steam Deck, tags and a store link. It has filters, a fixed header row and a Summary sheet with totals by status and role. It's made in your browser; nothing is sent anywhere.
+- "What should I play today?": with the assistant open, the chat sits next to the cards and no longer covers the footer.
+
+### Español
+- **Exportá tu biblioteca a Excel**: el botón nuevo "⭳ Excel" (junto a la cantidad de juegos en la biblioteca, y en ⚙ → Respaldo) baja una planilla con todos tus juegos: estado, roles, tu puntaje y tu reseña, notas, horas, fechas, valoración en Steam, Steam Deck, etiquetas y link a la tienda. Trae filtros, la primera fila fija y una hoja Resumen con totales por estado y por rol. Se arma en tu navegador; no se envía a ningún lado.
+- "¿Qué juego hoy?": con el asistente abierto, el chat queda al costado de las cartas y ya no tapa el pie de página.
+
 ## [0.5.0] - 2026-12-12
 
 ### English

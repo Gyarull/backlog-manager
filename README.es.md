@@ -21,7 +21,7 @@ Creada por **[Guillermo Yarull](https://github.com/Gyarull)** · Licencia [MIT](
 - **Puntaje personal** — Puntuá cualquier juego de 1 a 5 estrellas y guardá tus notas. Filtrá por estado, rol o por los juegos que compraste y **nunca abriste**, y ordená por cualquier columna. ¿No tenés casco VR? Ocultá los juegos solo VR con una opción.
 - **Notas ⇄ reseñas de Steam** — Las notas admiten hasta 8000 caracteres, como una reseña de Steam. Importá a la nota una reseña que ya escribiste (o todas de una vez), o pasá una nota a reseña: se abre la página de la tienda con el formulario relleno, y vos elegís 👍 o 👎 y publicás. La extensión nunca publica por vos.
 - **Privado por diseño** — Sin servidores, sin cuentas, sin analíticas. Tus datos quedan en tu navegador. Ver [PRIVACIDAD.md](PRIVACIDAD.md).
-- **Respaldo automático** — Estados, roles y notas se respaldan en tu cuenta del navegador (Firefox Sync, Google o Microsoft) si tenés la sincronización activada, y se ofrecen para restaurar al reinstalar. Sin sincronización, desinstalar la extensión los borra: usá **Exportar** de vez en cuando.
+- **Respaldo automático** — Estados, roles y notas se respaldan en tu cuenta del navegador (Firefox Sync, Google o Microsoft) si tenés la sincronización activada, y se ofrecen para restaurar al reinstalar. Sin sincronización, desinstalar la extensión los borra: usá **Exportar** de vez en cuando. **Excel** baja toda tu biblioteca en una planilla (estados, horas, puntajes, reseñas y notas) para leerla o guardarla fuera de la extensión.
 
 El sistema sugiere; **vos decidís**. Nunca cambia estados ni roles por su cuenta.
 

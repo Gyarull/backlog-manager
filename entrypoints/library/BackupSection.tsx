@@ -9,6 +9,7 @@ import { errorMessage } from '@/components/errorMessage';
 interface Props {
   canExport: boolean;
   onExport: () => void;
+  onExportXlsx: () => void;
   onImport: (file?: File) => void;
   onStatus: Notify;
   onChanged: () => void;
@@ -24,7 +25,7 @@ export const ago = (i: Pick<Translator, 't' | 'tn'>, at: number) => {
 };
 const kb = (b: number) => `${Math.max(1, Math.round(b / 1024))} KB`;
 
-export function BackupSection({ canExport, onExport, onImport, onStatus, onChanged }: Props) {
+export function BackupSection({ canExport, onExport, onExportXlsx, onImport, onStatus, onChanged }: Props) {
   const i = useI18n();
   const { t, tn, rich } = i;
   const [status, setStatus] = useState<BackupStatus | null>(null);
@@ -95,6 +96,7 @@ export function BackupSection({ canExport, onExport, onImport, onStatus, onChang
           </button>
         )}
         <button className="ghost small" onClick={onExport} disabled={!canExport} title={t('backup.exportHelp')}>⭳ {t('backup.export')}</button>
+        <button className="ghost small" onClick={onExportXlsx} disabled={!canExport} title={t('export.backupHelp')}>⭳ {t('export.backupButton')}</button>
         <label className="ghost btn small" title={t('backup.importHelp')}>
           ⭱ {t('backup.import')}
           <input type="file" accept="application/json" hidden onChange={(e) => onImport(e.target.files?.[0])} />

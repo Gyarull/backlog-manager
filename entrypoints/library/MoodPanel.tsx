@@ -235,6 +235,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         <button className="ghost" onClick={() => { chatMood.current = null; void suggest(); }} title={t('mood.othersHelp')}>🎲 {t('mood.others')}</button>
       </div>
 
+      <div className="mood-body">
       {chatEnabled && (
         <div className="chat-anchor">
           <GameChat library={library} games={games} tagNames={tagNames} open={chatOpen} onClose={() => onChatOpenChange(false)}
@@ -243,6 +244,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         </div>
       )}
 
+      <div className="mood-main">
       {picks && picks.length > 0 && (
         <p className="chips-showing muted">
           {rich('mood.showing', { mood: `${mood.emoji} ${moodName(i, mood)}`, time: t(`mood.time.${time}`), n: picks.length, total })}
@@ -309,6 +311,8 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
           </article>
           );
         })}
+      </div>
+      </div>
       </div>
     </section>
   );

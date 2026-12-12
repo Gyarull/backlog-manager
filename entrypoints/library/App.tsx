@@ -15,6 +15,7 @@ import { errorMessage } from '@/components/errorMessage';
 import { LanguagePanel } from './LanguagePanel';
 import { AccountMenu } from './AccountPanel';
 import { BackupSection } from './BackupSection';
+import { buildWorkbook } from './excelExport';
 import { STEAM_LOGIN_URL } from '@/lib/account';
 import { BulkBar } from './BulkBar';
 import { Drawer } from './Drawer';
@@ -340,6 +341,22 @@ export function App() {
     URL.revokeObjectURL(a.href);
   };
 
+  /** Planilla de Excel con toda la biblioteca (para leer o guardar afuera; no se vuelve a importar). */
+  const doExportXlsx = () => {
+    try {
+      const { bytes, count } = buildWorkbook(i, { library, games, tracking, reviews, taxonomy, tagNames });
+      const blob = new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backlog-manager-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      notify(t('export.done', { games: tn('common.games', count) }));
+    } catch (e) {
+      notify(t('export.error', { error: errorMessage(i, e) }), { error: true });
+    }
+  };
+
   const doImport = async (file?: File) => {
     if (!file) return;
     try {
@@ -476,6 +493,7 @@ export function App() {
               {t('library.sort.added')}
             </button>
             <span className="muted">{tn('common.games', rows.length)}</span>
+            <button className="ghost small export-xlsx" onClick={doExportXlsx} title={t('export.buttonHelp')}>⭳ {t('export.button')}</button>
             {filtersActive && (
               <button className="ghost small reset" onClick={resetFilters} title={t('library.resetHelp')}>
                 ✕ {t('library.reset')}
@@ -507,7 +525,7 @@ export function App() {
       <Drawer open={panel === 'config'} onClose={closePanel} title={t('config.title')}>
         <LanguagePanel />
         <section className="panel">
-          <BackupSection canExport={total > 0} onExport={doExport} onImport={doImport} onStatus={notify} onChanged={load} />
+          <BackupSection canExport={total > 0} onExport={doExport} onExportXlsx={doExportXlsx} onImport={doImport} onStatus={notify} onChanged={load} />
         </section>
         <RecsPanel />
         <ReviewsImportPanel onStatus={notify} onChanged={load} />
