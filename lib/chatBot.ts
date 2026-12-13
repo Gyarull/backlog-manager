@@ -8,7 +8,11 @@ export type ConceptId =
   | 'relax' | 'story' | 'action' | 'challenge' | 'think' | 'friends' | 'couch' | 'solo' | 'competitive'
   | 'funny' | 'scary' | 'cute' | 'beautiful' | 'explore' | 'farming' | 'building' | 'racing' | 'sports' | 'cards'
   | 'roguelike' | 'rpg' | 'shooter' | 'puzzle' | 'strategy' | 'platformer' | 'survival' | 'scifi' | 'fantasy'
-  | 'anime' | 'retro' | 'mystery' | 'fighting' | 'stealth' | 'rhythm' | 'violent' | 'zombies' | 'casual';
+  | 'anime' | 'retro' | 'mystery' | 'fighting' | 'stealth' | 'rhythm' | 'violent' | 'zombies' | 'casual'
+  | 'filler' | 'flight' | 'war' | 'naval' | 'trains' | 'trucks' | 'management' | 'colony' | 'automation' | 'cooking'
+  | 'fishing' | 'hunting' | 'animals' | 'pirates' | 'ninja' | 'dinosaurs' | 'robots' | 'myth' | 'postapoc' | 'lovecraft'
+  | 'visualnovel' | 'dating' | 'hackslash' | 'battleroyale' | 'moba' | 'mmo' | 'walking' | 'hidden' | 'party' | 'idle'
+  | 'towerdefense' | 'superheroes' | 'vampires' | 'escape' | 'loot';
 
 interface Concept {
   id: ConceptId;
@@ -20,6 +24,8 @@ interface Concept {
   minus?: Record<number, number>;
   /** Modifica el pedido en vez de reemplazarlo ("con amigos", "solo"). */
   modifier?: boolean;
+  /** Fija el tiempo si no se dijo otro ("filler" = de un rato). */
+  time?: TimeSlot;
 }
 
 const base = (id: string) => DEFAULT_MOODS.find((m) => m.id === id)!;
@@ -100,6 +106,76 @@ export const CONCEPTS: Concept[] = [
     words: ['zombi*', 'zombie*'] },
   { id: 'casual', emoji: '☕', plus: { 597: 3 },
     words: ['casual*', 'sencill*', 'simple', 'facil*', 'easy', 'sin complicaciones', 'no pensar', 'sin pensar', 'sin pensar mucho'] },
+  { id: 'filler', emoji: '⏱️', plus: { 4234: 3, 597: 2, 1773: 1, 8093: 1 }, time: 'corto',
+    words: ['filler*', 'relleno', 'rellenar', 'entre juegos', 'entre juego y juego', 'para picar', 'picar algo', 'picoteo', 'algo rapido', 'pasar el rato', 'matar el tiempo', 'kill time', 'pick up and play', 'short game', 'short games', 'juego corto', 'juegos cortos'] },
+  { id: 'flight', emoji: '✈️', plus: { 15045: 3, 37799: 2 },
+    words: ['avion*', 'avioneta*', 'volar', 'vuelo*', 'pilot*', 'aviacion', 'aereo*', 'aerea*', 'helicoptero*', 'flight*', 'fly', 'flying', 'plane', 'planes', 'airplane*', 'aircraft', 'jet', 'jets', 'dogfight*'] },
+  { id: 'war', emoji: '🪖', plus: { 4684: 3, 4168: 3, 4150: 2, 13276: 1 },
+    words: ['guerra*', 'belic*', 'militar*', 'soldado*', 'ejercito*', 'tanque*', 'ww2', 'ww1', 'wwii', 'war', 'wars', 'warfare', 'military', 'soldier*', 'army', 'tank', 'tanks'] },
+  { id: 'naval', emoji: '⚓', plus: { 6910: 3, 4994: 3, 13577: 2, 19780: 1 },
+    words: ['barco*', 'naval*', 'navegar', 'navegacion', 'marino*', 'maritim*', 'oceano*', 'submarino*', 'buque*', 'velero*', 'boat*', 'ship', 'ships', 'sailing', 'submarine*', 'ocean'] },
+  { id: 'trains', emoji: '🚂', plus: { 1616: 3 },
+    words: ['tren', 'trenes', 'ferrocarril*', 'ferroviari*', 'train', 'trains', 'railway*', 'railroad*'] },
+  { id: 'trucks', emoji: '🚚', plus: { 1100687: 3, 1644: 2 },
+    words: ['camion*', 'camionero*', 'tractor*', 'colectivo*', 'autobus*', 'truck*', 'bus', 'buses', 'simulador de manejo', 'driving sim*'] },
+  { id: 'management', emoji: '📊', plus: { 12472: 3, 8945: 2, 91114: 2, 4695: 1, 4202: 1 },
+    words: ['gestion*', 'gestionar', 'administr*', 'tycoon*', 'magnate*', 'empresa*', 'negocio*', 'economi*', 'comercio', 'management', 'manage*', 'business*', 'economy', 'trading'] },
+  { id: 'colony', emoji: '🏘️', plus: { 220585: 3, 8945: 1 },
+    words: ['colonia*', 'colony', 'colonies', 'asentamiento*', 'settlement*', 'aldea*', 'pueblo*'] },
+  { id: 'automation', emoji: '🏭', plus: { 255534: 3, 8945: 1 },
+    words: ['automatiz*', 'fabrica*', 'factory', 'factories', 'automation', 'industri*', 'logistic*', 'cintas transportadoras', 'conveyor*'] },
+  { id: 'cooking', emoji: '🍳', plus: { 3920: 3 },
+    words: ['cocin*', 'comida*', 'restaurant*', 'chef', 'cook*', 'food'] },
+  { id: 'fishing', emoji: '🎣', plus: { 15564: 3 },
+    words: ['pesca*', 'pescar', 'peces', 'fishing', 'fish'] },
+  { id: 'hunting', emoji: '🦌', plus: { 9564: 3 },
+    words: ['cazar', 'caza', 'cacer*', 'cazador*', 'hunting', 'hunt', 'hunter*'] },
+  { id: 'animals', emoji: '🐾', plus: { 9626: 3, 1637: 1, 17894: 1, 6041: 1 },
+    words: ['animal*', 'mascota*', 'perro*', 'perrito*', 'gato*', 'gatito*', 'caballo*', 'pet', 'pets', 'dog', 'dogs', 'cat', 'cats', 'horse*', 'puppy', 'kitten*'] },
+  { id: 'pirates', emoji: '🏴‍☠️', plus: { 1681: 3, 6910: 1 },
+    words: ['pirata*', 'pirate*', 'corsario*', 'bucanero*'] },
+  { id: 'ninja', emoji: '⛩️', plus: { 1688: 3, 6915: 2 },
+    words: ['ninja*', 'samurai*', 'artes marciales', 'martial arts', 'kung fu', 'karate'] },
+  { id: 'dinosaurs', emoji: '🦖', plus: { 5160: 3 },
+    words: ['dinosaurio*', 'dino', 'dinos', 'dinosaur*', 'jurasic*', 'jurassic'] },
+  { id: 'robots', emoji: '🤖', plus: { 5752: 3, 4821: 3 },
+    words: ['robot*', 'mecha', 'mechas', 'mech', 'mechs', 'androide*', 'android*'] },
+  { id: 'myth', emoji: '🪓', plus: { 11634: 3, 16094: 3, 3854: 2 },
+    words: ['vikingo*', 'viking*', 'nordic*', 'mitolog*', 'mythology', 'mitos', 'leyendas', 'myths', 'dioses', 'gods', 'griego*', 'greek'] },
+  { id: 'postapoc', emoji: '☢️', plus: { 3835: 3, 1662: 1 },
+    words: ['posapocalip*', 'postapocalip*', 'apocalip*', 'post apocalyptic', 'apocalypse', 'fin del mundo', 'nuclear*', 'radiacion', 'wasteland'] },
+  { id: 'lovecraft', emoji: '🐙', plus: { 7432: 3, 5186: 1 },
+    words: ['lovecraft*', 'cthulhu', 'horror cosmico', 'terror cosmico', 'cosmic horror', 'eldritch'] },
+  { id: 'visualnovel', emoji: '📚', plus: { 3799: 3, 11014: 2, 6426: 1 },
+    words: ['novela visual', 'novelas visuales', 'visual novel*', 'ficcion interactiva', 'interactive fiction', 'decisiones', 'elecciones', 'choices matter', 'leer'] },
+  { id: 'dating', emoji: '💘', plus: { 9551: 3 },
+    words: ['citas', 'cita', 'romance*', 'romantic*', 'romantico*', 'dating', 'enamor*', 'otome', 'ligar'] },
+  { id: 'hackslash', emoji: '⚔️', plus: { 1646: 3, 6915: 1 },
+    words: ['hack and slash', 'hack n slash', 'hack slash', 'hackandslash', 'beat em up', 'beat them up', 'brawler*', 'yo contra el barrio', 'espadazos'] },
+  { id: 'battleroyale', emoji: '🪂', plus: { 176981: 3 },
+    words: ['battle royale', 'battle royal', 'battleroyale'] },
+  { id: 'moba', emoji: '🏟️', plus: { 1718: 3 },
+    words: ['moba', 'mobas'] },
+  { id: 'mmo', emoji: '🌐', plus: { 1754: 3 },
+    words: ['mmo', 'mmos', 'mmorpg*', 'masivo*', 'massively'] },
+  { id: 'walking', emoji: '🚶', plus: { 5900: 3, 4166: 1 },
+    words: ['simulador de caminar', 'walking sim*', 'caminar', 'pasear', 'paseo', 'walking'] },
+  { id: 'hidden', emoji: '🔎', plus: { 1738: 3 },
+    words: ['objetos ocultos', 'hidden object', 'hidden objects', 'buscar objetos', 'encontrar objetos'] },
+  { id: 'party', emoji: '🎉', plus: { 7178: 3, 745697: 2, 8093: 2, 10437: 1 },
+    words: ['fiesta*', 'party game*', 'juegos de fiesta', 'minijuego*', 'minigame*', 'trivia', 'deduccion social', 'impostor*', 'social deduction'] },
+  { id: 'idle', emoji: '🖱️', plus: { 379975: 3, 560542: 3 },
+    words: ['idle', 'clicker*', 'incremental*', 'afk', 'que se juegue solo', 'sin hacer nada'] },
+  { id: 'towerdefense', emoji: '🗼', plus: { 1645: 3 },
+    words: ['tower defense', 'defensa de torres', 'torres', 'towers'] },
+  { id: 'superheroes', emoji: '🦸', plus: { 1671: 3 },
+    words: ['superheroe*', 'superhero*', 'super heroes', 'super heroe', 'superpoder*', 'superpower*'] },
+  { id: 'vampires', emoji: '🧛', plus: { 12686: 3 },
+    words: ['vampir*'] },
+  { id: 'escape', emoji: '🔐', plus: { 769306: 3, 1664: 1 },
+    words: ['escape room', 'escape rooms', 'sala de escape', 'habitacion de escape', 'escapar de una habitacion'] },
+  { id: 'loot', emoji: '💰', plus: { 4236: 3, 353880: 2 },
+    words: ['loot*', 'botin', 'looter*', 'farmear', 'equipo y botin'] },
 ];
 
 const CONCEPT_BY_ID = new Map(CONCEPTS.map((c) => [c.id, c]));
@@ -130,7 +206,10 @@ export type BotResult =
   | { kind: 'hello' }
   | { kind: 'thanks' }
   | { kind: 'bye' }
-  | { kind: 'unknown' };
+  /** "Ayudame a elegir": el chat hace unas preguntas con botones. */
+  | { kind: 'quiz' }
+  /** No entendió: `words` son las palabras que no reconoció (para decirlas). */
+  | { kind: 'unknown'; words: string[] };
 
 export interface BotContext {
   library: Record<number, LibraryEntry>;
@@ -161,7 +240,11 @@ const NEGATORS = new Set(['no', 'sin', 'ni', 'nada', 'evitar', 'evita', 'evitemo
 const SCOPE_BREAK = new Set(['|', 'pero', 'but', 'aunque', 'though', 'sino', 'y', 'and', 'con', 'with']);
 const REFINE_START = ['y', 'pero', 'mas', 'menos', 'sin', 'que sea', 'tambien', 'and', 'but', 'more', 'less', 'without', 'also', 'con', 'with'];
 const SIMILAR = ['parecido a', 'parecidos a', 'parecida a', 'similar a', 'similares a', 'como el', 'como', 'tipo', 'estilo', 'al estilo de', 'onda', 'like', 'similar to', 'such as', 'something like', 'algo como'];
-const AGAIN = /^(otr[ao]s?|dame otr[ao]s?|mas opciones|otras opciones|mostrame otr[ao]s?|siguientes?|another|others|other ones|more|more options|show me more|next|reroll|de nuevo|otra vez)$/;
+const AGAIN = /^(otr[ao]s?|dame otr[ao]s?|mas opciones|otras opciones|mostrame otr[ao]s?|siguientes?|renova(r|lo|las)?|refresh|another|others|other ones|more|more options|show me more|next|reroll|de nuevo|otra vez)$/;
+const QUIZ = ['ayudame a elegir', 'ayudame a decidir', 'ayudame', 'ayuda', 'preguntame', 'hace preguntas', 'hazme preguntas', 'cuestionario', 'help me choose', 'help me pick', 'help me decide', 'help', 'ask me', 'quiz'];
+/** Palabras que no son un pedido: no se cuentan como "no entendí X". */
+const FILLER_WORDS = new Set(('quiero querria quisiera queres tengo tenes tiene juego juegos jugar juegue algo alguno alguna algun un una uno unos unas el la los las de del al en que para por con me mi mis te se lo le les es sea ser estar estoy hay muy mas menos bien ganas tipo onda estilo hoy ahora porfa favor dame mostrame recomendame recomenda busco buscame necesito gustaria podria puede puedo voy hacer este esta esto eso ese otro otra cosa cosas rato '
+  + 'i im want wanna would like to play the some something any game games of for with my me please give show find need looking today now that this one really very just maybe kind sort').split(' '));
 const SURPRISE = ['sorprend*', 'sorpresa', 'cualquiera', 'cualquier cosa', 'lo que sea', 'random', 'al azar', 'whatever', 'surprise*', 'anything', 'no se', 'ni idea', 'no tengo idea', 'elegi vos', 'decidi vos', 'you pick', 'you choose', 'dont know', 'me aburro', 'aburrid*', 'bored', 'boring', 'que juego', 'que juego hoy', 'what should i play', 'recomendame algo', 'recomenda algo', 'recommend something'];
 const HELLO = ['hola', 'holis', 'buenas', 'buen dia', 'buenos dias', 'buenas tardes', 'buenas noches', 'hey', 'hi', 'hello', 'que tal', 'como va', 'como estas'];
 const THANKS = ['gracias', 'grax', 'genial', 'buenisimo', 'perfecto', 'joya', 'excelente', 'barbaro', 'ideal', 'thanks', 'thank you', 'thx', 'great', 'perfect', 'awesome', 'nice', 'me gusta', 'listo'];
@@ -339,10 +422,11 @@ const NO_FUZZY = new Set(['shorter', 'longer', 'short', 'sport', 'gracias', 'jue
 export function interpret(text: string, prev: ChatRequest | null, ctx: BotContext): BotResult {
   const norm = normalize(text.slice(0, BOT_LIMITS.text));
   const tokens = norm.split(' ').filter(Boolean);
-  if (!tokens.some((t) => t !== '|')) return { kind: 'unknown' };
+  if (!tokens.some((t) => t !== '|')) return { kind: 'unknown', words: [] };
   const bare = norm.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
 
   if (AGAIN.test(bare)) return { kind: 'again' };
+  if (QUIZ.some((q) => bare === q || bare.startsWith(`${q} `) || bare.endsWith(` ${q}`))) return { kind: 'quiz' };
 
   const plusT: Term[] = [], minusT: Term[] = [];
   const used = new Set<number>();
@@ -389,15 +473,31 @@ export function interpret(text: string, prev: ChatRequest | null, ctx: BotContex
     if (negated(tokens, at, len)) minusT.push(term);
     else { plusT.push(term); replaces = true; }
   }
+  // Una palabra que comparte la raíz con una etiqueta de una sola palabra ("medieval" → Medievales).
+  const singles = [...libraryTags(ctx)].filter(([name]) => !name.includes(' '));
+  tokens.forEach((tok, at) => {
+    if (tok === '|' || used.has(at) || tok.length < 5 || FILLER_WORDS.has(tok) || NO_FUZZY.has(tok)) return;
+    const hit = singles.find(([name]) => sharesRoot(tok, name));
+    if (!hit) return;
+    const term: Term = { kind: 'tag', id: hit[1], name: ctx.tagNames[hit[1]]! };
+    used.add(at);
+    if ([...plusT, ...minusT].some((x) => sameTerm(x, term))) return;
+    if (negated(tokens, at)) minusT.push(term);
+    else { plusT.push(term); replaces = true; }
+  });
 
-  const { time, change } = parseTime(tokens, bare);
+  const parsed = parseTime(tokens, bare);
+  const change = parsed.change;
+  // Un concepto que trae su tiempo ("filler") lo fija si no se dijo otro.
+  const time = parsed.time ?? (change ? undefined : plusT.map((x) => (x.kind === 'concept' ? CONCEPT_BY_ID.get(x.id)!.time : undefined)).find(Boolean));
   if (!plusT.length && !minusT.length && !similar && !time && !change) {
     if (has(tokens, SURPRISE)) return { kind: 'surprise' };
     if (has(tokens, THANKS)) return { kind: 'thanks' };
     if (has(tokens, BYE)) return { kind: 'bye' };
     if (has(tokens, HELLO)) return { kind: 'hello' };
     if (prev && /^(mas|more|otra cosa|algo distinto|something else|different)$/.test(bare)) return { kind: 'again' };
-    return { kind: 'unknown' };
+    const words = [...new Set(tokens.filter((t) => t !== '|' && t.length >= 3 && !/^\d+$/.test(t) && !FILLER_WORDS.has(t) && !NEGATORS.has(t)))].slice(0, 3);
+    return { kind: 'unknown', words };
   }
 
   const startsRefine = REFINE_START.some((w) => bare === w || bare.startsWith(`${w} `));
@@ -427,12 +527,21 @@ export function interpret(text: string, prev: ChatRequest | null, ctx: BotContex
   return { kind: 'request', refined, request: { mood, ...(understood.time ? { time: understood.time } : {}), exclude, understood } };
 }
 
+/** Misma raíz: comparten al menos 5 letras del principio y difieren poco al final ("medieval" ~ "medievales"). */
+function sharesRoot(a: string, b: string): boolean {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i >= 5 && i >= Math.min(a.length, b.length) - 2;
+}
+
 function step(t: TimeSlot, change: 'shorter' | 'longer'): TimeSlot {
   const i = TIME_ORDER.indexOf(t) + (change === 'shorter' ? -1 : 1);
   return TIME_ORDER[Math.max(0, Math.min(TIME_ORDER.length - 1, i))]!;
 }
 
 export const conceptEmoji = (id: ConceptId) => CONCEPT_BY_ID.get(id)!.emoji;
+/** El tiempo que ya trae un concepto ("filler" = de un rato), para no decirlo dos veces. */
+export const conceptTime = (id: ConceptId) => CONCEPT_BY_ID.get(id)!.time;
 
 // ---- Lo que salió en las cartas ----
 

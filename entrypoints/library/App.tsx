@@ -489,7 +489,13 @@ export function App() {
               {t('library.sort.added')}
             </button>
             <span className="muted">{tn('common.games', rows.length)}</span>
-            <button className="ghost small export-xlsx" onClick={doExportXlsx} title={t('export.buttonHelp')}>⭳ {t('export.button')}</button>
+            <Tip text={t('export.buttonHelp')} align="right">
+              <button className="ghost small export-xlsx" onClick={doExportXlsx} aria-label={t('export.buttonHelp')}>
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M2.8 11.5v1.7h10.4v-1.7" />
+                </svg>
+              </button>
+            </Tip>
             {filtersActive && (
               <button className="ghost small reset" onClick={resetFilters} title={t('library.resetHelp')}>
                 ✕ {t('library.reset')}

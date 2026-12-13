@@ -139,6 +139,8 @@ button.danger { background: #b33a3a; }
 .card .actions .play { text-align: center; padding: 8px 12px; font-weight: 600; }
 .card-icons { display: flex; justify-content: space-between; gap: 4px; }
 .card-icons .tip-wrap { flex: 1; }
+/* Descargar a Excel: solo el ícono, con tooltip. */
+.export-xlsx { display: inline-grid; place-items: center; padding: 4px 7px; line-height: 0; }
 .icon-btn { flex: 1; display: grid; place-items: center; height: 32px; padding: 0; border-radius: 6px; background: #1f3041; border: 1px solid var(--line); font-size: 15px; color: var(--text); }
 .icon-btn:hover, .icon-btn:focus-visible { background: #27405a; border-color: var(--accent); }
 .card-icons .tip { font-size: 12px; }

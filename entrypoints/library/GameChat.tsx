@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BOT_LIMITS, interpret, type ChatRequest, type Found, type Term, type Understood } from '@/lib/chatBot';
+import { BOT_LIMITS, buildMood, conceptEmoji, conceptTime, interpret, type ChatRequest, type Found, type Term, type Understood } from '@/lib/chatBot';
+import { QUIZ_COMPANY, QUIZ_STEPS, QUIZ_TIMES, QUIZ_VIBES, quizThemes, quizUnderstood, type QuizAnswers } from '@/lib/chatQuiz';
 import { DEFAULT_MOODS, type CustomMood, type Mood } from '@/lib/mood';
 import { customMoodsItem } from '@/lib/storage';
 import type { GameMeta, LibraryEntry } from '@/lib/types';
@@ -25,10 +26,11 @@ interface Props {
   found: { f: Found; seq: number } | null;
 }
 
-type Quick = { label: string } | { mood: Mood };
+/** Botón rápido: manda ese texto, elige un mood o hace algo (las respuestas del cuestionario). */
+type Quick = { label: string } | { mood: Mood } | { label: string; run: () => void };
 interface Bubble { role: 'user' | 'bot'; text: React.ReactNode; request?: ChatRequest; quick?: Quick[] }
 
-const EXAMPLES = ['bot.example1', 'bot.example2', 'bot.example3', 'bot.example4'] as const;
+const EXAMPLES = ['bot.example1', 'bot.example2', 'bot.example3', 'bot.example4', 'bot.example5'] as const;
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -41,7 +43,7 @@ export function describe({ t, locale }: I18n, u: Understood): string {
   const what = [...u.plus.map((x) => term(x, false)), ...(u.similarTo ? [t('bot.like', { game: u.similarTo.name })] : [])];
   const avoid = u.minus.map((x) => term(x, true));
   return (what.length ? list.format(what) : t('bot.anything'))
-    + (u.time ? t(`bot.time.${u.time}`) : '')
+    + (u.time && !u.plus.some((x) => x.kind === 'concept' && conceptTime(x.id) === u.time) ? t(`bot.time.${u.time}`) : '')
     + (avoid.length ? t('bot.without', { list: list.format(avoid) }) : '');
 }
 
@@ -72,6 +74,7 @@ export function GameChat({ library, games, tagNames, open, onClose, onRequest, o
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
   const ctx = useMemo(() => ({ library, games, tagNames }), [library, games, tagNames]);
+  const themes = useMemo(() => quizThemes(library, games, tagNames), [library, games, tagNames]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Lo que salió en las cartas llega después de la respuesta: otro globo, con los botones rápidos.
@@ -108,6 +111,35 @@ export function GameChat({ library, games, tagNames, open, onClose, onRequest, o
     }, 350 + Math.random() * 300);
   };
 
+  /** Saca los botones de los globos anteriores y suma lo que eligió el usuario como su globo. */
+  const said = (text: string) => setBubbles((b) => [...b.map((x) => ({ ...x, quick: undefined })), { role: 'user', text }]);
+
+  // ---- "Ayudame a elegir": preguntas con botones ----
+  const startQuiz = () => { setCurrent(null); reply({ role: 'bot', text: t('bot.quiz.start') }, () => askQuiz(0, {})); };
+
+  const askQuiz = (step: number, answers: QuizAnswers) => {
+    const s = QUIZ_STEPS[step];
+    if (!s || (s === 'theme' && !themes.length)) { finishQuiz(answers); return; }
+    const options: { label: string; value: Partial<QuizAnswers> }[] =
+      s === 'time' ? QUIZ_TIMES.map((v) => ({ label: t(`mood.time.${v}`), value: { time: v } }))
+      : s === 'company' ? QUIZ_COMPANY.map((c) => ({ label: `${conceptEmoji(c)} ${t(`bot.quiz.company.${c}`)}`, value: { company: c } }))
+      : s === 'vibe' ? QUIZ_VIBES.map((v) => ({ label: `${conceptEmoji(v)} ${t(`bot.quiz.vibe.${v}`)}`, value: { vibe: v } }))
+      : themes.map((x) => ({ label: x.name, value: { theme: x } }));
+    options.push({ label: t(s === 'theme' ? 'bot.quiz.none' : 'bot.quiz.any'), value: {} });
+    const pick = (o: (typeof options)[number]) => { said(o.label); askQuiz(step + 1, { ...answers, ...o.value }); };
+    // La primera pregunta sale enseguida (ya hubo "escribiendo…"); las demás, con la pausa de siempre.
+    const b: Bubble = { role: 'bot', text: t(`bot.quiz.${s}`), quick: options.map((o) => ({ label: o.label, run: () => pick(o) })) };
+    if (step === 0) setBubbles((list) => [...list, b]); else reply(b);
+  };
+
+  const finishQuiz = (answers: QuizAnswers) => {
+    const understood = quizUnderstood(answers);
+    const mood = buildMood(understood, ctx, answers.vibe ? conceptEmoji(answers.vibe) : '💬');
+    const r: ChatRequest = { mood, ...(understood.time ? { time: understood.time } : {}), exclude: [], understood };
+    setCurrent(r);
+    reply({ role: 'bot', text: t('bot.reply2', { what: describe(i, understood) }), request: r }, () => onRequest(r));
+  };
+
   const send = (raw: string) => {
     const msg = raw.trim().slice(0, BOT_LIMITS.text);
     if (!msg || typing) return;
@@ -130,9 +162,21 @@ export function GameChat({ library, games, tagNames, open, onClose, onRequest, o
         setCurrent(null);
         reply({ role: 'bot', text: t('bot.surprise') }, () => onMood(DEFAULT_MOODS.find((m) => m.id === 'sorpresa')!));
         break;
-      case 'unknown':
-        reply({ role: 'bot', text: t('bot.unknown'), quick: DEFAULT_MOODS.map((m) => ({ mood: m })) });
+      case 'quiz':
+        startQuiz();
         break;
+      case 'unknown': {
+        const words = res.words.map((w) => `«${w}»`).join(', ');
+        reply({
+          role: 'bot',
+          text: words ? t('bot.unknownWords', { words }) : t('bot.unknown'),
+          quick: [
+            { label: t('bot.quiz.yes'), run: () => { said(t('bot.quiz.yes')); startQuiz(); } },
+            { label: t('bot.quiz.retry'), run: () => { said(t('bot.quiz.retry')); reply({ role: 'bot', text: t('bot.quiz.retryReply') }); inputRef.current?.focus(); } },
+          ],
+        });
+        break;
+      }
       default:
         reply({ role: 'bot', text: t(`bot.${res.kind}`) });
     }
@@ -191,7 +235,9 @@ export function GameChat({ library, games, tagNames, open, onClose, onRequest, o
               <div className="chat-quick">
                 {b.quick.map((q) => ('mood' in q
                   ? <button key={q.mood.id} className="chip" onClick={() => choose(q.mood)}>{q.mood.emoji} {moodName(i, q.mood)}</button>
-                  : <button key={q.label} className="chip" onClick={() => send(q.label)}>{q.label}</button>))}
+                  : 'run' in q
+                    ? <button key={q.label} className="chip" onClick={q.run}>{q.label}</button>
+                    : <button key={q.label} className="chip" onClick={() => send(q.label)}>{q.label}</button>))}
               </div>
             )}
           </div>

@@ -51,6 +51,8 @@ export const restoreDismissedItem = storage.defineItem<number>('local:restoreDis
 /** Cuenta de Steam vinculada a esta biblioteca. */
 export const accountItem = storage.defineItem<LinkedAccount | null>('local:account', { fallback: null });
 /** appid -> epoch ms hasta cuando no se sugiere ("Hoy no"). */
+/** "¿Qué juego hoy?": appid -> última vez que salió en una carta (para que Renovar no repita). */
+export const shownItem = storage.defineItem<Record<number, number>>('local:moodShown', { fallback: {} });
 export const snoozedItem = storage.defineItem<Record<number, number>>('local:snoozed', { fallback: {} });
 /** Por mood: juegos descartados ("No para este mood") y elegidos ("Jugar"). */
 export const moodFeedbackItem = storage.defineItem<Record<string, { blocked: number[]; liked: number[] }>>('local:moodFeedback', { fallback: {} });

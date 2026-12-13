@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  candidates, DEFAULT_MOODS, pickVaried, steamRunUrl, storeUrl, type CustomMood, type Mood, type Pick, type Reason, type TimeSlot,
+  candidates, DEFAULT_MOODS, markShown, pickFresh, pickVaried, steamRunUrl, storeUrl, type CustomMood, type Mood, type Pick, type Reason, type TimeSlot,
 } from '@/lib/mood';
-import { customMoodsItem, moodFeedbackItem, settingsItem, snoozedItem } from '@/lib/storage';
+import { customMoodsItem, moodFeedbackItem, settingsItem, shownItem, snoozedItem } from '@/lib/storage';
 import { foundSummary, type ChatRequest, type Found } from '@/lib/chatBot';
 import { pendingSet, playingEstado } from '@/lib/taxonomy';
 import type { GameMeta, LibraryEntry, Taxonomy, Tracking } from '@/lib/types';
@@ -107,7 +107,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
     setMood(m);
     if (tm) setTime(tm);
   };
-  const chatAgain = () => { chatMood.current = mood; void suggest(); };
+  const chatAgain = () => { chatMood.current = mood; void suggest(mood, time, true); };
 
   const removeMood = async (m: CustomMood) => {
     await customMoodsItem.setValue((await customMoodsItem.getValue()).filter((x) => x.id !== m.id));
@@ -117,16 +117,22 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   // Sugiere al abrir la pestaña y cada vez que cambia el mood o un filtro.
   useEffect(() => { void suggest(); }, [mood, time, rol, deckOnly, includeFamily, hideVr]);
 
-  const suggest = async (m = mood, tm = time) => {
-    const [snoozed, fb] = await Promise.all([snoozedItem.getValue(), moodFeedbackItem.getValue()]);
+  /**
+   * Reparte una mano. `renew` (Renovar): no repite lo que salió hace poco y las cartas se dan vuelta solas;
+   * la primera mano de cada mood sale boca abajo.
+   */
+  const suggest = async (m = mood, tm = time, renew = false) => {
+    const [snoozed, fb, shown] = await Promise.all([snoozedItem.getValue(), moodFeedbackItem.getValue(), shownItem.getValue()]);
+    const now = Date.now();
     const list = candidates(
       {
-        library, games, tracking, tagNames, pending: pendingSet(taxonomy), snoozed, now: Date.now(),
+        library, games, tracking, tagNames, pending: pendingSet(taxonomy), snoozed, shown, now,
         blocked: new Set(fb[m.id]?.blocked ?? []), liked: new Set(fb[m.id]?.liked ?? []),
       },
       { mood: m, time: tm, rol: rol || undefined, deckOnly, includeFamily, hideVr, exclude: new Set(exclude.current) },
     );
-    const chosen = pickVaried(list, CARDS, m.id === 'sorpresa' ? 30 : 10);
+    const chosen = renew ? pickFresh(list, CARDS, shown, now, m.id === 'sorpresa' ? 30 : 12) : pickVaried(list, CARDS, m.id === 'sorpresa' ? 30 : 10);
+    void shownItem.setValue(markShown(shown, chosen.map((p) => p.appid), now));
     const ids = new Set(chosen.map((p) => p.appid));
     clearRevealTimers();
     setRevealed(new Set());
@@ -134,17 +140,23 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
     setPicks(chosen);
     setRest(list.filter((p) => !ids.has(p.appid)));
     setPlayed(null);
-    if (chatMood.current === m) {
-      chatMood.current = null;
-      // Pedido del chat: las cartas se dan vuelta solas, una tras otra, y el chat cuenta qué salió.
+    const fromChatNow = chatMood.current === m;
+    // Renovar o pedido del chat: las cartas se dan vuelta solas, una tras otra.
+    if (renew || fromChatNow) {
       chosen.forEach((p, n) => revealTimers.current.push(window.setTimeout(() => setRevealed((s) => new Set(s).add(p.appid)), 450 + n * 220)));
+    }
+    if (fromChatNow) {
+      chatMood.current = null;
       setFound((f) => ({ f: foundSummary(chosen), seq: (f?.seq ?? 0) + 1 }));
     }
   };
 
   /** Reemplaza una tarjeta por otra del resto (variada). La nueva llega ya revelada. */
-  const replace = (appid: number) => {
-    const [next] = pickVaried(rest, 1, 10);
+  const replace = async (appid: number) => {
+    const shown = await shownItem.getValue();
+    const now = Date.now();
+    const [next] = pickFresh(rest, 1, shown, now);
+    if (next) void shownItem.setValue(markShown(shown, [next.appid], now));
     setPicks((cur) => (cur ?? []).flatMap((p) => (p.appid !== appid ? [p] : next ? [next] : [])));
     if (next) {
       setRest((r) => r.filter((p) => p.appid !== next.appid));
@@ -179,7 +191,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
   const snooze = async (appid: number) => {
     const s = await snoozedItem.getValue();
     await snoozedItem.setValue({ ...s, [appid]: Date.now() + SNOOZE_DAYS * 86400_000 });
-    replace(appid);
+    void replace(appid);
   };
 
   /** Estado "en curso" de esta taxonomía (En curso / In progress), si existe. */
@@ -232,7 +244,7 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
         {hiddenCards.length > 0 && (
           <button className="ghost reveal-all" onClick={revealAll}>✨ {t('mood.revealAll')}</button>
         )}
-        <button className="ghost" onClick={() => { chatMood.current = null; void suggest(); }} title={t('mood.othersHelp')}>🎲 {t('mood.others')}</button>
+        <button className="ghost" onClick={() => { chatMood.current = null; void suggest(mood, time, true); }} title={t('mood.othersHelp')}>🔄 {t('mood.others')}</button>
       </div>
 
       <div className="mood-body">
@@ -295,13 +307,13 @@ export function MoodPanel({ library, games, tracking, taxonomy, tagNames, onUpda
                       <a className="icon-btn" href={storeUrl(p.appid)} target="_blank" aria-label={t('mood.store')}>🛒</a>
                     </Tip>
                     <Tip text={iconTip(t('mood.another'), t('mood.anotherHelp'))}>
-                      <button className="icon-btn" onClick={() => replace(p.appid)} aria-label={t('mood.another')}>🎲</button>
+                      <button className="icon-btn" onClick={() => void replace(p.appid)} aria-label={t('mood.another')}>🎲</button>
                     </Tip>
                     <Tip text={iconTip(t('mood.snooze', { n: SNOOZE_DAYS }), t('mood.snoozeHelp', { n: SNOOZE_DAYS }))} align="right">
                       <button className="icon-btn" onClick={() => snooze(p.appid)} aria-label={t('mood.snooze', { n: SNOOZE_DAYS })}>⏰</button>
                     </Tip>
                     <Tip text={iconTip(t('mood.block'), t('mood.blockHelp'))} align="right">
-                      <button className="icon-btn" onClick={() => { feedback(p.appid, 'blocked'); replace(p.appid); }} aria-label={t('mood.block')}>🚫</button>
+                      <button className="icon-btn" onClick={() => { feedback(p.appid, 'blocked'); void replace(p.appid); }} aria-label={t('mood.block')}>🚫</button>
                     </Tip>
                   </div>
                 </div>

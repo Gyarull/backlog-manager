@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import batch from '../../fixtures/steam/GetItems-batch50.json';
 import tagList from '../../fixtures/steam/IStoreService-GetTagList.json';
 import { parseItems, parseTagNames } from '../steam';
-import { candidates, DEFAULT_MOODS, moodMatch, pickVaried, wilson, type MoodContext } from '../mood';
+import { candidates, DEFAULT_MOODS, markShown, moodMatch, pickFresh, pickVaried, SEEN_MS, SHOWN_KEEP_MS, wilson, type MoodContext, type Pick } from '../mood';
 import type { GameMeta, LibraryEntry } from '../types';
 
 const games: Record<number, GameMeta> = Object.fromEntries(parseItems(batch).map((g) => [g.appid, g]));
@@ -71,5 +71,49 @@ describe('mood', () => {
     const picks = pickVaried(list, 3, 10, () => 0);
     expect(new Set(picks.map((p) => p.appid)).size).toBe(3);
     expect(picks[0]!.appid).toBe(list[0]!.appid);
+  });
+});
+
+describe('Renovar: no repite lo que ya salió', () => {
+  const fake = (n: number): Pick[] => Array.from({ length: n }, (_, k) => ({ appid: k + 1, name: `G${k + 1}`, score: 100 - k, reasons: [], estado: '', minutes: 0 }));
+  /** Aprieta Renovar `times` veces y cuenta en cuántas manos salió cada juego. */
+  const renew = (list: Pick[], times: number) => {
+    let shown: Record<number, number> = {};
+    const count = new Map<number, number>();
+    let now = 1_000_000;
+    for (let k = 0; k < times; k++, now += 5000) {
+      const hand = pickFresh(list, 4, shown, now);
+      expect(new Set(hand.map((p) => p.appid)).size).toBe(Math.min(4, list.length));
+      for (const p of hand) count.set(p.appid, (count.get(p.appid) ?? 0) + 1);
+      shown = markShown(shown, hand.map((p) => p.appid), now);
+    }
+    return Math.max(...count.values());
+  };
+
+  it('con muchos candidatos, en 10 renovaciones nada sale más de 3 veces', () => {
+    for (let run = 0; run < 20; run++) expect(renew(fake(20), 10)).toBeLessThanOrEqual(3);
+  });
+
+  it('con pocos candidatos, rota por todos antes de repetir (como mucho 5 de 10)', () => {
+    for (let run = 0; run < 20; run++) expect(renew(fake(9), 10)).toBeLessThanOrEqual(5);
+    // Las dos primeras manos con 9 candidatos no comparten ningún juego.
+    const a = pickFresh(fake(9), 4, {}, 1000);
+    const b = pickFresh(fake(9), 4, markShown({}, a.map((p) => p.appid), 1000), 2000);
+    expect(b.filter((p) => a.some((x) => x.appid === p.appid))).toEqual([]);
+  });
+
+  it('lo visto hace más de un día vuelve a salir, y lo viejo se olvida', () => {
+    const list = fake(4);
+    const old = markShown({}, [1, 2, 3, 4], 0);
+    expect(pickFresh(list, 4, old, SEEN_MS + 1)).toHaveLength(4);
+    expect(markShown(old, [9], SHOWN_KEEP_MS + 1)).toEqual({ 9: SHOWN_KEEP_MS + 1 });
+  });
+
+  it('una mano nueva baja un poco lo que se vio hace poco', () => {
+    const base = ctx();
+    const list = candidates(base, { mood: mood('sorpresa'), time: 'sesion' });
+    const top = list[0]!;
+    const again = candidates({ ...base, shown: { [top.appid]: base.now - 1000 } }, { mood: mood('sorpresa'), time: 'sesion' });
+    expect(again.find((p) => p.appid === top.appid)!.score).toBeLessThan(top.score);
   });
 });

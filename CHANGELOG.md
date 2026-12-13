@@ -4,6 +4,20 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.6.0] - 2026-12-13
+
+### English
+- **"Refresh" (formerly "Others") no longer repeats itself**: each press deals games you haven't seen in the last day, going through everything that fits before repeating. Those cards flip over by themselves; the face-down cards are kept for the first hand.
+- **The assistant understands much more**: planes, war, ships, trains, management, factories, cooking, fishing, pirates, dinosaurs, robots, visual novels, party games, idle games and more, plus "filler" for something quick. It also catches words close to your library's tags ("medieval").
+- **When it doesn't understand you**, it tells you which word it didn't get and offers **"Help me choose"**: four quick questions with buttons (time, alone or with friends, mood and a theme from your library).
+- The Excel export in the library is now a small download button, with its explanation on hover.
+
+### Español
+- **"Renovar" (antes "Otras") ya no repite**: cada vez reparte juegos que no viste en el último día, y pasa por todos los que encajan antes de repetir. Esas cartas se dan vuelta solas; las cartas boca abajo quedan para la primera mano.
+- **El asistente entiende mucho más**: aviones, guerra, barcos, trenes, gestión, fábricas, cocina, pesca, piratas, dinosaurios, robots, novelas visuales, juegos de fiesta, idle y más, y "filler" para algo rápido. También reconoce palabras parecidas a las etiquetas de tu biblioteca ("medieval").
+- **Cuando no te entiende**, te dice qué palabra no conoce y te ofrece **"Ayudame a elegir"**: cuatro preguntas rápidas con botones (tiempo, solo o con amigos, qué onda y un tema de tu biblioteca).
+- Exportar a Excel desde la biblioteca ahora es un botoncito de descarga, con su explicación al pasar el mouse.
+
 ## [0.5.3] - 2026-12-12
 
 ### English

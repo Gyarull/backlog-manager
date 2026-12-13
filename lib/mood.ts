@@ -62,6 +62,8 @@ export interface MoodContext {
   blocked: Set<number>;
   /** appids elegidos antes con este mood (suben un poco). */
   liked: Set<number>;
+  /** appid -> epoch ms de la última vez que salió en una carta (lo visto hace poco baja un poco). */
+  shown?: Record<number, number>;
   now: number;
 }
 
@@ -182,6 +184,7 @@ export function candidates(ctx: MoodContext, q: MoodQuery): Pick[] {
     const push = nudge(estado, e, ctx.now);
     let score = WEIGHTS.mood * m.score + WEIGHTS.afinidad * aff + WEIGHTS.calidad * qual + WEIGHTS.tiempo * fit + WEIGHTS.empujon * push;
     if (ctx.liked.has(e.appid)) score += 0.05;
+    if (seenRecently(ctx.shown?.[e.appid], ctx.now)) score *= 0.85;
 
     const reasons: Reason[] = [];
     if (m.hits.length) reasons.push({ kind: 'moodTags', mood: q.mood.id, tags: m.hits.slice(0, 3).map((x) => ctx.tagNames[x] ?? `#${x}`) });
@@ -207,6 +210,36 @@ export function pickVaried(list: Pick[], n = 3, k = 10, rand = Math.random): Pic
     if (i < 0) i = pool.length - 1;
     out.push(pool.splice(i, 1)[0]!);
   }
+  return out;
+}
+
+/** Lo que salió en una carta hace menos de esto cuenta como "ya visto". */
+export const SEEN_MS = 24 * 3600_000;
+/** Lo mostrado se recuerda este tiempo (después se olvida). */
+export const SHOWN_KEEP_MS = 3 * 24 * 3600_000;
+
+const seenRecently = (at: number | undefined, now: number) => !!at && now - at < SEEN_MS;
+
+/**
+ * "Renovar": como pickVaried, pero sin los juegos que ya salieron hace poco, así rota por todo lo que encaja
+ * antes de repetir. Si no alcanzan, completa con los que salieron hace más tiempo.
+ */
+export function pickFresh(list: Pick[], n: number, shown: Record<number, number>, now: number, k = 12, rand = Math.random): Pick[] {
+  const out = pickVaried(list.filter((p) => !seenRecently(shown[p.appid], now)), n, k, rand);
+  if (out.length < n) {
+    const ids = new Set(out.map((p) => p.appid));
+    const older = list.filter((p) => !ids.has(p.appid))
+      .sort((a, b) => (shown[a.appid] ?? 0) - (shown[b.appid] ?? 0) || b.score - a.score);
+    out.push(...older.slice(0, n - out.length));
+  }
+  return out;
+}
+
+/** Suma lo que acaba de salir y olvida lo viejo. */
+export function markShown(shown: Record<number, number>, appids: number[], now: number): Record<number, number> {
+  const out: Record<number, number> = {};
+  for (const [id, at] of Object.entries(shown)) if (now - at < SHOWN_KEEP_MS) out[+id] = at;
+  for (const id of appids) out[id] = now;
   return out;
 }
 

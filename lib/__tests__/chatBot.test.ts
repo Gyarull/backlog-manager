@@ -154,6 +154,7 @@ describe('asistente sin IA: textos de la interfaz', () => {
       expect(ids(req(ask(d['bot.q.friends'], prev)).understood.plus)).toContain('friends');
       expect(ids(req(ask(d['bot.q.noScary'], prev)).understood.minus)).toContain('scary');
       expect(ask(d['bot.example4']).kind).toBe('surprise');
+      expect(ask(d['bot.example5']).kind).toBe('quiz');
       for (const k of ['bot.example1', 'bot.example2', 'bot.example3'] as const) expect(ask(d[k]).kind, d[k]).toBe('request');
     }
   });
@@ -164,5 +165,40 @@ describe('asistente sin IA: textos de la interfaz', () => {
       expect(d[`bot.c.${c.id}` as keyof typeof d]).toBeTruthy();
       expect(d[`bot.n.${c.id}` as keyof typeof d]).toBeTruthy();
     }
+  });
+});
+
+describe('asistente sin IA: vocabulario nuevo', () => {
+  it('"filler" es algo para picar, de un rato', () => {
+    const r = req(ask('quiero un juego filler'));
+    expect(ids(r.understood.plus)).toEqual(['filler']);
+    expect(r.time).toBe('corto');
+    expect(r.mood.plus[4234]).toBe(3); // Cortos
+    expect(req(ask('algo filler para 2 horas')).time).toBe('sesion'); // el tiempo dicho gana
+  });
+
+  it('aviones, guerra, piratas, gestión', () => {
+    expect(req(ask('quiero un juego de aviones')).mood.plus[15045]).toBe(3); // Vuelo
+    expect(ids(req(ask('aviones de guerra')).understood.plus)).toEqual(['flight', 'war']);
+    expect(ids(req(ask('algo de piratas')).understood.plus)).toEqual(['pirates']);
+    expect(ids(req(ask('a tycoon game')).understood.plus)).toEqual(['management']);
+    expect(ids(req(ask('something with planes, no zombies')).understood.minus)).toEqual(['zombies']);
+  });
+
+  it('una palabra con la misma raíz que una etiqueta de tu biblioteca', () => {
+    const r = req(ask('algo medieval'));
+    expect(r.understood.plus.some((x) => x.kind === 'concept' ? x.id === 'fantasy' : /medieval/i.test(x.name))).toBe(true);
+  });
+
+  it('cuando no entiende, dice qué palabras no conoce', () => {
+    expect(ask('quiero un juego zarasa')).toEqual({ kind: 'unknown', words: ['zarasa'] });
+    expect(ask('quiero algo')).toEqual({ kind: 'unknown', words: [] });
+  });
+
+  it('"renovar" y "ayudame a elegir"', () => {
+    expect(ask('renovar').kind).toBe('again');
+    expect(ask('refresh').kind).toBe('again');
+    expect(ask('ayudame a elegir').kind).toBe('quiz');
+    expect(ask('help me choose').kind).toBe('quiz');
   });
 });
