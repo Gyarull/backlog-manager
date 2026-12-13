@@ -4,6 +4,14 @@ Each published release takes its notes from this page, in English and Spanish. F
 
 Cada versión publicada toma sus notas de esta página, en inglés y español. Formato: una sección `## [versión] - fecha` por versión, con las subsecciones `### English` y `### Español`, en viñetas cortas pensadas para usuarios.
 
+## [0.5.3] - 2026-12-12
+
+### English
+- "What should I play today?": the tooltips of the buttons at the bottom of each card (store, swap, later, never) were cut off by the card. They now open upwards and can be read in full.
+
+### Español
+- "¿Qué juego hoy?": los textos de ayuda de los botones al pie de cada carta (tienda, cambiar, más tarde, nunca) quedaban cortados por la carta. Ahora se abren hacia arriba y se leen completos.
+
 ## [0.5.2] - 2026-12-12
 
 ### English

@@ -142,6 +142,18 @@ button.danger { background: #b33a3a; }
 .icon-btn { flex: 1; display: grid; place-items: center; height: 32px; padding: 0; border-radius: 6px; background: #1f3041; border: 1px solid var(--line); font-size: 15px; color: var(--text); }
 .icon-btn:hover, .icon-btn:focus-visible { background: #27405a; border-color: var(--accent); }
 .card-icons .tip { font-size: 12px; }
+/* Los íconos están al pie de la card, que recorta lo que sobresale: el tooltip abre hacia arriba,
+   ocupa el ancho de la fila de íconos y la flecha apunta al botón de cada uno. */
+.card-icons { position: relative; }
+.card-icons .tip-wrap { position: static; }
+.card-icons .tip-wrap .tip { top: auto; bottom: calc(100% + 8px); left: 0; right: 0; width: auto; max-width: none; }
+.card-icons .tip-wrap .tip::before, .card-icons .tip-wrap .tip::after { bottom: auto; top: 100%; right: auto; border-bottom-color: transparent; }
+.card-icons .tip-wrap .tip::before { border-top-color: var(--accent); left: calc(var(--arrow) - 7px); }
+.card-icons .tip-wrap .tip::after { border-top-color: var(--tip-bg); left: calc(var(--arrow) - 6px); }
+.card-icons .tip-wrap:nth-child(1) { --arrow: 12.5%; }
+.card-icons .tip-wrap:nth-child(2) { --arrow: 37.5%; }
+.card-icons .tip-wrap:nth-child(3) { --arrow: 62.5%; }
+.card-icons .tip-wrap:nth-child(4) { --arrow: 87.5%; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; display: grid; }
 .card > * { grid-area: 1 / 1; min-width: 0; }
 .card-front { display: flex; flex-direction: column; }
